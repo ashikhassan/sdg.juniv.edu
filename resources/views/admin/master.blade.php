@@ -125,17 +125,17 @@
             </li>
 
             <li class="nav-item d-none d-md-block">
-              <a href="{{ url('/') }}" class="nav-link">
+              <a href="{{ config('app.url') }}" target="_blank" class="nav-link">
                 <i class="bi bi-grid-1x2 me-1" aria-hidden="true"></i>
                 Live preview
               </a>
             </li>
-            <li class="nav-item d-none d-md-block">
+            {{-- <li class="nav-item d-none d-md-block">
               <a href="./docs/introduction.html" class="nav-link">
                 <i class="bi bi-book me-1" aria-hidden="true"></i>
                 Documentation
               </a>
-            </li>
+            </li> --}}
           </ul>
           <!--end::Start Navbar Links-->
 
@@ -143,16 +143,18 @@
           <form
             class="navbar-search d-none d-xl-block ms-3"
             role="search"
-            action="./pages/search-results.html"
+            action="{{ route('events.index') }}"
+            method="GET"
           >
-            <label for="navbar-search-input" class="visually-hidden">Search</label>
+            <label for="navbar-search-input" class="visually-hidden">Search Activities</label>
             <div class="navbar-search-field">
               <input
                 type="search"
                 id="navbar-search-input"
-                name="q"
+                name="search"
+                value="{{ request('search') }}"
                 class="form-control"
-                placeholder="Search…"
+                placeholder="Search activities…"
                 autocomplete="off"
               />
               <button class="navbar-search-submit" type="submit" aria-label="Submit search">
@@ -166,12 +168,12 @@
           <ul class="navbar-nav ms-auto">
             <!--begin::Search (small screens: the field above is hidden, so link to the search page)-->
             <li class="nav-item d-xl-none">
-              <a class="nav-link" href="./pages/search-results.html" aria-label="Search">
+              <a class="nav-link" href="{{ route('events.index') }}" aria-label="Search Activities">
                 <i class="bi bi-search" aria-hidden="true"></i>
               </a>
             </li>
             <!--end::Search-->
-            <!--begin::Messages Dropdown Menu-->
+            {{-- <!--begin::Messages Dropdown Menu-->
             <li class="nav-item dropdown">
               <a
                 class="nav-link"
@@ -266,7 +268,7 @@
             </li>
             <!--end::Messages Dropdown Menu-->
 
-            <!--begin::Notifications Dropdown Menu-->
+             <!--begin::Notifications Dropdown Menu-->
             <li class="nav-item dropdown">
               <a
                 class="nav-link"
@@ -327,7 +329,7 @@
                 <li><a class="dropdown-item" href="#" hreflang="ar">العربية</a></li>
               </ul>
             </li>
-            <!--end::Language Menu-->
+            <!--end::Language Menu--> --}}
 
             <!--begin::Fullscreen Toggle-->
             <li class="nav-item">
@@ -428,7 +430,7 @@
                   </p>
                 </li>
                 <!--end::User Image-->
-                <!--begin::Menu Body-->
+                {{-- <!--begin::Menu Body-->
                 <li class="user-body">
                   <!--begin::Row-->
                   <div class="row">
@@ -444,7 +446,7 @@
                   </div>
                   <!--end::Row-->
                 </li>
-                <!--end::Menu Body-->
+                <!--end::Menu Body--> --}}
                 <!--begin::Menu Footer-->
                 <li class="user-footer">
                   <a href="#" class="btn btn-outline-secondary">Profile</a>

@@ -7,13 +7,13 @@
     <div class="container-fluid">
       <div class="row align-items-center">
         <div class="col-sm-6">
-          <h1 class="mb-0 fs-3">Event Details</h1>
+          <h1 class="mb-0 fs-3">Activity Details</h1>
         </div>
         <div class="col-sm-6">
           <nav aria-label="breadcrumb">
             <ol class="breadcrumb float-sm-end mb-0">
               <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Home</a></li>
-              <li class="breadcrumb-item"><a href="{{ route('events.index') }}">Events</a></li>
+              <li class="breadcrumb-item"><a href="{{ route('events.index') }}">Activities</a></li>
               <li class="breadcrumb-item active" aria-current="page">{{ $event->id }}</li>
             </ol>
           </nav>
@@ -93,7 +93,7 @@
 
               <!-- Event Types Badges -->
               <div class="mb-4">
-                <h6 class="text-secondary text-uppercase fw-semibold small mb-2">Event Classifications</h6>
+                <h6 class="text-secondary text-uppercase fw-semibold small mb-2">Activity Classifications</h6>
                 <div class="d-flex flex-wrap gap-2">
                   @if (is_array($event->event_types))
                     @foreach ($event->event_types as $typeKey)
@@ -237,7 +237,7 @@
                     @else
                       <div class="col-12">
                         <div class="alert alert-light border mb-0 text-secondary">
-                          <i class="bi bi-info-circle me-1"></i> No attachments or evidence links have been added to this event.
+                          <i class="bi bi-info-circle me-1"></i> No attachments or evidence links have been added to this activity.
                         </div>
                       </div>
                     @endif
@@ -258,7 +258,7 @@
 
                 @if ($event->moderationHistories->isEmpty())
                   <div class="alert alert-light border text-secondary small mb-0">
-                    <i class="bi bi-info-circle me-1"></i> No review notes have been logged for this event yet.
+                    <i class="bi bi-info-circle me-1"></i> No review notes have been logged for this activity yet.
                   </div>
                 @else
                   <div class="list-group shadow-none border">
@@ -354,7 +354,7 @@
               </a>
               @if (auth()->user()->canModerate() || $event->user_id === auth()->id())
                 <a href="{{ route('events.edit', $event) }}" class="btn btn-primary">
-                  <i class="bi bi-pencil me-1"></i> Edit Event
+                  <i class="bi bi-pencil me-1"></i> Edit Activity
                 </a>
               @endif
             </div>

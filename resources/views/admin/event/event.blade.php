@@ -7,13 +7,13 @@
     <div class="container-fluid">
       <div class="row align-items-center">
         <div class="col-sm-6">
-          <h1 class="mb-0 fs-3">Events & Activities</h1>
+          <h1 class="mb-0 fs-3">Activities</h1>
         </div>
         <div class="col-sm-6">
           <nav aria-label="breadcrumb">
             <ol class="breadcrumb float-sm-end mb-0">
               <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Home</a></li>
-              <li class="breadcrumb-item active" aria-current="page">Events</li>
+              <li class="breadcrumb-item active" aria-current="page">Activities</li>
             </ol>
           </nav>
         </div>
@@ -53,7 +53,7 @@
             <div class="card-body">
               <div class="d-flex align-items-center justify-content-between">
                 <div>
-                  <p class="text-secondary small text-uppercase fw-semibold mb-1">Total Events</p>
+                  <p class="text-secondary small text-uppercase fw-semibold mb-1">Total Activities</p>
                   <h3 class="mb-0 fw-bold">{{ $summary['total'] }}</h3>
                 </div>
                 <div class="rounded-circle p-3 bg-primary-subtle text-primary">
@@ -116,7 +116,7 @@
           <div class="row g-2 align-items-center">
             <div class="col-md-3">
               <h3 class="card-title fw-bold mb-0">
-                <i class="bi bi-list-task me-2 text-primary"></i>Events Directory
+                <i class="bi bi-list-task me-2 text-primary"></i>Activities Directory
               </h3>
             </div>
             <div class="col-md-9">
@@ -128,12 +128,12 @@
                     type="search"
                     name="search"
                     class="form-control"
-                    placeholder="Search events..."
+                    placeholder="Search activities..."
                     value="{{ $search }}"
                   />
                 </div>
 
-                <!-- Event Type Filter -->
+                <!-- Activity Type Filter -->
                 <select name="type" class="form-select form-select-sm" style="max-width: 160px;" onchange="this.form.submit()">
                   <option value="">All Types</option>
                   @foreach ($eventTypes as $key => $label)
@@ -172,7 +172,7 @@
                 @endif
 
                 <a href="{{ route('events.create') }}" class="btn btn-primary btn-sm">
-                  <i class="bi bi-plus-lg me-1"></i> Add Event
+                  <i class="bi bi-plus-lg me-1"></i> Add Activity
                 </a>
               </form>
             </div>
@@ -187,7 +187,7 @@
                   <th style="width: 100px;">ID</th>
                   <th>Title & Description</th>
                   <th>SDG Goals</th>
-                  <th>Event Types</th>
+                  <th>Activity Types</th>
                   <th>Status</th>
                   <th>Evidence</th>
                   <th class="text-end" style="min-width: 150px;">Actions</th>
@@ -321,7 +321,7 @@
                           <button
                             type="button"
                             class="btn btn-outline-warning"
-                            title="Moderate Event"
+                            title="Moderate Activity"
                             data-bs-toggle="modal"
                             data-bs-target="#moderateModal{{ $event->id }}"
                           >
@@ -330,13 +330,13 @@
                         @endif
 
                         @if (auth()->user()->canModerate() || $event->user_id === auth()->id())
-                          <a href="{{ route('events.edit', $event) }}" class="btn btn-outline-primary" title="Edit event">
+                          <a href="{{ route('events.edit', $event) }}" class="btn btn-outline-primary" title="Edit activity">
                             <i class="bi bi-pencil"></i>
                           </a>
                           <button
                             type="button"
                             class="btn btn-outline-danger"
-                            title="Delete event"
+                            title="Delete activity"
                             data-bs-toggle="modal"
                             data-bs-target="#deleteModal{{ $event->id }}"
                           >
@@ -352,7 +352,7 @@
                             <div class="modal-content">
                               <div class="modal-header bg-warning-subtle text-warning-emphasis">
                                 <h5 class="modal-title">
-                                  <i class="bi bi-shield-shaded me-2"></i>Event Moderation & Review
+                                  <i class="bi bi-shield-shaded me-2"></i>Activity Moderation & Review
                                 </h5>
                                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                               </div>
@@ -443,7 +443,7 @@
                               <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                             </div>
                             <div class="modal-body">
-                              <p>Are you sure you want to delete event: <strong>"{{ $event->title }}"</strong>?</p>
+                              <p>Are you sure you want to delete activity: <strong>"{{ $event->title }}"</strong>?</p>
                               <p class="text-secondary small mb-0">This action will also remove any attached evidence files and cannot be undone.</p>
                             </div>
                             <div class="modal-footer">
@@ -470,7 +470,7 @@
                             </div>
                             <div class="modal-body p-3">
                               @if ($event->moderationHistories->isEmpty())
-                                <p class="text-muted small text-center my-3">No moderation notes recorded for this event yet.</p>
+                                <p class="text-muted small text-center my-3">No moderation notes recorded for this activity yet.</p>
                               @else
                                 <div class="timeline-wrapper">
                                   @foreach ($event->moderationHistories as $history)
@@ -496,7 +496,7 @@
                               @endif
                             </div>
                             <div class="modal-footer py-2">
-                              <a href="{{ route('events.show', $event) }}" class="btn btn-outline-primary btn-sm">Full Event Details</a>
+                              <a href="{{ route('events.show', $event) }}" class="btn btn-outline-primary btn-sm">Full Activity Details</a>
                               <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
                             </div>
                           </div>
@@ -508,15 +508,15 @@
                   <tr>
                     <td colspan="7" class="text-center py-5 text-secondary">
                       <i class="bi bi-calendar-x fs-1 d-block mb-2 text-muted"></i>
-                      <h5>No events found</h5>
-                      <p class="small mb-3">Get started by creating your first university event with evidence attachments.</p>
+                      <h5>No activities found</h5>
+                      <p class="small mb-3">Get started by creating your first university activity with evidence attachments.</p>
                       <button
                         type="button"
                         class="btn btn-primary btn-sm"
                         data-bs-toggle="modal"
                         data-bs-target="#createEventModal"
                       >
-                        <i class="bi bi-plus-lg me-1"></i> Add Event
+                        <i class="bi bi-plus-lg me-1"></i> Add Activity
                       </button>
                     </td>
                   </tr>
@@ -529,7 +529,7 @@
         @if ($events->hasPages())
           <div class="card-footer bg-body d-flex justify-content-between align-items-center py-3">
             <small class="text-secondary">
-              Showing {{ $events->firstItem() }} to {{ $events->lastItem() }} of {{ $events->total() }} events
+              Showing {{ $events->firstItem() }} to {{ $events->lastItem() }} of {{ $events->total() }} activities
             </small>
             <div>
               {{ $events->links('pagination::bootstrap-5') }}
@@ -549,7 +549,7 @@
     <div class="modal-content">
       <div class="modal-header bg-primary text-white">
         <h5 class="modal-title" id="createEventModalLabel">
-          <i class="bi bi-plus-circle me-2"></i>Create New Event
+          <i class="bi bi-plus-circle me-2"></i>Create New Activity
         </h5>
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
@@ -582,7 +582,7 @@
               name="description"
               rows="4"
               class="form-control @error('description') is-invalid @enderror"
-              placeholder="Provide a comprehensive description of the event, key activities, and expected impact..."
+              placeholder="Provide a comprehensive description of the activity, key objectives, and expected impact..."
               required
             >{{ old('description') }}</textarea>
             @error('description')
@@ -590,10 +590,10 @@
             @enderror
           </div>
 
-          <!-- Event Types (Multiple Checkbox) -->
+          <!-- Activity Types (Multiple Checkbox) -->
           <div class="mb-4">
             <label class="form-label fw-semibold d-block">
-              Event Types (Multiple Selection) <span class="text-danger">*</span>
+              Activity Types (Multiple Selection) <span class="text-danger">*</span>
             </label>
             <div class="row g-2 p-3 bg-light rounded border">
               @foreach ($eventTypes as $key => $label)
@@ -630,7 +630,7 @@
             </div>
           @else
             <div class="alert alert-info py-2 small mb-3">
-              <i class="bi bi-info-circle me-1"></i> This event will be submitted as <strong>Pending</strong> and published upon Administrator or Moderator approval.
+              <i class="bi bi-info-circle me-1"></i> This activity will be submitted as <strong>Pending</strong> and published upon Administrator or Moderator approval.
             </div>
           @endif
 
@@ -650,7 +650,7 @@
                   id="evidenceUrl"
                   name="evidence_url"
                   class="form-control @error('evidence_url') is-invalid @enderror"
-                  placeholder="https://example.com/event-report-or-publication"
+                  placeholder="https://example.com/coverage-or-publication"
                   value="{{ old('evidence_url') }}"
                 />
                 <div class="form-text">Link to newspaper article, website page, or published proceedings.</div>
@@ -683,7 +683,7 @@
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
           <button type="submit" class="btn btn-primary">
-            <i class="bi bi-check-lg me-1"></i> Save Event
+            <i class="bi bi-check-lg me-1"></i> Save Activity
           </button>
         </div>
       </form>

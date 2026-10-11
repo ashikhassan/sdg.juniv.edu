@@ -43,7 +43,11 @@ class EventController extends Controller
         if ($search !== '') {
             $query->where(function ($q) use ($search): void {
                 $q->where('title', 'like', "%{$search}%")
-                    ->orWhere('description', 'like', "%{$search}%");
+                    ->orWhere('description', 'like', "%{$search}%")
+                    ->orWhere('id', 'like', "%{$search}%")
+                    ->orWhereHas('user', function ($uq) use ($search): void {
+                        $uq->where('name', 'like', "%{$search}%");
+                    });
             });
         }
 
@@ -160,15 +164,15 @@ class EventController extends Controller
             'user_id' => $user?->id,
             'status' => $event->status,
             'comment' => $event->status === Event::STATUS_PUBLISH
-                ? 'Initial event approved and published directly.'
-                : 'Event submitted and awaiting review.',
+                ? 'Initial activity approved and published directly.'
+                : 'Activity submitted and awaiting review.',
             'action' => $event->status === Event::STATUS_PUBLISH ? 'published' : 'submitted',
         ]);
 
         // Record in audit log
         AuditLog::record(
             action: 'event_created',
-            description: "Created event '{$event->title}'",
+            description: "Created activity '{$event->title}'",
             subject: $event,
             properties: [
                 'title' => $event->title,
@@ -179,8 +183,8 @@ class EventController extends Controller
         );
 
         $message = $event->status === Event::STATUS_PUBLISH
-            ? 'Event created and published successfully.'
-            : 'Event submitted successfully and is awaiting moderator approval.';
+            ? 'Activity created and published successfully.'
+            : 'Activity submitted successfully and is awaiting moderator approval.';
 
         return redirect()
             ->route('events.index')
@@ -210,7 +214,7 @@ class EventController extends Controller
 
         // Ensure owner or moderator can edit
         if (! $user->canModerate() && $event->user_id !== $user->id) {
-            abort(403, 'Unauthorized access to edit this event.');
+            abort(403, 'Unauthorized access to edit this activity.');
         }
 
         $event->load('attachments');
@@ -231,7 +235,7 @@ class EventController extends Controller
         $user = $request->user();
 
         if (! $user->canModerate() && $event->user_id !== $user->id) {
-            abort(403, 'Unauthorized access to edit this event.');
+            abort(403, 'Unauthorized access to edit this activity.');
         }
 
         $validated = $request->validated();
@@ -315,14 +319,14 @@ class EventController extends Controller
             $event->moderationHistories()->create([
                 'user_id' => $user?->id,
                 'status' => $event->status,
-                'comment' => $event->moderation_comment ?? ($statusChanged ? "Status changed to {$event->status}." : 'Event details updated.'),
+                'comment' => $event->moderation_comment ?? ($statusChanged ? "Status changed to {$event->status}." : 'Activity details updated.'),
                 'action' => ! $user->canModerate() ? 'resubmitted' : 'updated',
             ]);
         }
 
         AuditLog::record(
             action: 'event_updated',
-            description: "Updated event '{$event->title}'",
+            description: "Updated activity '{$event->title}'",
             subject: $event,
             properties: [
                 'title' => $event->title,
@@ -334,7 +338,7 @@ class EventController extends Controller
 
         return redirect()
             ->route('events.index')
-            ->with('success', 'Event updated successfully.');
+            ->with('success', 'Activity updated successfully.');
     }
 
     /**
@@ -342,7 +346,7 @@ class EventController extends Controller
      */
     public function moderate(Request $request, Event $event): RedirectResponse
     {
-        abort_unless($request->user()->canModerate(), 403, 'Only admins and moderators can review events.');
+        abort_unless($request->user()->canModerate(), 403, 'Only admins and moderators can review activities.');
 
         $validated = $request->validate([
             'status' => ['required', 'string', Rule::in(array_keys(Event::STATUSES))],
@@ -373,7 +377,7 @@ class EventController extends Controller
         // Record in audit log
         AuditLog::record(
             action: 'event_moderated',
-            description: "Moderated event '{$event->title}' to '{$event->status}'",
+            description: "Moderated activity '{$event->title}' to '{$event->status}'",
             subject: $event,
             properties: [
                 'status' => $event->status,
@@ -386,7 +390,7 @@ class EventController extends Controller
 
         return redirect()
             ->back()
-            ->with('success', "Event moderation status updated to '{$statusLabel}'.");
+            ->with('success', "Activity moderation status updated to '{$statusLabel}'.");
     }
 
     /**
@@ -397,12 +401,12 @@ class EventController extends Controller
         $user = $request->user();
 
         if (! $user->canModerate() && $event->user_id !== $user->id) {
-            abort(403, 'Unauthorized access to delete this event.');
+            abort(403, 'Unauthorized access to delete this activity.');
         }
 
         AuditLog::record(
             action: 'event_deleted',
-            description: "Deleted event '{$event->title}'",
+            description: "Deleted activity '{$event->title}'",
             subject: $event,
             properties: [
                 'title' => $event->title,
@@ -425,7 +429,7 @@ class EventController extends Controller
 
         return redirect()
             ->route('events.index')
-            ->with('success', 'Event deleted successfully.');
+            ->with('success', 'Activity deleted successfully.');
     }
 
     /**

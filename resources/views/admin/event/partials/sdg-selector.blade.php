@@ -4,7 +4,7 @@
       <h5 class="card-title mb-0 fw-bold text-primary">
         <i class="bi bi-bullseye me-2"></i>Sustainable Development Goals (SDG)
       </h5>
-      <small class="text-muted">Select one or multiple UN SDG goals addressed by this event.</small>
+      <small class="text-muted">Select one or multiple UN SDG goals addressed by this activity.</small>
     </div>
     <div class="d-flex align-items-center gap-2">
       <button
@@ -153,7 +153,7 @@
     if (!title && !description) {
       notice.style.display = 'block';
       notice.className = 'alert alert-warning alert-dismissible fade show mb-3';
-      noticeText.innerHTML = '<strong>Please provide a title or description first</strong> so the AI model can analyze your event contents and suggest appropriate SDG goals.';
+      noticeText.innerHTML = '<strong>Please provide a title or description first</strong> so the AI model can analyze your activity contents and suggest appropriate SDG goals.';
       return;
     }
 
@@ -161,7 +161,7 @@
     spinner.style.display = 'inline-block';
     notice.style.display = 'block';
     notice.className = 'alert alert-info alert-dismissible fade show mb-3';
-    noticeText.innerHTML = 'Analyzing event with AI Model...';
+    noticeText.innerHTML = 'Analyzing activity with AI Model...';
 
     try {
       const response = await fetch("{{ route('events.suggest-sdgs') }}", {

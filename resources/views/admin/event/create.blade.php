@@ -7,13 +7,13 @@
     <div class="container-fluid">
       <div class="row align-items-center">
         <div class="col-sm-6">
-          <h1 class="mb-0 fs-3">Add New Event</h1>
+          <h1 class="mb-0 fs-3">Add New Activity</h1>
         </div>
         <div class="col-sm-6">
           <nav aria-label="breadcrumb">
             <ol class="breadcrumb float-sm-end mb-0">
               <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Home</a></li>
-              <li class="breadcrumb-item"><a href="{{ route('events.index') }}">Events</a></li>
+              <li class="breadcrumb-item"><a href="{{ route('events.index') }}">Activities</a></li>
               <li class="breadcrumb-item active" aria-current="page">Create</li>
             </ol>
           </nav>
@@ -45,7 +45,7 @@
           <div class="card shadow-sm border-0 mb-4">
             <div class="card-header bg-primary text-white py-3">
               <h4 class="card-title mb-0 fw-bold">
-                <i class="bi bi-plus-circle me-2"></i>Event Information Form
+                <i class="bi bi-plus-circle me-2"></i>Activity Information Form
               </h4>
             </div>
 
@@ -55,13 +55,13 @@
 
                 <!-- Title -->
                 <div class="mb-4">
-                  <label for="title" class="form-label fw-semibold">Event Title <span class="text-danger">*</span></label>
+                  <label for="title" class="form-label fw-semibold">Activity Title <span class="text-danger">*</span></label>
                   <input
                     type="text"
                     id="title"
                     name="title"
                     class="form-control form-control-lg @error('title') is-invalid @enderror"
-                    placeholder="Enter descriptive event title"
+                    placeholder="Enter descriptive activity title"
                     value="{{ old('title') }}"
                     required
                   />
@@ -86,12 +86,12 @@
                   @enderror
                 </div>
 
-                <!-- Event Types (Multiple Checkbox) -->
+                <!-- Activity Types (Multiple Checkbox) -->
                 <div class="mb-4">
                   <label class="form-label fw-semibold d-block">
-                    Event Types (Select Multiple) <span class="text-danger">*</span>
+                    Activity Types (Select Multiple) <span class="text-danger">*</span>
                   </label>
-                  <p class="text-secondary small mb-2">Check all relevant classifications that apply to this event.</p>
+                  <p class="text-secondary small mb-2">Check all relevant classifications that apply to this activity.</p>
                   <div class="row g-2 p-3 bg-light rounded border">
                     @foreach ($eventTypes as $key => $label)
                       <div class="col-sm-6 col-md-3">
@@ -142,7 +142,7 @@
                           id="evidence_url"
                           name="evidence_url"
                           class="form-control @error('evidence_url') is-invalid @enderror"
-                          placeholder="https://example.com/event-coverage"
+                          placeholder="https://example.com/activity-coverage"
                           value="{{ old('evidence_url') }}"
                         />
                         <div class="form-text">Link to university website page, news report, or online publication.</div>
@@ -181,10 +181,10 @@
               </div>
               <div class="card-footer bg-light py-3 d-flex justify-content-between align-items-center">
                 <a href="{{ route('events.index') }}" class="btn btn-outline-secondary">
-                  <i class="bi bi-arrow-left me-1"></i> Back to Events
+                  <i class="bi bi-arrow-left me-1"></i> Back to Activities
                 </a>
                 <button type="submit" class="btn btn-primary px-4">
-                  <i class="bi bi-check-lg me-1"></i> Create Event
+                  <i class="bi bi-check-lg me-1"></i> Create Activity
                 </button>
               </div>
             </form>

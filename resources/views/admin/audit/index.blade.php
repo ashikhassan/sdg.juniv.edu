@@ -48,7 +48,7 @@
             <div class="card-body">
               <div class="d-flex align-items-center justify-content-between">
                 <div>
-                  <p class="text-secondary small text-uppercase fw-semibold mb-1">Event Operations</p>
+                  <p class="text-secondary small text-uppercase fw-semibold mb-1">Activity Operations</p>
                   <h3 class="mb-0 fw-bold text-success">{{ $summary['events'] }}</h3>
                 </div>
                 <div class="rounded-circle p-3 bg-success-subtle text-success">

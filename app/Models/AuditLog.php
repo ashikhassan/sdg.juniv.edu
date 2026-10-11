@@ -91,10 +91,10 @@ class AuditLog extends Model
     public function actionLabel(): string
     {
         return match ($this->action) {
-            'event_created' => 'Event Created',
-            'event_updated' => 'Event Updated',
-            'event_deleted' => 'Event Deleted',
-            'event_moderated' => 'Event Moderated',
+            'event_created' => 'Activity Created',
+            'event_updated' => 'Activity Updated',
+            'event_deleted' => 'Activity Deleted',
+            'event_moderated' => 'Activity Moderated',
             'user_created' => 'User Created',
             'user_updated' => 'User Updated',
             'user_deleted' => 'User Deleted',

@@ -174,7 +174,7 @@
                   <th>User Details</th>
                   <th>Assigned Role</th>
                   <th>Account Status</th>
-                  <th>Authored Events</th>
+                  <th>Authored Activities</th>
                   <th>Joined Date</th>
                   <th class="text-end" style="min-width: 120px;">Actions</th>
                 </tr>
@@ -211,7 +211,7 @@
                     </td>
                     <td>
                       <span class="badge bg-light text-dark border">
-                        <i class="bi bi-calendar-event me-1 text-primary"></i> {{ $userItem->events_count }} events
+                        <i class="bi bi-calendar-event me-1 text-primary"></i> {{ $userItem->events_count }} activities
                       </span>
                     </td>
                     <td class="small text-secondary text-nowrap">

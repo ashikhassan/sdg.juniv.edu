@@ -45,7 +45,7 @@ class EventSdgAndAiTest extends TestCase
         $details = $event->sdgGoalsDetails();
         $this->assertCount(3, $details);
         $this->assertEquals('Clean Water and Sanitation', $details[0]['name']);
-        $this->assertEquals('https://www.aiub.edu/sustainability/sdg6', $details[0]['url']);
+        $this->assertEquals('https://ju.ion.bd/goals/clean-water-and-sanitation', $details[0]['url']);
     }
 
     public function test_events_can_be_filtered_by_sdg_goal(): void

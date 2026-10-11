@@ -31,6 +31,8 @@ class EventCrudTest extends TestCase
         $response = $this->actingAs($user)->get(route('events.index'));
 
         $response->assertStatus(200);
+        $response->assertSee('Activities');
+        $response->assertSee('Add Activity');
         $response->assertSee('Climate Action Workshop 2026');
         $response->assertSee('Workshops');
         $response->assertSee('Seminars');
@@ -118,6 +120,7 @@ class EventCrudTest extends TestCase
         $response = $this->actingAs($user)->get(route('events.show', $event));
 
         $response->assertStatus(200);
+        $response->assertSee('Activity Details');
         $response->assertSee('Innovation Fair 2026');
         $response->assertSee('Fairs');
     }
@@ -252,5 +255,26 @@ class EventCrudTest extends TestCase
         $this->assertDatabaseMissing('event_attachments', ['id' => $attachment1->id]);
         $this->assertDatabaseHas('event_attachments', ['id' => $attachment2->id]);
         Storage::disk('public')->assertMissing($filePath);
+    }
+
+    public function test_user_can_search_activities(): void
+    {
+        $user = User::factory()->create();
+
+        $matchEvent = Event::factory()->create([
+            'title' => 'Special Bio-Diversity Symposium 2026',
+            'description' => 'Comprehensive look at local flora and fauna.',
+        ]);
+
+        $nonMatchEvent = Event::factory()->create([
+            'title' => 'Annual Robotics Championship',
+            'description' => 'Autonomous robots competition.',
+        ]);
+
+        $response = $this->actingAs($user)->get(route('events.index', ['search' => 'Bio-Diversity']));
+
+        $response->assertStatus(200);
+        $response->assertSee('Special Bio-Diversity Symposium 2026');
+        $response->assertDontSee('Annual Robotics Championship');
     }
 }
