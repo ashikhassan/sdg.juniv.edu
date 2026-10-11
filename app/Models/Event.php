@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\SdgGoals;
 use Database\Factories\EventFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -16,6 +17,7 @@ use Illuminate\Support\Str;
     'title',
     'description',
     'event_types',
+    'sdg_goals',
     'evidence_url',
     'evidence_file',
     'evidence_original_name',
@@ -115,8 +117,19 @@ class Event extends Model
     {
         return [
             'event_types' => 'array',
+            'sdg_goals' => 'array',
             'reviewed_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Get structured details for all associated SDG goals.
+     *
+     * @return list<array{id: int, code: string, number: int, title: string, full_title: string, url: string, color: string, icon: string, keywords: list<string>}>
+     */
+    public function sdgGoalsDetails(): array
+    {
+        return SdgGoals::findMany($this->sdg_goals);
     }
 
     /**

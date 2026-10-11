@@ -99,13 +99,7 @@
     <link rel="stylesheet" href="{{ asset('admin/css/adminlte.css') }}" />
     <!--end::Required Plugin(AdminLTE)-->
 
-    <!-- jsvectormap -->
-    <link
-      rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/jsvectormap@1.7.0/dist/jsvectormap.min.css"
-      integrity="sha256-Zshqz6X+Rs2Rf5sPtiSba+rwLBL1ZTyLBppbYOstR9M="
-      crossorigin="anonymous"
-    />
+    @stack('styles')
   </head>
   <!--end::Head-->
   <!--begin::Body-->
@@ -543,25 +537,6 @@
      in <head> stays inline, because it must run before first paint. -->
     <!--end::Color Mode Toggle-->
 
-    <!-- OPTIONAL SCRIPTS -->
-
-    <!-- sortablejs -->
-    <script
-      src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.7/Sortable.min.js"
-      crossorigin="anonymous"
-    ></script>
-    <!-- sortablejs -->
-    <script>
-      new Sortable(document.querySelector('.connectedSortable'), {
-        group: 'shared',
-        handle: '.card-header',
-      });
-
-      const cardHeaders = document.querySelectorAll('.connectedSortable .card-header');
-      cardHeaders.forEach((cardHeader) => {
-        cardHeader.style.cursor = 'move';
-      });
-    </script>
     <!-- Chart.js + AdminLTE chart theme -->
     <!--begin::Third Party Plugin(Chart.js)-->
     <script
@@ -572,11 +547,6 @@
     <!--end::Third Party Plugin(Chart.js)-->
     <!--begin::Chart.js theme preset-->
     <script>
-      // Styles every Chart.js chart on the page from AdminLTE's CSS variables —
-      // font, text, gridlines, tooltip and legend — and keeps them in step with the
-      // colour mode (ColorMode, the OS in auto mode, or your own code) and with
-      // `dir="rtl"`. Canvas can't read CSS, so the values are resolved here and
-      // re-applied to every chart whenever <html data-bs-theme> or dir changes.
       (() => {
         'use strict';
         const { Chart } = globalThis;
@@ -588,7 +558,6 @@
         const cssVar = (name, fallback = '') =>
           getComputedStyle(root).getPropertyValue(name).trim() || fallback;
 
-        // "#0d6efd" (or "#06f") + 0.3 -> "rgba(13, 110, 253, 0.3)"; anything else is returned as is.
         const alpha = (color, opacity) => {
           let hex = String(color).trim().replace(/^#/, '');
           if (!/^[\da-f]{3}([\da-f]{3})?$/i.test(hex)) {
@@ -603,7 +572,6 @@
           return `rgba(${r}, ${g}, ${b}, ${opacity})`;
         };
 
-        // Scriptable backgroundColor for area charts: the line colour fading to transparent.
         const areaFill =
           (color, from = 0.35, to = 0) =>
           (context) => {
@@ -618,7 +586,6 @@
             return gradient;
           };
 
-        // The theme colours currently in Chart.defaults.
         let applied = [];
 
         const apply = () => {
@@ -639,7 +606,6 @@
           d.scale.grid.color = grid;
           d.scale.border.color = grid;
           d.scale.ticks.padding = 8;
-          // Value axes float, category axes keep only their baseline.
           d.set('scales.linear', { border: { display: false } });
           d.set('scales.category', { grid: { display: false } });
 
@@ -680,17 +646,11 @@
             usePointStyle: true,
           });
 
-          // Line and bar charts share one tooltip per x value, like a dashboard should.
           for (const type of ['line', 'bar']) {
             Chart.overrides[type].interaction = { mode: 'index', intersect: false };
           }
         };
 
-        // Chart.js copies the scale defaults (tick, grid, border and title colours)
-        // into each chart's config when the chart is created, so new defaults alone
-        // never reach an existing chart's axes. Drop the copies that still hold the
-        // previous theme's colours; update() then copies the new ones in. Colours a
-        // chart set for itself are left alone.
         const forgetThemeColors = (options, stale) => {
           for (const [key, value] of Object.entries(options)) {
             if (value && typeof value === 'object' && !Array.isArray(value)) {
@@ -715,124 +675,14 @@
           attributes: true,
           attributeFilter: ['data-bs-theme', 'dir'],
         });
-        // The web font may arrive after the first draw; redraw so labels use it.
         document.fonts?.addEventListener('loadingdone', refresh);
 
-        // Helpers for the page's own chart code.
-        // eslint-disable-next-line unicorn/no-global-object-property-assignment
         globalThis.lteChartTheme = { cssVar, alpha, areaFill, refresh };
       })();
     </script>
     <!--end::Chart.js theme preset-->
 
-    <!-- Chart.js -->
-    <script>
-      // NOTICE!! DO NOT USE ANY OF THIS JAVASCRIPT
-      // IT'S ALL JUST JUNK FOR DEMO
-      // ++++++++++++++++++++++++++++++++++++++++++
-
-      const { areaFill } = globalThis.lteChartTheme;
-
-      new Chart(document.querySelector('#revenue-chart'), {
-        type: 'line',
-        data: {
-          labels: ["Jan '23", "Feb '23", "Mar '23", "Apr '23", "May '23", "Jun '23", "Jul '23"],
-          datasets: [
-            {
-              label: 'Digital Goods',
-              data: [28, 48, 40, 19, 86, 27, 90],
-              borderColor: '#0d6efd',
-              backgroundColor: areaFill('#0d6efd'),
-              pointBackgroundColor: '#0d6efd',
-              fill: true,
-              tension: 0.4,
-            },
-            {
-              label: 'Electronics',
-              data: [65, 59, 80, 81, 56, 55, 40],
-              borderColor: '#20c997',
-              backgroundColor: areaFill('#20c997'),
-              pointBackgroundColor: '#20c997',
-              fill: true,
-              tension: 0.4,
-            },
-          ],
-        },
-        options: {
-          plugins: {
-            legend: {
-              display: false,
-            },
-            tooltip: {
-              callbacks: {
-                title: ([item]) =>
-                  `${new Date(2023, item.dataIndex).toLocaleString('en', { month: 'long' })} 2023`,
-              },
-            },
-          },
-          scales: {
-            y: {
-              beginAtZero: true,
-            },
-          },
-        },
-      });
-    </script>
-    <!-- jsvectormap -->
-    <script
-      src="https://cdn.jsdelivr.net/npm/jsvectormap@1.7.0/dist/jsvectormap.min.js"
-      integrity="sha256-yjoBT8ZtgknE2gcA8yvWExzw8LsIAfj6/r/XAw889Qw="
-      crossorigin="anonymous"
-    ></script>
-    <script
-      src="https://cdn.jsdelivr.net/npm/jsvectormap@1.7.0/dist/maps/world.js"
-      integrity="sha256-3jwsIc9jvdlaTPxHelZqSxiVedrrJhV+jssQEAAiTt0="
-      crossorigin="anonymous"
-    ></script>
-    <!-- jsvectormap -->
-    <script>
-      // World map by jsVectorMap
-      new jsVectorMap({
-        selector: '#world-map',
-        map: 'world',
-      });
-
-      // Sparkline charts
-      const sparkline = (selector, data) =>
-        new Chart(document.querySelector(selector), {
-          type: 'line',
-          data: {
-            labels: data.map((value, index) => index + 1),
-            datasets: [
-              {
-                data,
-                borderColor: '#DCE6EC',
-                backgroundColor: 'rgba(220, 230, 236, 0.3)',
-                pointBackgroundColor: '#DCE6EC',
-                fill: true,
-              },
-            ],
-          },
-          options: {
-            layout: { padding: { top: 2 } },
-            plugins: {
-              legend: { display: false },
-              tooltip: {
-                displayColors: false,
-                callbacks: { title: () => '' },
-              },
-            },
-            scales: {
-              x: { display: false },
-              y: { display: false, min: 0 },
-            },
-          },
-        });
-
-      sparkline('#sparkline-1', [1000, 1200, 920, 927, 931, 1027, 819, 930, 1021]);
-      sparkline('#sparkline-2', [515, 519, 520, 522, 652, 810, 370, 627, 319, 630, 921]);
-      sparkline('#sparkline-3', [15, 19, 20, 22, 33, 27, 31, 27, 19, 30, 21]);
-    </script>
+    @stack('scripts')
     <!--end::Script-->
   </body>
   <!--end::Body-->

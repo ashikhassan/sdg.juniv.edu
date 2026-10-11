@@ -7,6 +7,9 @@ use App\Http\Requests\UpdateEventRequest;
 use App\Models\AuditLog;
 use App\Models\Event;
 use App\Models\EventAttachment;
+use App\Services\AiService;
+use App\Support\SdgGoals;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -25,8 +28,9 @@ class EventController extends Controller
         $search = $request->string('search')->trim()->value();
         $selectedType = $request->string('type')->trim()->value();
         $selectedStatus = $request->string('status')->trim()->value();
+        $selectedSdg = $request->integer('sdg');
 
-        $query = Event::query()->with(['user', 'reviewer', 'attachments', 'moderationHistories.user'])->latest();
+        $query = Event::query()->with(['user', 'reviewer', 'attachments', 'moderationHistories.user'])->latest('id');
 
         // If regular user, only view published events or their own created events
         if (! $user->canModerate()) {
@@ -51,6 +55,10 @@ class EventController extends Controller
             $query->where('status', $selectedStatus);
         }
 
+        if ($selectedSdg > 0 && SdgGoals::find($selectedSdg)) {
+            $query->whereJsonContains('sdg_goals', $selectedSdg);
+        }
+
         $events = $query->paginate(10)->withQueryString();
 
         $summary = [
@@ -65,9 +73,11 @@ class EventController extends Controller
             'summary' => $summary,
             'eventTypes' => Event::EVENT_TYPES,
             'statuses' => Event::STATUSES,
+            'allSdgs' => SdgGoals::all(),
             'search' => $search,
             'selectedType' => $selectedType,
             'selectedStatus' => $selectedStatus,
+            'selectedSdg' => $selectedSdg > 0 ? $selectedSdg : null,
         ]);
     }
 
@@ -79,6 +89,7 @@ class EventController extends Controller
         return view('admin.event.create', [
             'eventTypes' => Event::EVENT_TYPES,
             'statuses' => Event::STATUSES,
+            'allSdgs' => SdgGoals::all(),
         ]);
     }
 
@@ -95,6 +106,7 @@ class EventController extends Controller
         $event->title = $validated['title'];
         $event->description = $validated['description'];
         $event->event_types = $validated['event_types'];
+        $event->sdg_goals = ! empty($validated['sdg_goals']) ? array_values(array_map('intval', $validated['sdg_goals'])) : null;
         $event->evidence_url = $validated['evidence_url'] ?? null;
 
         // Regular users' events start as pending. Moderators/Admins can choose status or publish.
@@ -207,6 +219,7 @@ class EventController extends Controller
             'event' => $event,
             'eventTypes' => Event::EVENT_TYPES,
             'statuses' => Event::STATUSES,
+            'allSdgs' => SdgGoals::all(),
         ]);
     }
 
@@ -227,6 +240,7 @@ class EventController extends Controller
         $event->title = $validated['title'];
         $event->description = $validated['description'];
         $event->event_types = $validated['event_types'];
+        $event->sdg_goals = ! empty($validated['sdg_goals']) ? array_values(array_map('intval', $validated['sdg_goals'])) : null;
         $event->evidence_url = $validated['evidence_url'] ?? null;
 
         // If regular user edited an event that was in need connection or rejected, re-submit as pending
@@ -458,5 +472,23 @@ class EventController extends Controller
             'title' => $title ?? $url,
             'url' => $url,
         ]);
+    }
+
+    /**
+     * AI-assisted suggestion of SDG goals for an event.
+     */
+    public function suggestSdgs(Request $request, AiService $aiService): JsonResponse
+    {
+        $validated = $request->validate([
+            'title' => ['required', 'string', 'max:500'],
+            'description' => ['nullable', 'string', 'max:5000'],
+        ]);
+
+        $result = $aiService->suggestSdgGoals(
+            $validated['title'],
+            $validated['description'] ?? ''
+        );
+
+        return response()->json($result);
     }
 }

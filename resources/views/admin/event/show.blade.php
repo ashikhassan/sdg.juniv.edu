@@ -105,6 +105,29 @@
                 </div>
               </div>
 
+              <!-- SDG Goals Badges -->
+              @if (!empty($event->sdg_goals))
+                <div class="mb-4">
+                  <h6 class="text-secondary text-uppercase fw-semibold small mb-2">Sustainable Development Goals (SDGs)</h6>
+                  <div class="d-flex flex-wrap gap-2">
+                    @foreach ($event->sdgGoalsDetails() as $sdg)
+                      <a
+                        href="{{ $sdg['url'] }}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="badge text-white px-3 py-2 fs-6 fw-semibold rounded-pill text-decoration-none shadow-sm d-inline-flex align-items-center gap-1"
+                        style="background-color: {{ $sdg['color'] }};"
+                        title="Click to view details for {{ $sdg['title'] }}: {{ $sdg['name'] }}"
+                      >
+                        <i class="bi {{ $sdg['icon'] }}"></i>
+                        <span>SDG {{ $sdg['id'] }}: {{ $sdg['name'] }}</span>
+                        <i class="bi bi-box-arrow-up-right ms-1 small" style="font-size: 0.75rem;"></i>
+                      </a>
+                    @endforeach
+                  </div>
+                </div>
+              @endif
+
               <hr class="my-4">
 
               <!-- Description -->

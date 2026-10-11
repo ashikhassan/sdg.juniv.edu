@@ -29,6 +29,8 @@ class StoreEventRequest extends FormRequest
             'description' => ['required', 'string'],
             'event_types' => ['required', 'array', 'min:1'],
             'event_types.*' => ['string', Rule::in(array_keys(Event::EVENT_TYPES))],
+            'sdg_goals' => ['nullable', 'array'],
+            'sdg_goals.*' => ['integer', 'min:1', 'max:17'],
             'evidence_url' => ['nullable', 'url', 'max:2048'],
             'evidence_file' => ['nullable', 'file', 'mimes:jpeg,png,jpg,webp,gif,pdf,doc,docx', 'max:15360'],
             'attachment_files' => ['nullable', 'array'],

@@ -297,10 +297,15 @@ sdg.juniv.edu/
 │   │       └── UpdateUserRequest.php             # User update validation
 │   └── Models/
 │       ├── AuditLog.php                          # System audit trail model
-│       ├── Event.php                             # Event model (10-char short UUID primary key)
+│       ├── Event.php                             # Event model (10-char short UUID, sdg_goals JSON)
 │       ├── EventAttachment.php                   # Separate attachments & evidence model
 │       ├── EventModerationHistory.php            # Historical review notes & comments
+│       ├── Setting.php                           # Application & AI Provider credential store
 │       └── User.php                              # User model with Spatie HasRoles & status helpers
+│   ├── Services/
+│   │   └── AiService.php                         # Multi-provider AI classification (Gemini, OpenAI, Claude, Local LLM)
+│   ├── Support/
+│   │   └── SdgGoals.php                          # 17 UN SDG Catalogue with AIUB links, colors, and heuristics
 ├── database/
 │   ├── factories/
 │   │   ├── EventFactory.php
@@ -313,36 +318,45 @@ sdg.juniv.edu/
 │   │   ├── 2026_10_11_101833_add_moderation_fields_to_events_table.php
 │   │   ├── 2026_10_11_110426_create_event_attachments_table.php # Attachments table
 │   │   ├── 2026_10_11_112559_create_event_moderation_histories_table.php # Note history
-│   │   └── 2026_10_11_112600_create_audit_logs_table.php # Audit trail table
+│   │   ├── 2026_10_11_112600_create_audit_logs_table.php # Audit trail table
+│   │   ├── 2026_10_11_114404_add_sdg_goals_to_events_table.php # sdg_goals JSON column
+│   │   └── 2026_10_11_114405_create_settings_table.php # settings key-value store
 │   └── seeders/
 │       ├── DatabaseSeeder.php
 │       ├── RoleAndPermissionSeeder.php           # Seeds roles, permissions, and demo users
 │       └── EventSeeder.php                       # Seeds initial events & attachments
 ├── resources/views/
 │   ├── admin/
-│   │   ├── master.blade.php                      # AdminLTE 4 layout wrapper
-│   │   ├── aside.blade.php                       # Admin sidebar navigation (with Audit Trail link)
+│   │   ├── master.blade.php                      # AdminLTE 4 layout wrapper (cleaned up unused JS/CSS)
+│   │   ├── aside.blade.php                       # Admin sidebar navigation (Dashboard, Events, Users, Audit, Settings)
+│   │   ├── dashboard.blade.php                   # Real metrics, 17-SDG breakdown list, Chart.js visualizations
 │   │   ├── login.blade.php                       # Authentication login page
 │   │   ├── register.blade.php                    # Public registration page
 │   │   ├── audit/
 │   │   │   └── index.blade.php                   # Audit trail logs listing & payload modal
 │   │   ├── event/
-│   │   │   ├── event.blade.php                   # Events index with note history modal
-│   │   │   ├── create.blade.php                  # Event creation form with multi-attachments
-│   │   │   ├── edit.blade.php                    # Event edit form with attachment removal
-│   │   │   └── show.blade.php                    # Event details with moderation history timeline
+│   │   │   ├── event.blade.php                   # Events index with SDG filter and SDG badges
+│   │   │   ├── create.blade.php                  # Event creation form with AI SDG suggest
+│   │   │   ├── edit.blade.php                    # Event edit form with AI SDG suggest
+│   │   │   ├── show.blade.php                    # Event details with SDG badges & history
+│   │   │   └── partials/
+│   │   │       └── sdg-selector.blade.php        # 17-SDG selector grid & AI suggestion AJAX client
+│   │   ├── settings/
+│   │   │   └── index.blade.php                   # Admin AI Model & Credential setup (Gemini, OpenAI, Claude, Local LLM)
 │   │   └── users/
 │   │       ├── index.blade.php                   # User list with roles and statuses
 │   │       ├── create.blade.php                  # Admin create user
 │   │       └── edit.blade.php                    # Admin edit user & assign roles
 ├── routes/
-│   └── web.php                                   # Auth, event, moderation, user & audit routes
+│   └── web.php                                   # Auth, event, moderation, user, audit & settings routes
 └── tests/
     └── Feature/
         ├── AuditTrailTest.php                    # Tests audit logs across all admin/user actions
         ├── AuthenticationTest.php
+        ├── DashboardTest.php                     # Tests real dashboard metrics and SDG breakdown
         ├── EventCrudTest.php                     # Tests event CRUD and multi-attachments
         ├── EventModerationTest.php               # Tests moderation workflows and note history
+        ├── EventSdgAndAiTest.php                 # Tests SDG tagging, AI suggestion endpoint & Settings
         └── UserManagementTest.php                # Tests admin user management
 ```
 

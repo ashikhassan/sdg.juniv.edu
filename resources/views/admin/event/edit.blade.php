@@ -137,6 +137,12 @@
                   @enderror
                 </div>
 
+                <!-- Sustainable Development Goals (SDG) -->
+                @include('admin.event.partials.sdg-selector', [
+                  'allSdgs' => $allSdgs,
+                  'selectedSdgs' => old('sdg_goals', $event->sdg_goals ?? [])
+                ])
+
                 @if (auth()->user()->canModerate())
                   <!-- Moderator Status Override Panel -->
                   <div class="card border-warning-subtle bg-warning-subtle mb-4">

@@ -144,7 +144,7 @@
                 </select>
 
                 <!-- Status Filter -->
-                <select name="status" class="form-select form-select-sm" style="max-width: 160px;" onchange="this.form.submit()">
+                <select name="status" class="form-select form-select-sm" style="max-width: 150px;" onchange="this.form.submit()">
                   <option value="">All Statuses</option>
                   @foreach ($statuses as $statusCode => $statusLabel)
                     <option value="{{ $statusCode }}" {{ $selectedStatus === $statusCode ? 'selected' : '' }}>
@@ -153,22 +153,27 @@
                   @endforeach
                 </select>
 
+                <!-- SDG Filter -->
+                <select name="sdg" class="form-select form-select-sm" style="max-width: 170px;" onchange="this.form.submit()">
+                  <option value="">All SDG Goals</option>
+                  @foreach ($allSdgs as $sdgItem)
+                    <option value="{{ $sdgItem['id'] }}" {{ (string)$selectedSdg === (string)$sdgItem['id'] ? 'selected' : '' }}>
+                      SDG {{ $sdgItem['id'] }}: {{ Str::limit($sdgItem['name'], 18) }}
+                    </option>
+                  @endforeach
+                </select>
+
                 <button class="btn btn-outline-secondary btn-sm" type="submit">Filter</button>
 
-                @if ($search !== '' || $selectedType !== '' || $selectedStatus !== '')
+                @if ($search !== '' || $selectedType !== '' || $selectedStatus !== '' || $selectedSdg !== '')
                   <a href="{{ route('events.index') }}" class="btn btn-outline-danger btn-sm" title="Clear Filters">
                     <i class="bi bi-x-circle"></i> Clear
                   </a>
                 @endif
 
-                <button
-                  type="button"
-                  class="btn btn-primary btn-sm"
-                  data-bs-toggle="modal"
-                  data-bs-target="#createEventModal"
-                >
+                <a href="{{ route('events.create') }}" class="btn btn-primary btn-sm">
                   <i class="bi bi-plus-lg me-1"></i> Add Event
-                </button>
+                </a>
               </form>
             </div>
           </div>
@@ -179,8 +184,9 @@
             <table class="table table-hover align-middle mb-0">
               <thead class="table-light">
                 <tr>
-                  <th style="width: 110px;">ID</th>
+                  <th style="width: 100px;">ID</th>
                   <th>Title & Description</th>
+                  <th>SDG Goals</th>
                   <th>Event Types</th>
                   <th>Status</th>
                   <th>Evidence</th>
@@ -234,6 +240,23 @@
                           <strong>Moderator Note:</strong> {{ Str::limit($event->moderation_comment, 70) }}
                         </div>
                       @endif
+                    </td>
+                    <td>
+                      <div class="d-flex flex-wrap gap-1" style="max-width: 220px;">
+                        @forelse ($event->sdgGoalsDetails() as $sdg)
+                          <a
+                            href="{{ $sdg['url'] }}"
+                            target="_blank"
+                            class="badge text-white text-decoration-none shadow-sm"
+                            style="background-color: {{ $sdg['color'] }}; font-size: 0.72rem;"
+                            title="{{ $sdg['title'] }}: {{ $sdg['name'] }}"
+                          >
+                            SDG {{ $sdg['id'] }}
+                          </a>
+                        @empty
+                          <span class="text-muted small">None</span>
+                        @endforelse
+                      </div>
                     </td>
                     <td>
                       <div class="d-flex flex-wrap gap-1">
@@ -483,7 +506,7 @@
                   </tr>
                 @empty
                   <tr>
-                    <td colspan="6" class="text-center py-5 text-secondary">
+                    <td colspan="7" class="text-center py-5 text-secondary">
                       <i class="bi bi-calendar-x fs-1 d-block mb-2 text-muted"></i>
                       <h5>No events found</h5>
                       <p class="small mb-3">Get started by creating your first university event with evidence attachments.</p>

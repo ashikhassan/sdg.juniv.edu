@@ -1,501 +1,498 @@
 @extends('admin.master')
+
+@section('title', 'SDG Analytics Dashboard')
+
 @section('main')
-<!--begin::App Main-->
-      <main class="app-main">
-        <!--begin::App Content Header-->
-        <div class="app-content-header">
-          <!--begin::Container-->
-          <div class="container-fluid">
-            <!--begin::Row-->
-            <div class="row">
-              <div class="col-sm-6">
-                <h1 class="mb-0 fs-3">Dashboard</h1>
-              </div>
-              <div class="col-sm-6">
-                <nav aria-label="breadcrumb">
-                  <ol class="breadcrumb float-sm-end">
-                    <li class="breadcrumb-item"><a href="#">Home</a></li>
-                    <li class="breadcrumb-item active" aria-current="page">Dashboard</li>
-                  </ol>
-                </nav>
-              </div>
-            </div>
-            <!--end::Row-->
-          </div>
-          <!--end::Container-->
+<main class="app-main">
+  <!--begin::App Content Header-->
+  <div class="app-content-header">
+    <div class="container-fluid">
+      <div class="row align-items-center">
+        <div class="col-sm-6">
+          <h1 class="mb-0 fs-3 fw-bold">
+            <i class="bi bi-speedometer2 text-primary me-2"></i>SDG Sustainability Dashboard
+          </h1>
+          <p class="text-secondary small mb-0">Overview of university events, SDG alignments, moderation queue, and user metrics.</p>
         </div>
-        <!--end::App Content Header-->
-        <!--begin::App Content-->
-        <div class="app-content">
-          <!--begin::Container-->
-          <div class="container-fluid">
-            <!--begin::Row-->
-            <div class="row">
-              <!--begin::Col-->
-              <div class="col-lg-3 col-6">
-                <!--begin::Small Box Widget 1-->
-                <div class="small-box text-bg-primary">
-                  <div class="inner">
-                    <h3>150</h3>
+        <div class="col-sm-6">
+          <div class="d-flex justify-content-sm-end align-items-center gap-2 mt-2 mt-sm-0">
+            <a href="{{ route('events.create') }}" class="btn btn-primary btn-sm shadow-sm">
+              <i class="bi bi-plus-lg me-1"></i> Add Event
+            </a>
+            @if (auth()->check() && auth()->user()->isAdmin())
+              <a href="{{ route('settings.index') }}" class="btn btn-outline-secondary btn-sm shadow-sm" title="AI Settings">
+                <i class="bi bi-gear-fill me-1"></i> AI Settings
+              </a>
+            @endif
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!--end::App Content Header-->
 
-                    <p>New Orders</p>
-                  </div>
-                  <svg
-                    class="small-box-icon"
-                    fill="currentColor"
-                    viewBox="0 0 24 24"
-                    xmlns="http://www.w3.org/2000/svg"
-                    aria-hidden="true"
-                  >
-                    <path
-                      d="M2.25 2.25a.75.75 0 000 1.5h1.386c.17 0 .318.114.362.278l2.558 9.592a3.752 3.752 0 00-2.806 3.63c0 .414.336.75.75.75h15.75a.75.75 0 000-1.5H5.378A2.25 2.25 0 017.5 15h11.218a.75.75 0 00.674-.421 60.358 60.358 0 002.96-7.228.75.75 0 00-.525-.965A60.864 60.864 0 005.68 4.509l-.232-.867A1.875 1.875 0 003.636 2.25H2.25zM3.75 20.25a1.5 1.5 0 113 0 1.5 1.5 0 01-3 0zM16.5 20.25a1.5 1.5 0 113 0 1.5 1.5 0 01-3 0z"
-                    ></path>
-                  </svg>
-                  <a
-                    href="#"
-                    class="small-box-footer link-light link-underline-opacity-0 link-underline-opacity-50-hover"
-                  >
-                    More info <i class="bi bi-link-45deg"></i>
-                  </a>
-                </div>
-                <!--end::Small Box Widget 1-->
-              </div>
-              <!--end::Col-->
-              <div class="col-lg-3 col-6">
-                <!--begin::Small Box Widget 2-->
-                <div class="small-box text-bg-success">
-                  <div class="inner">
-                    <h3>53<sup class="fs-5">%</sup></h3>
+  <!--begin::App Content-->
+  <div class="app-content">
+    <div class="container-fluid">
 
-                    <p>Bounce Rate</p>
-                  </div>
-                  <svg
-                    class="small-box-icon"
-                    fill="currentColor"
-                    viewBox="0 0 24 24"
-                    xmlns="http://www.w3.org/2000/svg"
-                    aria-hidden="true"
-                  >
-                    <path
-                      d="M18.375 2.25c-1.035 0-1.875.84-1.875 1.875v15.75c0 1.035.84 1.875 1.875 1.875h.75c1.035 0 1.875-.84 1.875-1.875V4.125c0-1.036-.84-1.875-1.875-1.875h-.75zM9.75 8.625c0-1.036.84-1.875 1.875-1.875h.75c1.036 0 1.875.84 1.875 1.875v11.25c0 1.035-.84 1.875-1.875 1.875h-.75a1.875 1.875 0 01-1.875-1.875V8.625zM3 13.125c0-1.036.84-1.875 1.875-1.875h.75c1.036 0 1.875.84 1.875 1.875v6.75c0 1.035-.84 1.875-1.875 1.875h-.75A1.875 1.875 0 013 19.875v-6.75z"
-                    ></path>
-                  </svg>
-                  <a
-                    href="#"
-                    class="small-box-footer link-light link-underline-opacity-0 link-underline-opacity-50-hover"
-                  >
-                    More info <i class="bi bi-link-45deg"></i>
-                  </a>
-                </div>
-                <!--end::Small Box Widget 2-->
-              </div>
-              <!--end::Col-->
-              <div class="col-lg-3 col-6">
-                <!--begin::Small Box Widget 3-->
-                <div class="small-box text-bg-warning">
-                  <div class="inner">
-                    <h3>44</h3>
-
-                    <p>User Registrations</p>
-                  </div>
-                  <svg
-                    class="small-box-icon"
-                    fill="currentColor"
-                    viewBox="0 0 24 24"
-                    xmlns="http://www.w3.org/2000/svg"
-                    aria-hidden="true"
-                  >
-                    <path
-                      d="M6.25 6.375a4.125 4.125 0 118.25 0 4.125 4.125 0 01-8.25 0zM3.25 19.125a7.125 7.125 0 0114.25 0v.003l-.001.119a.75.75 0 01-.363.63 13.067 13.067 0 01-6.761 1.873c-2.472 0-4.786-.684-6.76-1.873a.75.75 0 01-.364-.63l-.001-.122zM19.75 7.5a.75.75 0 00-1.5 0v2.25H16a.75.75 0 000 1.5h2.25v2.25a.75.75 0 001.5 0v-2.25H22a.75.75 0 000-1.5h-2.25V7.5z"
-                    ></path>
-                  </svg>
-                  <a
-                    href="#"
-                    class="small-box-footer link-dark link-underline-opacity-0 link-underline-opacity-50-hover"
-                  >
-                    More info <i class="bi bi-link-45deg"></i>
-                  </a>
-                </div>
-                <!--end::Small Box Widget 3-->
-              </div>
-              <!--end::Col-->
-              <div class="col-lg-3 col-6">
-                <!--begin::Small Box Widget 4-->
-                <div class="small-box text-bg-danger">
-                  <div class="inner">
-                    <h3>65</h3>
-
-                    <p>Unique Visitors</p>
-                  </div>
-                  <svg
-                    class="small-box-icon"
-                    fill="currentColor"
-                    viewBox="0 0 24 24"
-                    xmlns="http://www.w3.org/2000/svg"
-                    aria-hidden="true"
-                  >
-                    <path
-                      clip-rule="evenodd"
-                      fill-rule="evenodd"
-                      d="M2.25 13.5a8.25 8.25 0 018.25-8.25.75.75 0 01.75.75v6.75H18a.75.75 0 01.75.75 8.25 8.25 0 01-16.5 0z"
-                    ></path>
-                    <path
-                      clip-rule="evenodd"
-                      fill-rule="evenodd"
-                      d="M12.75 3a.75.75 0 01.75-.75 8.25 8.25 0 018.25 8.25.75.75 0 01-.75.75h-7.5a.75.75 0 01-.75-.75V3z"
-                    ></path>
-                  </svg>
-                  <a
-                    href="#"
-                    class="small-box-footer link-light link-underline-opacity-0 link-underline-opacity-50-hover"
-                  >
-                    More info <i class="bi bi-link-45deg"></i>
-                  </a>
-                </div>
-                <!--end::Small Box Widget 4-->
-              </div>
-              <!--end::Col-->
+      <!-- 1. Key Metric Summary Cards -->
+      <div class="row g-3 mb-4">
+        <!-- Total Events -->
+        <div class="col-lg-3 col-sm-6">
+          <div class="small-box text-bg-primary shadow-sm rounded-3">
+            <div class="inner">
+              <h3 class="fw-bold">{{ $totalEvents }}</h3>
+              <p class="mb-0 fw-medium">Total Events Recorded</p>
+              <small class="opacity-75">{{ $publishedEvents }} Published &bull; {{ $totalEvents - $publishedEvents }} In Queue</small>
             </div>
-            <!--end::Row-->
-            <!--begin::Row-->
-            {{-- <div class="row">
-              <!-- Start col -->
-              <div class="col-lg-7 connectedSortable">
-                <div class="card mb-4">
-                  <div class="card-header">
-                    <h3 class="card-title">Sales Value</h3>
-                  </div>
+            <div class="small-box-icon">
+              <i class="bi bi-calendar-event"></i>
+            </div>
+            <a href="{{ route('events.index') }}" class="small-box-footer link-light link-underline-opacity-0">
+              View All Events <i class="bi bi-arrow-right-circle ms-1"></i>
+            </a>
+          </div>
+        </div>
 
-                  <div class="card-body">
-                    <div class="position-relative" style="height: 300px">
-                      <canvas
-                        id="revenue-chart"
-                        role="img"
-                        aria-label="Area chart of digital goods and electronics sales, January to July 2023"
-                      ></canvas>
-                    </div>
-                  </div>
+        <!-- Pending Moderation -->
+        <div class="col-lg-3 col-sm-6">
+          <div class="small-box text-bg-warning shadow-sm rounded-3">
+            <div class="inner">
+              <h3 class="fw-bold text-dark">{{ $pendingEvents }}</h3>
+              <p class="mb-0 fw-medium text-dark">Pending & Under Review</p>
+              <small class="text-dark opacity-75">
+                {{ $actionNeededEvents }} Needs Revision or Rejected
+              </small>
+            </div>
+            <div class="small-box-icon">
+              <i class="bi bi-hourglass-split"></i>
+            </div>
+            <a href="{{ route('events.index', ['status' => 'pending']) }}" class="small-box-footer link-dark link-underline-opacity-0">
+              Review Queue <i class="bi bi-arrow-right-circle ms-1"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- Users Metric -->
+        <div class="col-lg-3 col-sm-6">
+          <div class="small-box text-bg-success shadow-sm rounded-3">
+            <div class="inner">
+              <h3 class="fw-bold">{{ $totalUsers }}</h3>
+              <p class="mb-0 fw-medium">Registered Users</p>
+              <small class="opacity-75">{{ $activeUsers }} Active &bull; {{ $pendingUsers }} Pending Approval</small>
+            </div>
+            <div class="small-box-icon">
+              <i class="bi bi-people-fill"></i>
+            </div>
+            <a href="{{ route('users.index') }}" class="small-box-footer link-light link-underline-opacity-0">
+              Manage Users <i class="bi bi-arrow-right-circle ms-1"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- Evidence & Attachments -->
+        <div class="col-lg-3 col-sm-6">
+          <div class="small-box text-bg-info shadow-sm rounded-3">
+            <div class="inner text-white">
+              <h3 class="fw-bold">{{ $totalAttachments }}</h3>
+              <p class="mb-0 fw-medium">Evidence & Attachments</p>
+              <small class="opacity-75">Verified Documents, Images & Links</small>
+            </div>
+            <div class="small-box-icon text-white">
+              <i class="bi bi-file-earmark-check"></i>
+            </div>
+            <a href="{{ route('events.index') }}" class="small-box-footer link-light link-underline-opacity-0">
+              Explore Evidence <i class="bi bi-arrow-right-circle ms-1"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Charts Row: SDG Distribution & Moderation Status -->
+      <div class="row g-4 mb-4">
+        <!-- SDG 1-17 Distribution Chart -->
+        <div class="col-lg-8">
+          <div class="card shadow-sm border-0 h-100">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+              <div>
+                <h5 class="card-title mb-0 fw-bold">
+                  <i class="bi bi-bar-chart-fill text-primary me-2"></i>SDG Goals Alignment Frequency
+                </h5>
+                <small class="text-secondary">Number of events aligned across each of the 17 UN Sustainable Development Goals.</small>
+              </div>
+              <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
+                17 Goals Tracked
+              </span>
+            </div>
+            <div class="card-body">
+              <div class="position-relative" style="height: 320px;">
+                <canvas id="sdgDistributionChart"></canvas>
+              </div>
+            </div>
+            <div class="card-footer bg-light small text-secondary py-2 d-flex justify-content-between">
+              <span><i class="bi bi-info-circle me-1"></i>Click any bar or item below to filter events by that goal.</span>
+              <span>Updated in real time</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Moderation Health & AI Status -->
+        <div class="col-lg-4">
+          <div class="card shadow-sm border-0 h-100">
+            <div class="card-header bg-white py-3">
+              <h5 class="card-title mb-0 fw-bold">
+                <i class="bi bi-pie-chart-fill text-success me-2"></i>Event Moderation Status
+              </h5>
+              <small class="text-secondary">Workflow progress of all submitted events.</small>
+            </div>
+            <div class="card-body d-flex flex-column justify-content-between">
+              <div class="position-relative mb-3" style="height: 220px;">
+                <canvas id="moderationPieChart"></canvas>
+              </div>
+
+              <!-- Quick Workflow Progress Summary -->
+              <div class="border rounded p-3 bg-light">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <span class="small fw-semibold">Publication Rate</span>
+                  <span class="small fw-bold text-success">
+                    {{ $totalEvents > 0 ? round(($publishedEvents / $totalEvents) * 100, 1) : 0 }}%
+                  </span>
                 </div>
-                <!-- /.card -->
+                <div class="progress" style="height: 8px;">
+                  <div
+                    class="progress-bar bg-success"
+                    role="progressbar"
+                    style="width: {{ $totalEvents > 0 ? ($publishedEvents / $totalEvents) * 100 : 0 }}%"
+                  ></div>
+                </div>
 
-                <!-- DIRECT CHAT -->
-                <div class="card direct-chat direct-chat-primary mb-4">
-                  <div class="card-header">
-                    <h3 class="card-title">Direct Chat</h3>
+                <hr class="my-2">
 
-                    <div class="card-tools">
-                      <span title="3 New Messages" class="badge text-bg-primary"> 3 </span>
-                      <button
-                        type="button"
-                        class="btn btn-tool"
-                        data-lte-toggle="card-collapse"
-                        aria-label="Collapse card"
+                <div class="d-flex justify-content-between align-items-center small text-secondary">
+                  <span>AI Model Integration:</span>
+                  <span class="badge bg-secondary-subtle text-secondary border">
+                    <i class="bi bi-stars text-warning me-1"></i>Active
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. SDG Goal-Wise Breakdown Matrix & Visual List -->
+      <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <div>
+            <h5 class="card-title mb-0 fw-bold">
+              <i class="bi bi-grid-3x3-gap-fill text-primary me-2"></i>UN Sustainable Development Goals (SDG 1 – 17) Breakdown
+            </h5>
+            <small class="text-secondary">Detailed alignment metrics with official resource links and quick event filtering.</small>
+          </div>
+          <span class="badge text-bg-light border text-secondary">
+            Total Event Tags: {{ array_sum(array_column($sdgBreakdown, 'total_events')) }}
+          </span>
+        </div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th style="width: 90px;" class="text-center">Goal</th>
+                  <th>Title & Description</th>
+                  <th style="width: 140px;" class="text-center">Total Events</th>
+                  <th style="width: 140px;" class="text-center">Published</th>
+                  <th style="width: 200px;">Progress Share</th>
+                  <th style="width: 120px;" class="text-end">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                @foreach ($sdgBreakdown as $id => $sdg)
+                  @php
+                    $percentage = $totalEvents > 0 ? round(($sdg['total_events'] / $totalEvents) * 100, 1) : 0;
+                  @endphp
+                  <tr>
+                    <td class="text-center">
+                      <span
+                        class="badge text-white fw-bold px-2 py-1 shadow-sm"
+                        style="background-color: {{ $sdg['color'] }}; font-size: 0.8rem;"
                       >
-                        <i data-lte-icon="expand" class="bi bi-plus-lg"></i>
-                        <i data-lte-icon="collapse" class="bi bi-dash-lg"></i>
-                      </button>
-                      <button
-                        type="button"
-                        class="btn btn-tool"
-                        title="Contacts"
-                        data-lte-toggle="chat-pane"
+                        SDG {{ $id }}
+                      </span>
+                    </td>
+                    <td>
+                      <div class="d-flex align-items-center gap-2">
+                        <div>
+                          <a
+                            href="{{ $sdg['url'] }}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="fw-semibold text-decoration-none text-dark d-inline-flex align-items-center gap-1"
+                          >
+                            <span>{{ $sdg['title'] }}: {{ $sdg['name'] }}</span>
+                            <i class="bi bi-box-arrow-up-right text-muted small" style="font-size: 0.72rem;"></i>
+                          </a>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="text-center">
+                      <span class="badge {{ $sdg['total_events'] > 0 ? 'bg-primary' : 'bg-light text-muted border' }} fs-6">
+                        {{ $sdg['total_events'] }}
+                      </span>
+                    </td>
+                    <td class="text-center">
+                      <span class="badge {{ $sdg['published_events'] > 0 ? 'bg-success' : 'bg-light text-muted border' }} fs-6">
+                        {{ $sdg['published_events'] }}
+                      </span>
+                    </td>
+                    <td>
+                      <div class="d-flex align-items-center gap-2">
+                        <div class="progress flex-grow-1" style="height: 6px;">
+                          <div
+                            class="progress-bar"
+                            role="progressbar"
+                            style="width: {{ $percentage }}%; background-color: {{ $sdg['color'] }};"
+                            aria-valuenow="{{ $percentage }}"
+                            aria-valuemin="0"
+                            aria-valuemax="100"
+                          ></div>
+                        </div>
+                        <small class="text-muted text-nowrap" style="width: 45px;">{{ $percentage }}%</small>
+                      </div>
+                    </td>
+                    <td class="text-end">
+                      <a
+                        href="{{ route('events.index', ['sdg' => $id]) }}"
+                        class="btn btn-outline-primary btn-sm py-0 px-2"
+                        title="Filter events tagged with SDG {{ $id }}"
                       >
-                        <i class="bi bi-chat-text-fill"></i>
-                      </button>
-                      <button
-                        type="button"
-                        class="btn btn-tool"
-                        data-lte-toggle="card-remove"
-                        aria-label="Remove card"
-                      >
-                        <i class="bi bi-x-lg"></i>
-                      </button>
-                    </div>
-                  </div>
-                  <!-- /.card-header -->
-                  <div class="card-body">
-                    <!-- Conversations are loaded here -->
-                    <div
-                      class="direct-chat-messages"
-                      role="log"
-                      tabindex="0"
-                      aria-label="Chat messages"
-                    >
-                      <!-- Message. Default to the start -->
-                      <div class="direct-chat-msg">
-                        <div class="direct-chat-infos clearfix">
-                          <span class="direct-chat-name float-start"> Alexander Pierce </span>
-                          <span class="direct-chat-timestamp float-end"> 23 Jan 2:00 pm </span>
-                        </div>
-                        <!-- /.direct-chat-infos -->
-                        <img
-                          class="direct-chat-img"
-                          src="./assets/img/user1-128x128.jpg"
-                          alt="message user image"
-                        />
-                        <!-- /.direct-chat-img -->
-                        <div class="direct-chat-text">
-                          Is this template really for free? That's unbelievable!
-                        </div>
-                        <!-- /.direct-chat-text -->
-                      </div>
-                      <!-- /.direct-chat-msg -->
+                        <i class="bi bi-filter"></i> View Events
+                      </a>
+                    </td>
+                  </tr>
+                @endforeach
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
 
-                      <!-- Message to the end -->
-                      <div class="direct-chat-msg end">
-                        <div class="direct-chat-infos clearfix">
-                          <span class="direct-chat-name float-end"> Sarah Bullock </span>
-                          <span class="direct-chat-timestamp float-start"> 23 Jan 2:05 pm </span>
-                        </div>
-                        <!-- /.direct-chat-infos -->
-                        <img
-                          class="direct-chat-img"
-                          src="./assets/img/user3-128x128.jpg"
-                          alt="message user image"
-                        />
-                        <!-- /.direct-chat-img -->
-                        <div class="direct-chat-text">You better believe it!</div>
-                        <!-- /.direct-chat-text -->
-                      </div>
-                      <!-- /.direct-chat-msg -->
-
-                      <!-- Message. Default to the start -->
-                      <div class="direct-chat-msg">
-                        <div class="direct-chat-infos clearfix">
-                          <span class="direct-chat-name float-start"> Alexander Pierce </span>
-                          <span class="direct-chat-timestamp float-end"> 23 Jan 5:37 pm </span>
-                        </div>
-                        <!-- /.direct-chat-infos -->
-                        <img
-                          class="direct-chat-img"
-                          src="./assets/img/user1-128x128.jpg"
-                          alt="message user image"
-                        />
-                        <!-- /.direct-chat-img -->
-                        <div class="direct-chat-text">
-                          Working with AdminLTE on a great new app! Wanna join?
-                        </div>
-                        <!-- /.direct-chat-text -->
-                      </div>
-                      <!-- /.direct-chat-msg -->
-
-                      <!-- Message to the end -->
-                      <div class="direct-chat-msg end">
-                        <div class="direct-chat-infos clearfix">
-                          <span class="direct-chat-name float-end"> Sarah Bullock </span>
-                          <span class="direct-chat-timestamp float-start"> 23 Jan 6:10 pm </span>
-                        </div>
-                        <!-- /.direct-chat-infos -->
-                        <img
-                          class="direct-chat-img"
-                          src="./assets/img/user3-128x128.jpg"
-                          alt="message user image"
-                        />
-                        <!-- /.direct-chat-img -->
-                        <div class="direct-chat-text">I would love to.</div>
-                        <!-- /.direct-chat-text -->
-                      </div>
-                      <!-- /.direct-chat-msg -->
-                    </div>
-                    <!-- /.direct-chat-messages-->
-
-                    <!-- Contacts are loaded here -->
-                    <div class="direct-chat-contacts">
-                      <ul class="contacts-list">
-                        <li>
-                          <a href="#">
-                            <img
-                              class="contacts-list-img"
-                              src="./assets/img/user1-128x128.jpg"
-                              alt="User Avatar"
-                            />
-
-                            <div class="contacts-list-info">
-                              <span class="contacts-list-name">
-                                Count Dracula
-                                <small class="contacts-list-date float-end"> 2/28/2023 </small>
-                              </span>
-                              <span class="contacts-list-msg"> How have you been? I was... </span>
-                            </div>
-                            <!-- /.contacts-list-info -->
+      <!-- 4. Bottom Row: Recent Events & Activity Log -->
+      <div class="row g-4">
+        <!-- Recent Events -->
+        <div class="col-lg-7">
+          <div class="card shadow-sm border-0 h-100">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+              <h5 class="card-title mb-0 fw-bold">
+                <i class="bi bi-clock-history text-primary me-2"></i>Recent University Events
+              </h5>
+              <a href="{{ route('events.index') }}" class="btn btn-outline-secondary btn-sm">
+                View All Events
+              </a>
+            </div>
+            <div class="card-body p-0">
+              <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                  <thead class="table-light">
+                    <tr>
+                      <th>Title</th>
+                      <th>SDGs</th>
+                      <th>Status</th>
+                      <th>Date</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @forelse ($recentEvents as $event)
+                      <tr>
+                        <td>
+                          <a href="{{ route('events.show', $event) }}" class="fw-semibold text-decoration-none text-dark">
+                            {{ Str::limit($event->title, 35) }}
                           </a>
-                        </li>
-                        <!-- End Contact Item -->
-                        <li>
-                          <a href="#">
-                            <img
-                              class="contacts-list-img"
-                              src="./assets/img/user7-128x128.jpg"
-                              alt="User Avatar"
-                            />
-
-                            <div class="contacts-list-info">
-                              <span class="contacts-list-name">
-                                Sarah Doe
-                                <small class="contacts-list-date float-end"> 2/23/2023 </small>
+                          <div class="text-muted small">
+                            by {{ $event->user?->name ?? 'Unknown' }}
+                          </div>
+                        </td>
+                        <td>
+                          <div class="d-flex flex-wrap gap-1" style="max-width: 160px;">
+                            @forelse ($event->sdgGoalsDetails() as $sdg)
+                              <span
+                                class="badge text-white px-1 py-0"
+                                style="background-color: {{ $sdg['color'] }}; font-size: 0.68rem;"
+                                title="{{ $sdg['name'] }}"
+                              >
+                                {{ $sdg['id'] }}
                               </span>
-                              <span class="contacts-list-msg"> I will be waiting for... </span>
-                            </div>
-                            <!-- /.contacts-list-info -->
-                          </a>
-                        </li>
-                        <!-- End Contact Item -->
-                        <li>
-                          <a href="#">
-                            <img
-                              class="contacts-list-img"
-                              src="./assets/img/user3-128x128.jpg"
-                              alt="User Avatar"
-                            />
+                            @empty
+                              <span class="text-muted small">-</span>
+                            @endforelse
+                          </div>
+                        </td>
+                        <td>
+                          <span class="badge {{ $event->statusBadgeClass() }} text-uppercase fw-semibold" style="font-size: 0.72rem;">
+                            {{ $statuses[$event->status] ?? $event->status }}
+                          </span>
+                        </td>
+                        <td class="small text-muted text-nowrap">
+                          {{ $event->created_at->format('M d, Y') }}
+                        </td>
+                      </tr>
+                    @empty
+                      <tr>
+                        <td colspan="4" class="text-center py-4 text-muted">
+                          No events recorded yet.
+                        </td>
+                      </tr>
+                    @endforelse
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
 
-                            <div class="contacts-list-info">
-                              <span class="contacts-list-name">
-                                Nadia Jolie
-                                <small class="contacts-list-date float-end"> 2/20/2023 </small>
-                              </span>
-                              <span class="contacts-list-msg"> I'll call you back at... </span>
-                            </div>
-                            <!-- /.contacts-list-info -->
-                          </a>
-                        </li>
-                        <!-- End Contact Item -->
-                        <li>
-                          <a href="#">
-                            <img
-                              class="contacts-list-img"
-                              src="./assets/img/user5-128x128.jpg"
-                              alt="User Avatar"
-                            />
-
-                            <div class="contacts-list-info">
-                              <span class="contacts-list-name">
-                                Nora S. Vans
-                                <small class="contacts-list-date float-end"> 2/10/2023 </small>
-                              </span>
-                              <span class="contacts-list-msg"> Where is your new... </span>
-                            </div>
-                            <!-- /.contacts-list-info -->
-                          </a>
-                        </li>
-                        <!-- End Contact Item -->
-                        <li>
-                          <a href="#">
-                            <img
-                              class="contacts-list-img"
-                              src="./assets/img/user6-128x128.jpg"
-                              alt="User Avatar"
-                            />
-
-                            <div class="contacts-list-info">
-                              <span class="contacts-list-name">
-                                John K.
-                                <small class="contacts-list-date float-end"> 1/27/2023 </small>
-                              </span>
-                              <span class="contacts-list-msg"> Can I take a look at... </span>
-                            </div>
-                            <!-- /.contacts-list-info -->
-                          </a>
-                        </li>
-                        <!-- End Contact Item -->
-                        <li>
-                          <a href="#">
-                            <img
-                              class="contacts-list-img"
-                              src="./assets/img/user8-128x128.jpg"
-                              alt="User Avatar"
-                            />
-
-                            <div class="contacts-list-info">
-                              <span class="contacts-list-name">
-                                Kenneth M.
-                                <small class="contacts-list-date float-end"> 1/4/2023 </small>
-                              </span>
-                              <span class="contacts-list-msg"> Never mind I found... </span>
-                            </div>
-                            <!-- /.contacts-list-info -->
-                          </a>
-                        </li>
-                        <!-- End Contact Item -->
-                      </ul>
-                      <!-- /.contacts-list -->
-                    </div>
-                    <!-- /.direct-chat-pane -->
-                  </div>
-                  <!-- /.card-body -->
-                  <div class="card-footer">
-                    <form action="#" method="post">
-                      <div class="input-group">
-                        <input
-                          type="text"
-                          name="message"
-                          placeholder="Type Message ..."
-                          class="form-control"
-                        />
-                        <span class="input-group-append">
-                          <button type="button" class="btn btn-primary">Send</button>
+        <!-- Audit Trail / Recent Activity -->
+        <div class="col-lg-5">
+          <div class="card shadow-sm border-0 h-100">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+              <h5 class="card-title mb-0 fw-bold">
+                <i class="bi bi-shield-check text-info me-2"></i>Audit Trail & User Activity
+              </h5>
+              @if (auth()->check() && (auth()->user()->isAdmin() || auth()->user()->canModerate()))
+                <a href="{{ route('audit-logs.index') }}" class="btn btn-outline-secondary btn-sm">
+                  Full Audit Log
+                </a>
+              @endif
+            </div>
+            <div class="card-body p-0">
+              <ul class="list-group list-group-flush">
+                @forelse ($recentActivities as $log)
+                  <li class="list-group-item py-3">
+                    <div class="d-flex align-items-start justify-content-between">
+                      <div class="me-2">
+                        <span class="badge {{ $log->actionBadgeClass() }} me-1" style="font-size: 0.7rem;">
+                          {{ strtoupper($log->action) }}
                         </span>
+                        <strong class="small text-dark">{{ $log->user?->name ?? 'System' }}</strong>
+                        <div class="small text-secondary mt-1">
+                          {{ Str::limit($log->description, 60) }}
+                        </div>
                       </div>
-                    </form>
-                  </div>
-                  <!-- /.card-footer-->
-                </div>
-                <!-- /.direct-chat -->
-              </div>
-              <!-- /.Start col -->
-
-              <!-- Start col -->
-              <div class="col-lg-5 connectedSortable">
-                <div class="card text-white bg-primary bg-gradient border-primary mb-4">
-                  <div class="card-header border-0">
-                    <h3 class="card-title">Sales Value</h3>
-                    <div class="card-tools">
-                      <button
-                        type="button"
-                        class="btn btn-primary btn-sm"
-                        data-lte-toggle="card-collapse"
-                        aria-label="Collapse card"
-                      >
-                        <i data-lte-icon="expand" class="bi bi-plus-lg"></i>
-                        <i data-lte-icon="collapse" class="bi bi-dash-lg"></i>
-                      </button>
+                      <small class="text-muted text-nowrap" style="font-size: 0.72rem;">
+                        {{ $log->created_at->diffForHumans() }}
+                      </small>
                     </div>
-                  </div>
-                  <div class="card-body">
-                    <div id="world-map" style="height: 220px"></div>
-                  </div>
-                  <div class="card-footer border-0">
-                    <!--begin::Row-->
-                    <div class="row">
-                      <div class="col-4 text-center">
-                        <div class="position-relative" style="height: 50px">
-                          <canvas id="sparkline-1" role="img" aria-label="Visitors trend"></canvas>
-                        </div>
-                        <div class="text-white">Visitors</div>
-                      </div>
-                      <div class="col-4 text-center">
-                        <div class="position-relative" style="height: 50px">
-                          <canvas id="sparkline-2" role="img" aria-label="Online trend"></canvas>
-                        </div>
-                        <div class="text-white">Online</div>
-                      </div>
-                      <div class="col-4 text-center">
-                        <div class="position-relative" style="height: 50px">
-                          <canvas id="sparkline-3" role="img" aria-label="Sales trend"></canvas>
-                        </div>
-                        <div class="text-white">Sales</div>
-                      </div>
-                    </div>
-                    <!--end::Row-->
-                  </div>
-                </div>
-              </div>
-              <!-- /.Start col -->
-            </div> --}}
-            <!-- /.row (main row) -->
+                  </li>
+                @empty
+                  <li class="list-group-item text-center py-4 text-muted small">
+                    No recent activity logs recorded yet.
+                  </li>
+                @endforelse
+              </ul>
+            </div>
           </div>
-          <!--end::Container-->
         </div>
-        <!--end::App Content-->
-      </main>
-      <!--end::App Main-->
+      </div>
+
+    </div>
+  </div>
+  <!--end::App Content-->
+</main>
 @endsection
+
+@push('scripts')
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    // 1. SDG Distribution Bar Chart
+    const sdgCanvas = document.getElementById('sdgDistributionChart');
+    if (sdgCanvas && window.Chart) {
+      const labels = @json($chartLabels);
+      const data = @json($chartData);
+      const colors = @json($chartColors);
+
+      new Chart(sdgCanvas, {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'Events Count',
+            data: data,
+            backgroundColor: colors,
+            borderRadius: 4,
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              display: false
+            },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  return ` ${context.raw} Event(s) tagged`;
+                }
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: {
+                stepSize: 1,
+                precision: 0
+              },
+              grid: {
+                color: 'rgba(0, 0, 0, 0.05)'
+              }
+            },
+            x: {
+              grid: {
+                display: false
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // 2. Moderation Status Pie / Doughnut Chart
+    const pieCanvas = document.getElementById('moderationPieChart');
+    if (pieCanvas && window.Chart) {
+      new Chart(pieCanvas, {
+        type: 'doughnut',
+        data: {
+          labels: ['Published', 'Pending / Under Review', 'Action Needed / Rejected'],
+          datasets: [{
+            data: [
+              {{ $publishedEvents }},
+              {{ $pendingEvents }},
+              {{ $actionNeededEvents }}
+            ],
+            backgroundColor: ['#198754', '#ffc107', '#dc3545'],
+            borderWidth: 2,
+            borderColor: '#ffffff'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '65%',
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                boxWidth: 10,
+                font: {
+                  size: 11
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+  });
+</script>
+@endpush

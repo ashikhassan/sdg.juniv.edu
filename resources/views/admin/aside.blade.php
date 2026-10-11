@@ -40,6 +40,13 @@
           <nav class="mt-2" aria-label="Main navigation">
             <!--begin::Sidebar Menu-->
             <ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview" data-accordion="false" id="navigation">
+              <li class="nav-item">
+                <a href="{{ route('dashboard') }}" class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
+                  <i class="nav-icon bi bi-speedometer2"></i>
+                  <p>Dashboard</p>
+                </a>
+              </li>
+
               <li class="nav-item {{ request()->routeIs('events.*') || request()->routeIs('event') ? 'menu-open' : '' }}">
                 <a href="#" class="nav-link {{ request()->routeIs('events.*') || request()->routeIs('event') ? 'active' : '' }}">
                   <i class="nav-icon bi bi-calendar-event"></i>
@@ -94,6 +101,15 @@
                   <a href="{{ route('audit-logs.index') }}" class="nav-link {{ request()->routeIs('audit-logs.*') ? 'active' : '' }}">
                     <i class="nav-icon bi bi-clock-history"></i>
                     <p>Audit Trail</p>
+                  </a>
+                </li>
+              @endif
+
+              @if (auth()->check() && auth()->user()->isAdmin())
+                <li class="nav-item">
+                  <a href="{{ route('settings.index') }}" class="nav-link {{ request()->routeIs('settings.*') ? 'active' : '' }}">
+                    <i class="nav-icon bi bi-sliders"></i>
+                    <p>AI Settings</p>
                   </a>
                 </li>
               @endif

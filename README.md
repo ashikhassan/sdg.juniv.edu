@@ -182,34 +182,75 @@ sdg.juniv.edu/
 │   │   ├── audit/
 │   │   │   └── index.blade.php                   # Audit trail logs listing & payload modal
 │   │   ├── event/
-│   │   │   ├── event.blade.php                   # Events index with note history modal
-│   │   │   ├── create.blade.php                  # Event creation form with multi-attachments
-│   │   │   ├── edit.blade.php                    # Event edit form with attachment removal
-│   │   │   └── show.blade.php                    # Event details with moderation history timeline
+│   │   │   ├── event.blade.php                   # Events index with SDG filter and SDG badges
+│   │   │   ├── create.blade.php                  # Event creation form with AI SDG suggest
+│   │   │   ├── edit.blade.php                    # Event edit form with AI SDG suggest
+│   │   │   ├── show.blade.php                    # Event details with SDG badges & history
+│   │   │   └── partials/
+│   │   │       └── sdg-selector.blade.php        # 17-SDG selector grid & AI suggestion AJAX client
+│   │   ├── settings/
+│   │   │   └── index.blade.php                   # Admin AI Model & Credential setup
 │   │   └── users/
 │   │       ├── index.blade.php                   # User list with roles and statuses
 │   │       ├── create.blade.php                  # Admin create user
 │   │       └── edit.blade.php                    # Admin edit user & assign roles
+│   ├── Services/
+│   │   └── AiService.php                         # Multi-provider AI classification (Gemini, OpenAI, Claude, Local LLM)
+│   └── Support/
+│       └── SdgGoals.php                          # 17 UN SDG Catalogue with AIUB links, colors, and heuristics
 ├── routes/
-│   └── web.php                                   # Auth, event, moderation, user & audit routes
+│   └── web.php                                   # Auth, event, moderation, user, audit & settings routes
 └── tests/
     └── Feature/
         ├── AuditTrailTest.php                    # Tests audit logs across all admin/user actions
         ├── AuthenticationTest.php
+        ├── DashboardTest.php                     # Tests real dashboard metrics and SDG breakdown
         ├── EventCrudTest.php                     # Tests event CRUD and multi-attachments
         ├── EventModerationTest.php               # Tests moderation workflows and note history
+        ├── EventSdgAndAiTest.php                 # Tests SDG tagging, AI suggestion endpoint & Settings
         └── UserManagementTest.php                # Tests admin user management
 ```
 
 ---
 
-## 7. Development & Testing Commands
+## 7. Sustainable Development Goals (SDGs 1 – 17) & AI Classification
+
+Events can be tagged with one or multiple UN Sustainable Development Goals:
+- [SDG 1: No Poverty](https://www.aiub.edu/sustainability/sdg1)
+- [SDG 2: Zero Hunger](https://www.aiub.edu/sustainability/sdg2)
+- [SDG 3: Good Health and Well-being](https://www.aiub.edu/sustainability/sdg3)
+- [SDG 4: Quality Education](https://www.aiub.edu/sustainability/sdg4)
+- [SDG 5: Gender Equality](https://www.aiub.edu/sustainability/sdg5)
+- [SDG 6: Clean Water and Sanitation](https://www.aiub.edu/sustainability/sdg6)
+- [SDG 7: Affordable and Clean Energy](https://www.aiub.edu/sustainability/sdg7)
+- [SDG 8: Decent Work and Economic Growth](https://www.aiub.edu/sustainability/sdg8)
+- [SDG 9: Industry, Innovation and Infrastructure](https://www.aiub.edu/sustainability/sdg9)
+- [SDG 10: Reducing Inequality](https://www.aiub.edu/sustainability/sdg10)
+- [SDG 11: Sustainable Cities and Communities](https://www.aiub.edu/sustainability/sdg11)
+- [SDG 12: Responsible Consumption and Production](https://www.aiub.edu/sustainability/sdg12)
+- [SDG 13: Climate Action](https://www.aiub.edu/sustainability/sdg13)
+- [SDG 14: Life Below Water](https://www.aiub.edu/sustainability/sdg14)
+- [SDG 15: Life On Land](https://www.aiub.edu/sustainability/sdg15)
+- [SDG 16: Peace, Justice, and Strong Institutions](https://www.aiub.edu/sustainability/sdg16)
+- [SDG 17: Partnerships for the Goals](https://www.aiub.edu/sustainability/sdg17)
+
+### AI Model Integration (`/settings`)
+Admin users can select and configure the active AI provider for automated SDG suggestions:
+- **Google Gemini**: Gemini 1.5 Flash / Pro
+- **OpenAI**: GPT-4o / GPT-4o-mini
+- **Anthropic Claude**: Claude 3.5 Sonnet / Haiku
+- **Local LLM**: Ollama (`http://127.0.0.1:11434`, e.g., `llama3.2`, `mistral`)
+- **Heuristic Fallback**: Intelligent keyword extraction is automatically used if credentials are not configured or external APIs are unreachable.
+
+---
+
+## 8. Development & Testing Commands
 
 ```bash
 # Run migrations & seed database with roles and pre-seeded accounts
 php artisan migrate:fresh --seed
 
-# Run the automated test suite
+# Run the automated test suite (46 feature tests)
 php artisan test
 
 # Format code with Laravel Pint

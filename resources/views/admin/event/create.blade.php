@@ -116,6 +116,12 @@
                   @enderror
                 </div>
 
+                <!-- Sustainable Development Goals (SDG) -->
+                @include('admin.event.partials.sdg-selector', [
+                  'allSdgs' => $allSdgs,
+                  'selectedSdgs' => old('sdg_goals', [])
+                ])
+
                 <!-- Evidence Card -->
                 <div class="card border-info-subtle mb-3">
                   <div class="card-header bg-info-subtle text-info-emphasis py-2 d-flex justify-content-between align-items-center">
