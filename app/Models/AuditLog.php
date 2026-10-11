@@ -76,10 +76,10 @@ class AuditLog extends Model
             'login' => 'text-bg-info text-white',
             'logout' => 'text-bg-secondary',
             'user_registered' => 'text-bg-primary',
-            'event_created', 'user_created' => 'text-bg-success',
-            'event_updated', 'user_updated' => 'text-bg-primary',
-            'event_moderated' => 'text-bg-warning',
-            'event_deleted', 'user_deleted' => 'text-bg-danger',
+            'activity_created', 'event_created', 'user_created' => 'text-bg-success',
+            'activity_updated', 'event_updated', 'user_updated' => 'text-bg-primary',
+            'activity_moderated', 'event_moderated' => 'text-bg-warning',
+            'activity_deleted', 'event_deleted', 'user_deleted' => 'text-bg-danger',
             'user_status_changed' => 'text-bg-dark',
             default => 'text-bg-secondary',
         };
@@ -91,10 +91,10 @@ class AuditLog extends Model
     public function actionLabel(): string
     {
         return match ($this->action) {
-            'event_created' => 'Activity Created',
-            'event_updated' => 'Activity Updated',
-            'event_deleted' => 'Activity Deleted',
-            'event_moderated' => 'Activity Moderated',
+            'activity_created', 'event_created' => 'Activity Created',
+            'activity_updated', 'event_updated' => 'Activity Updated',
+            'activity_deleted', 'event_deleted' => 'Activity Deleted',
+            'activity_moderated', 'event_moderated' => 'Activity Moderated',
             'user_created' => 'User Created',
             'user_updated' => 'User Updated',
             'user_deleted' => 'User Deleted',

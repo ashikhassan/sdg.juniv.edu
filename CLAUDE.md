@@ -157,52 +157,52 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 # Project Documentation: Jahangirnagar University SDG Portal (`sdg.juniv.edu`)
 
 ## 1. Project Overview & Process
-The SDG Portal is an administrative and reporting system for Jahangirnagar University to document, track, and publish events and evidence supporting the Sustainable Development Goals (SDGs).
+The SDG Portal is an administrative and reporting system for Jahangirnagar University to document, track, and publish activities and evidence supporting the Sustainable Development Goals (SDGs).
 
 ### Core Workflows:
 1. **User Registration & Activation**:
    - New contributors register at `/register`.
    - Accounts are created with `status = pending` and assigned the `user` role.
-   - Pending users cannot log in until an `admin` or `moderator` reviews and activates the account via `/users`.
-2. **Event Submission**:
-   - Registered and active users create events with titles, descriptions, multiple event categories, and multiple attachments (PDF, DOC/DOCX, images, web links).
-   - Events are identified by a 10-character random short UUID string (e.g. `k8s2m9x4q1`).
+   - Pending users cannot log in until an `admin` reviews and activates the account via `/users`.
+2. **Activity Submission**:
+   - Registered and active users create activities with titles, descriptions, multiple activity types, and multiple attachments (PDF, DOC/DOCX, images, web links).
+   - Activities are identified by a 10-character random short UUID string (e.g. `k8s2m9x4q1`).
    - Regular user submissions default to `pending` status.
 3. **Moderation & Step-Back**:
    - `admin` and `moderator` review pending submissions.
    - Moderation actions:
-     - `publish`: Event is approved and publicly visible.
-     - `under review`: Event is currently being evaluated.
+     - `publish`: Activity is approved and publicly visible.
+     - `under review`: Activity is currently being evaluated.
      - `need connection`: Step back with moderation comments requesting additional evidence or clarifications from author.
      - `reject`: Rejected with moderation explanation.
-   - Authors can revise and resubmit events returned with `need connection` or `reject`.
+   - Authors can revise and resubmit activities returned with `need connection` or `reject`.
 
 ---
 
 ## 2. Roles, Permissions & Accounts
 
 ### Roles:
-- `admin`: Complete administrative oversight over users, events, and moderation.
-- `moderator`: Responsible for reviewing, stepping back, publishing, and editing events.
-- `user`: Faculty and researchers who submit events and evidence.
+- `admin`: Complete administrative oversight over users, activities, and moderation.
+- `moderator`: Responsible for reviewing, stepping back, publishing, and editing activities.
+- `user`: Faculty and researchers who submit activities and evidence.
 
 ### Permissions:
 - `manage users`: Full CRUD and status management on users (`/users`).
-- `moderate events`: Review submissions, set statuses, leave moderation feedback.
-- `publish events`: Authorize and publish approved events.
-- `create events`: Submit new events with evidence attachments.
-- `edit events`: Modify events (own events for users; any event for moderators/admins).
-- `delete events`: Delete events (own events for users; any event for admins).
+- `moderate activities`: Review submissions, set statuses, leave moderation feedback.
+- `publish activities`: Authorize and publish approved activities.
+- `create activities`: Submit new activities with evidence attachments.
+- `edit activities`: Modify activities (own activities for users; any activity for moderators/admins).
+- `delete activities`: Delete activities (own activities for users; any activity for admins).
 
 ### Role-Permission Matrix:
 | Permission | Admin | Moderator | User |
 | :--- | :---: | :---: | :---: |
 | `manage users` | :white_check_mark: | :x: | :x: |
-| `moderate events` | :white_check_mark: | :white_check_mark: | :x: |
-| `publish events` | :white_check_mark: | :white_check_mark: | :x: |
-| `create events` | :white_check_mark: | :white_check_mark: | :white_check_mark: |
-| `edit events` | :white_check_mark: | :white_check_mark: | :x: (can edit own) |
-| `delete events` | :white_check_mark: | :x: | :x: (can delete own) |
+| `moderate activities` | :white_check_mark: | :white_check_mark: | :x: |
+| `publish activities` | :white_check_mark: | :white_check_mark: | :x: |
+| `create activities` | :white_check_mark: | :white_check_mark: | :white_check_mark: |
+| `edit activities` | :white_check_mark: | :white_check_mark: | :x: (can edit own) |
+| `delete activities` | :white_check_mark: | :x: | :x: (can delete own) |
 
 ### Pre-Seeded Accounts:
 *All pre-seeded accounts use default password:* `password`
@@ -218,15 +218,15 @@ The SDG Portal is an administrative and reporting system for Jahangirnagar Unive
 
 ## 3. Evidence & Attachments Architecture
 
-Each event can have multiple attachments stored in a dedicated table `event_attachments`:
+Each activity can have multiple attachments stored in a dedicated table `activity_attachments`:
 
-- **Table**: `event_attachments`
+- **Table**: `activity_attachments`
   - `id`: Auto-incrementing primary key.
-  - `event_id`: Foreign key string(36) referencing `events(id)` with `cascadeOnDelete()`.
+  - `activity_id`: Foreign key string(36) referencing `activities(id)` with `cascadeOnDelete()`.
   - `type`: Enum string representing attachment type (`pdf`, `doc`, `link`, `image`).
   - `title`: Display title or original file name.
   - `url`: Web link URL (when `type = 'link'`).
-  - `file_path`: Storage path under `storage/app/public/events/attachments` (when file uploaded).
+  - `file_path`: Storage path under `storage/app/public/activities/attachments` (when file uploaded).
   - `file_name`: Original client file name.
   - `file_size`: File size in bytes.
   - `mime_type`: Content MIME type.
@@ -239,37 +239,37 @@ Each event can have multiple attachments stored in a dedicated table `event_atta
 4. `link`: External references, web URLs, publications, drive links.
 
 ### Model Relationships:
-- `Event::attachments()`: `hasMany(EventAttachment::class, 'event_id')`
-- `EventAttachment::event()`: `belongsTo(Event::class, 'event_id')`
+- `Activity::attachments()`: `hasMany(ActivityAttachment::class, 'activity_id')`
+- `ActivityAttachment::activity()`: `belongsTo(Activity::class, 'activity_id')`
 
 ---
 
 ## 4. Moderation Note History & Activity Audit Trail
 
 ### Moderation Note History
-All review comments, step-back messages, and status decisions are preserved chronologically in `event_moderation_histories`:
-- **Table**: `event_moderation_histories`
+All review comments, step-back messages, and status decisions are preserved chronologically in `activity_moderation_histories`:
+- **Table**: `activity_moderation_histories`
   - `id`: Auto-incrementing primary key.
-  - `event_id`: Foreign key string(36) referencing `events(id)` with `cascadeOnDelete()`.
+  - `activity_id`: Foreign key string(36) referencing `activities(id)` with `cascadeOnDelete()`.
   - `user_id`: Foreign key referencing `users(id)` (reviewer/author) with `nullOnDelete()`.
   - `status`: Target status (`pending`, `under review`, `publish`, `reject`, `need connection`).
   - `comment`: Full text feedback or correction instructions.
   - `action`: Semantic action descriptor (`submitted`, `reviewed`, `stepped_back`, `approved`, `rejected`, `resubmitted`, `updated`).
   - `created_at`, `updated_at`: Timestamps.
-- **Model**: `App\Models\EventModerationHistory`
+- **Model**: `App\Models\ActivityModerationHistory` (with backward-compatible alias `EventModerationHistory`)
 - **UI Integration**:
-  - `resources/views/admin/event/event.blade.php`: Pill button on each event displaying review note count; clicking opens `#noteHistoryModal{{ $event->id }}`.
-  - `resources/views/admin/event/event.blade.php` (Moderation Modal): Embeds previous review history so moderators can view past conversation before submitting new feedback.
-  - `resources/views/admin/event/show.blade.php`: Full review notes timeline card.
+  - `resources/views/admin/activity/index.blade.php`: Pill button on each activity displaying review note count; clicking opens `#noteHistoryModal{{ $activity->id }}`.
+  - `resources/views/admin/activity/index.blade.php` (Moderation Modal): Embeds previous review history so moderators can view past conversation before submitting new feedback.
+  - `resources/views/admin/activity/show.blade.php`: Full review notes timeline card.
 
 ### System Activity Audit Trail
 All admin and user actions are logged in `audit_logs` for accountability, traceability, and compliance:
 - **Table**: `audit_logs`
   - `id`: Auto-incrementing primary key.
   - `user_id`: Actor user ID (foreign key to `users(id)` with `nullOnDelete()`).
-  - `action`: Indexed action tag (`login`, `logout`, `user_registered`, `event_created`, `event_updated`, `event_moderated`, `event_deleted`, `user_created`, `user_updated`, `user_status_changed`, `user_deleted`).
+  - `action`: Indexed action tag (`login`, `logout`, `user_registered`, `activity_created`, `activity_updated`, `activity_moderated`, `activity_deleted`, `user_created`, `user_updated`, `user_status_changed`, `user_deleted`).
   - `description`: Plain English summary of the operation.
-  - `subject_type`, `subject_id`: Polymorphic reference to affected model (Event UUID or User ID).
+  - `subject_type`, `subject_id`: Polymorphic reference to affected model (Activity UUID or User ID).
   - `properties`: JSON payload containing old vs new values or metadata.
   - `ip_address`: Client IP address.
   - `user_agent`: Client browser/device user agent.
@@ -285,31 +285,41 @@ sdg.juniv.edu/
 ├── app/
 │   ├── Http/
 │   │   ├── Controllers/
+│   │   │   ├── ActivityController.php            # Activity CRUD, attachments, moderation & history
 │   │   │   ├── AuditLogController.php            # Audit trail viewer with search & filters
 │   │   │   ├── AuthenticatedSessionController.php # Login / Logout with audit logging
+│   │   │   ├── DashboardController.php           # Real metrics, SDG breakdown & university activities
+│   │   │   ├── EventController.php               # Backward-compatibility alias for ActivityController
 │   │   │   ├── RegisteredUserController.php      # User registration (pending status + audit)
-│   │   │   ├── EventController.php               # Event CRUD, attachments, moderation & history
+│   │   │   ├── SettingController.php             # AI provider configuration & API keys
 │   │   │   └── UserController.php                # Admin User CRUD, status & audit logging
 │   │   └── Requests/
-│   │       ├── StoreEventRequest.php             # Multi-attachment validation for store
-│   │       ├── UpdateEventRequest.php            # Multi-attachment validation & deletion
+│   │       ├── StoreActivityRequest.php          # Multi-attachment validation for store
+│   │       ├── UpdateActivityRequest.php         # Multi-attachment validation & deletion
+│   │       ├── StoreEventRequest.php             # Backward-compatibility alias for StoreActivityRequest
+│   │       ├── UpdateEventRequest.php            # Backward-compatibility alias for UpdateActivityRequest
 │   │       ├── StoreUserRequest.php              # User creation validation
 │   │       └── UpdateUserRequest.php             # User update validation
-│   └── Models/
-│       ├── AuditLog.php                          # System audit trail model
-│       ├── Event.php                             # Event model (10-char short UUID, sdg_goals JSON)
-│       ├── EventAttachment.php                   # Separate attachments & evidence model
-│       ├── EventModerationHistory.php            # Historical review notes & comments
-│       ├── Setting.php                           # Application & AI Provider credential store
-│       └── User.php                              # User model with Spatie HasRoles & status helpers
+│   ├── Models/
+│   │   ├── Activity.php                          # Activity model (10-char short UUID, activity_types, sdg_goals JSON)
+│   │   ├── ActivityAttachment.php                # Separate attachments & evidence model
+│   │   ├── ActivityModerationHistory.php         # Historical review notes & comments
+│   │   ├── AuditLog.php                          # System audit trail model
+│   │   ├── Event.php                             # Backward-compatibility alias extending Activity
+│   │   ├── EventAttachment.php                   # Backward-compatibility alias extending ActivityAttachment
+│   │   ├── EventModerationHistory.php            # Backward-compatibility alias extending ActivityModerationHistory
+│   │   ├── Setting.php                           # Application & AI Provider credential store
+│   │   └── User.php                              # User model with Spatie HasRoles & status helpers
 │   ├── Services/
 │   │   └── AiService.php                         # Multi-provider AI classification (Gemini, OpenAI, Claude, Local LLM)
-│   ├── Support/
-│   │   └── SdgGoals.php                          # 17 UN SDG Catalogue with AIUB links, colors, and heuristics
+│   └── Support/
+│       └── SdgGoals.php                          # 17 UN SDG Catalogue with Jahangirnagar links, colors, and heuristics
 ├── database/
 │   ├── factories/
-│   │   ├── EventFactory.php
-│   │   ├── EventAttachmentFactory.php
+│   │   ├── ActivityFactory.php
+│   │   ├── ActivityAttachmentFactory.php
+│   │   ├── EventFactory.php                      # Backward-compatibility wrapper
+│   │   ├── EventAttachmentFactory.php            # Backward-compatibility wrapper
 │   │   └── UserFactory.php
 │   ├── migrations/
 │   │   ├── 0001_01_01_000000_create_users_table.php
@@ -320,44 +330,47 @@ sdg.juniv.edu/
 │   │   ├── 2026_10_11_112559_create_event_moderation_histories_table.php # Note history
 │   │   ├── 2026_10_11_112600_create_audit_logs_table.php # Audit trail table
 │   │   ├── 2026_10_11_114404_add_sdg_goals_to_events_table.php # sdg_goals JSON column
-│   │   └── 2026_10_11_114405_create_settings_table.php # settings key-value store
+│   │   ├── 2026_10_11_114405_create_settings_table.php # settings key-value store
+│   │   └── 2026_10_11_123711_rename_events_to_activities_tables.php # Table, column, foreign key rename
 │   └── seeders/
 │       ├── DatabaseSeeder.php
 │       ├── RoleAndPermissionSeeder.php           # Seeds roles, permissions, and demo users
-│       └── EventSeeder.php                       # Seeds initial events & attachments
+│       ├── ActivitySeeder.php                    # Seeds initial activities & attachments
+│       └── EventSeeder.php                       # Backward-compatibility wrapper
 ├── resources/views/
-│   ├── admin/
-│   │   ├── master.blade.php                      # AdminLTE 4 layout wrapper (cleaned up unused JS/CSS)
-│   │   ├── aside.blade.php                       # Admin sidebar navigation (Dashboard, Events, Users, Audit, Settings)
-│   │   ├── dashboard.blade.php                   # Real metrics, 17-SDG breakdown list, Chart.js visualizations
-│   │   ├── login.blade.php                       # Authentication login page
-│   │   ├── register.blade.php                    # Public registration page
-│   │   ├── audit/
-│   │   │   └── index.blade.php                   # Audit trail logs listing & payload modal
-│   │   ├── event/
-│   │   │   ├── event.blade.php                   # Events index with SDG filter and SDG badges
-│   │   │   ├── create.blade.php                  # Event creation form with AI SDG suggest
-│   │   │   ├── edit.blade.php                    # Event edit form with AI SDG suggest
-│   │   │   ├── show.blade.php                    # Event details with SDG badges & history
-│   │   │   └── partials/
-│   │   │       └── sdg-selector.blade.php        # 17-SDG selector grid & AI suggestion AJAX client
-│   │   ├── settings/
-│   │   │   └── index.blade.php                   # Admin AI Model & Credential setup (Gemini, OpenAI, Claude, Local LLM)
-│   │   └── users/
-│   │       ├── index.blade.php                   # User list with roles and statuses
-│   │       ├── create.blade.php                  # Admin create user
-│   │       └── edit.blade.php                    # Admin edit user & assign roles
+│   └── admin/
+│       ├── master.blade.php                      # AdminLTE 4 layout wrapper with global search
+│       ├── aside.blade.php                       # Admin sidebar navigation (Dashboard, Activities, Users, Audit, Settings)
+│       ├── dashboard.blade.php                   # Real metrics, 17-SDG breakdown list, Chart.js visualizations
+│       ├── login.blade.php                       # Authentication login page
+│       ├── register.blade.php                    # Public registration page
+│       ├── activity/
+│       │   ├── index.blade.php                   # Activities index with SDG filter, search & SDG badges
+│       │   ├── create.blade.php                  # Activity creation form with AI SDG suggest
+│       │   ├── edit.blade.php                    # Activity edit form with AI SDG suggest
+│       │   ├── show.blade.php                    # Activity details with SDG badges & history
+│       │   └── partials/
+│       │       └── sdg-selector.blade.php        # 17-SDG selector grid & AI suggestion AJAX client
+│       ├── audit/
+│       │   └── index.blade.php                   # Audit trail logs listing & payload modal
+│       ├── settings/
+│       │   └── index.blade.php                   # Admin AI Model & Credential setup (Gemini, OpenAI, Claude, Local LLM)
+│       └── users/
+│           ├── index.blade.php                   # User list with roles and statuses
+│           ├── create.blade.php                  # Admin create user
+│           └── edit.blade.php                    # Admin edit user & assign roles
 ├── routes/
-│   └── web.php                                   # Auth, event, moderation, user, audit & settings routes
+│   └── web.php                                   # Auth, activity, moderation, user, audit & settings routes
 └── tests/
     └── Feature/
+        ├── ActivityCrudTest.php                  # Tests activity CRUD, multi-attachments, search & validation
+        ├── ActivityModerationTest.php            # Tests moderation workflows and note history
+        ├── ActivitySdgAndAiTest.php              # Tests SDG tagging, AI suggestion endpoint & Settings
         ├── AuditTrailTest.php                    # Tests audit logs across all admin/user actions
         ├── AuthenticationTest.php
         ├── DashboardTest.php                     # Tests real dashboard metrics and SDG breakdown
-        ├── EventCrudTest.php                     # Tests event CRUD and multi-attachments
-        ├── EventModerationTest.php               # Tests moderation workflows and note history
-        ├── EventSdgAndAiTest.php                 # Tests SDG tagging, AI suggestion endpoint & Settings
         └── UserManagementTest.php                # Tests admin user management
 ```
+
 
 

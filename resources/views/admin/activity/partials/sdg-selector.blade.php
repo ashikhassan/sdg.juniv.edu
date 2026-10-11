@@ -164,7 +164,7 @@
     noticeText.innerHTML = 'Analyzing activity with AI Model...';
 
     try {
-      const response = await fetch("{{ route('events.suggest-sdgs') }}", {
+      const response = await fetch("{{ route('activities.suggest-sdgs') }}", {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

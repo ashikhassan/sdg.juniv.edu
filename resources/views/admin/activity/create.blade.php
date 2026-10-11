@@ -13,7 +13,7 @@
           <nav aria-label="breadcrumb">
             <ol class="breadcrumb float-sm-end mb-0">
               <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Home</a></li>
-              <li class="breadcrumb-item"><a href="{{ route('events.index') }}">Activities</a></li>
+              <li class="breadcrumb-item"><a href="{{ route('activities.index') }}">Activities</a></li>
               <li class="breadcrumb-item active" aria-current="page">Create</li>
             </ol>
           </nav>
@@ -49,7 +49,7 @@
               </h4>
             </div>
 
-            <form action="{{ route('events.store') }}" method="POST" enctype="multipart/form-data">
+            <form action="{{ route('activities.store') }}" method="POST" enctype="multipart/form-data">
               @csrf
               <div class="card-body p-4">
 
@@ -93,16 +93,16 @@
                   </label>
                   <p class="text-secondary small mb-2">Check all relevant classifications that apply to this activity.</p>
                   <div class="row g-2 p-3 bg-light rounded border">
-                    @foreach ($eventTypes as $key => $label)
+                    @foreach (($activityTypes ?? $eventTypes) as $key => $label)
                       <div class="col-sm-6 col-md-3">
                         <div class="form-check">
                           <input
                             class="form-check-input"
                             type="checkbox"
-                            name="event_types[]"
+                            name="activity_types[]"
                             value="{{ $key }}"
                             id="type_{{ Str::slug($key) }}"
-                            {{ is_array(old('event_types')) && in_array($key, old('event_types')) ? 'checked' : '' }}
+                            {{ (is_array(old('activity_types')) && in_array($key, old('activity_types'))) || (is_array(old('event_types')) && in_array($key, old('event_types'))) ? 'checked' : '' }}
                           />
                           <label class="form-check-label" for="type_{{ Str::slug($key) }}">
                             {{ $label }}
@@ -111,13 +111,13 @@
                       </div>
                     @endforeach
                   </div>
-                  @error('event_types')
+                  @error('activity_types')
                     <div class="text-danger small mt-1">{{ $message }}</div>
                   @enderror
                 </div>
 
                 <!-- Sustainable Development Goals (SDG) -->
-                @include('admin.event.partials.sdg-selector', [
+                @include('admin.activity.partials.sdg-selector', [
                   'allSdgs' => $allSdgs,
                   'selectedSdgs' => old('sdg_goals', [])
                 ])
@@ -180,7 +180,7 @@
 
               </div>
               <div class="card-footer bg-light py-3 d-flex justify-content-between align-items-center">
-                <a href="{{ route('events.index') }}" class="btn btn-outline-secondary">
+                <a href="{{ route('activities.index') }}" class="btn btn-outline-secondary">
                   <i class="bi bi-arrow-left me-1"></i> Back to Activities
                 </a>
                 <button type="submit" class="btn btn-primary px-4">

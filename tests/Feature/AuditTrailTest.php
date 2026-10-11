@@ -2,8 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\Activity;
 use App\Models\AuditLog;
-use App\Models\Event;
 use App\Models\User;
 use Database\Seeders\RoleAndPermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -43,59 +43,59 @@ class AuditTrailTest extends TestCase
         ]);
     }
 
-    public function test_audit_logs_record_event_lifecycle(): void
+    public function test_audit_logs_record_activity_lifecycle(): void
     {
         $user = User::where('email', 'user@juniv.edu')->first();
         $moderator = User::where('email', 'moderator@juniv.edu')->first();
 
-        // 1. Create event
-        $this->actingAs($user)->post(route('events.store'), [
+        // 1. Create activity
+        $this->actingAs($user)->post(route('activities.store'), [
             'title' => 'Affordable Clean Energy Seminar',
             'description' => 'Discussions on solar energy implementation.',
-            'event_types' => ['seminars'],
+            'activity_types' => ['seminars'],
         ]);
 
-        $event = Event::where('title', 'Affordable Clean Energy Seminar')->first();
-        $this->assertNotNull($event);
+        $activity = Activity::where('title', 'Affordable Clean Energy Seminar')->first();
+        $this->assertNotNull($activity);
 
         $this->assertDatabaseHas('audit_logs', [
-            'action' => 'event_created',
+            'action' => 'activity_created',
             'user_id' => $user->id,
-            'subject_id' => $event->id,
+            'subject_id' => $activity->id,
         ]);
 
-        // 2. Moderate event
-        $this->actingAs($moderator)->post(route('events.moderate', $event), [
-            'status' => Event::STATUS_PUBLISH,
+        // 2. Moderate activity
+        $this->actingAs($moderator)->post(route('activities.moderate', $activity), [
+            'status' => Activity::STATUS_PUBLISH,
             'moderation_comment' => 'Published after verification.',
         ]);
 
         $this->assertDatabaseHas('audit_logs', [
-            'action' => 'event_moderated',
+            'action' => 'activity_moderated',
             'user_id' => $moderator->id,
-            'subject_id' => $event->id,
+            'subject_id' => $activity->id,
         ]);
 
-        // 3. Update event
-        $this->actingAs($moderator)->put(route('events.update', $event), [
+        // 3. Update activity
+        $this->actingAs($moderator)->put(route('activities.update', $activity), [
             'title' => 'Affordable Clean Energy Seminar 2026',
             'description' => 'Updated description content.',
-            'event_types' => ['seminars', 'workshops'],
+            'activity_types' => ['seminars', 'workshops'],
         ]);
 
         $this->assertDatabaseHas('audit_logs', [
-            'action' => 'event_updated',
+            'action' => 'activity_updated',
             'user_id' => $moderator->id,
-            'subject_id' => $event->id,
+            'subject_id' => $activity->id,
         ]);
 
-        // 4. Delete event
-        $this->actingAs($moderator)->delete(route('events.destroy', $event));
+        // 4. Delete activity
+        $this->actingAs($moderator)->delete(route('activities.destroy', $activity));
 
         $this->assertDatabaseHas('audit_logs', [
-            'action' => 'event_deleted',
+            'action' => 'activity_deleted',
             'user_id' => $moderator->id,
-            'subject_id' => $event->id,
+            'subject_id' => $activity->id,
         ]);
     }
 

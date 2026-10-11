@@ -16,7 +16,7 @@
         </div>
         <div class="col-sm-6">
           <div class="d-flex justify-content-sm-end align-items-center gap-2 mt-2 mt-sm-0">
-            <a href="{{ route('events.create') }}" class="btn btn-primary btn-sm shadow-sm">
+            <a href="{{ route('activities.create') }}" class="btn btn-primary btn-sm shadow-sm">
               <i class="bi bi-plus-lg me-1"></i> Add Activity
             </a>
             @if (auth()->check() && auth()->user()->isAdmin())
@@ -48,7 +48,7 @@
             <div class="small-box-icon">
               <i class="bi bi-calendar-event"></i>
             </div>
-            <a href="{{ route('events.index') }}" class="small-box-footer link-light link-underline-opacity-0">
+            <a href="{{ route('activities.index') }}" class="small-box-footer link-light link-underline-opacity-0">
               View All Activities <i class="bi bi-arrow-right-circle ms-1"></i>
             </a>
           </div>
@@ -67,7 +67,7 @@
             <div class="small-box-icon">
               <i class="bi bi-hourglass-split"></i>
             </div>
-            <a href="{{ route('events.index', ['status' => 'pending']) }}" class="small-box-footer link-dark link-underline-opacity-0">
+            <a href="{{ route('activities.index', ['status' => 'pending']) }}" class="small-box-footer link-dark link-underline-opacity-0">
               Review Queue <i class="bi bi-arrow-right-circle ms-1"></i>
             </a>
           </div>
@@ -101,7 +101,7 @@
             <div class="small-box-icon text-white">
               <i class="bi bi-file-earmark-check"></i>
             </div>
-            <a href="{{ route('events.index') }}" class="small-box-footer link-light link-underline-opacity-0">
+            <a href="{{ route('activities.index') }}" class="small-box-footer link-light link-underline-opacity-0">
               Explore Evidence <i class="bi bi-arrow-right-circle ms-1"></i>
             </a>
           </div>
@@ -262,7 +262,7 @@
                     </td>
                     <td class="text-end">
                       <a
-                        href="{{ route('events.index', ['sdg' => $id]) }}"
+                        href="{{ route('activities.index', ['sdg' => $id]) }}"
                         class="btn btn-outline-primary btn-sm py-0 px-2"
                         title="Filter activities tagged with SDG {{ $id }}"
                       >
@@ -286,7 +286,7 @@
               <h5 class="card-title mb-0 fw-bold">
                 <i class="bi bi-clock-history text-primary me-2"></i>Recent University Activities
               </h5>
-              <a href="{{ route('events.index') }}" class="btn btn-outline-secondary btn-sm">
+              <a href="{{ route('activities.index') }}" class="btn btn-outline-secondary btn-sm">
                 View All Activities
               </a>
             </div>
@@ -305,7 +305,7 @@
                     @forelse ($recentEvents as $event)
                       <tr>
                         <td>
-                          <a href="{{ route('events.show', $event) }}" class="fw-semibold text-decoration-none text-dark">
+                          <a href="{{ route('activities.show', $event) }}" class="fw-semibold text-decoration-none text-dark">
                             {{ Str::limit($event->title, 35) }}
                           </a>
                           <div class="text-muted small">

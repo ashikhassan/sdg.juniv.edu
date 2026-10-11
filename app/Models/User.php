@@ -44,11 +44,19 @@ class User extends Authenticatable
     }
 
     /**
-     * User's authored events.
+     * User's authored activities.
+     */
+    public function activities(): HasMany
+    {
+        return $this->hasMany(Activity::class);
+    }
+
+    /**
+     * User's authored events (backward compatibility alias).
      */
     public function events(): HasMany
     {
-        return $this->hasMany(Event::class);
+        return $this->activities();
     }
 
     /**

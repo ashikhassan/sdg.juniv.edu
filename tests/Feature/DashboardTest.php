@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Models\Event;
+use App\Models\Activity;
 use App\Models\User;
 use Database\Seeders\RoleAndPermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -30,16 +30,16 @@ class DashboardTest extends TestCase
         $user = User::factory()->create(['status' => User::STATUS_ACTIVE]);
         $user->assignRole('user');
 
-        // Create some events with SDGs
-        Event::factory()->create([
+        // Create some activities with SDGs
+        Activity::factory()->create([
             'user_id' => $user->id,
-            'status' => Event::STATUS_PUBLISH,
+            'status' => Activity::STATUS_PUBLISH,
             'sdg_goals' => [1, 4, 13],
         ]);
 
-        Event::factory()->create([
+        Activity::factory()->create([
             'user_id' => $user->id,
-            'status' => Event::STATUS_PENDING,
+            'status' => Activity::STATUS_PENDING,
             'sdg_goals' => [4, 7],
         ]);
 

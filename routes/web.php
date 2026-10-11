@@ -1,10 +1,10 @@
 <?php
 
+use App\Http\Controllers\ActivityController;
 use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\EventController;
 use App\Http\Controllers\SettingController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
@@ -26,11 +26,11 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-    // Events Resource, Moderation & AI Assistant
-    Route::post('events/suggest-sdgs', [EventController::class, 'suggestSdgs'])->name('events.suggest-sdgs');
-    Route::post('events/{event}/moderate', [EventController::class, 'moderate'])->name('events.moderate');
-    Route::resource('events', EventController::class);
-    Route::get('event', [EventController::class, 'index'])->name('event');
+    // Activities Resource, Moderation & AI Assistant
+    Route::post('activities/suggest-sdgs', [ActivityController::class, 'suggestSdgs'])->name('activities.suggest-sdgs');
+    Route::post('activities/{activity}/moderate', [ActivityController::class, 'moderate'])->name('activities.moderate');
+    Route::resource('activities', ActivityController::class);
+    Route::get('activity', [ActivityController::class, 'index'])->name('activity');
 
     // User Management (Admin CRUD)
     Route::resource('users', UserController::class);

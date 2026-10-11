@@ -13,8 +13,8 @@
           <nav aria-label="breadcrumb">
             <ol class="breadcrumb float-sm-end mb-0">
               <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Home</a></li>
-              <li class="breadcrumb-item"><a href="{{ route('events.index') }}">Activities</a></li>
-              <li class="breadcrumb-item active" aria-current="page">{{ $event->id }}</li>
+              <li class="breadcrumb-item"><a href="{{ route('activities.index') }}">Activities</a></li>
+              <li class="breadcrumb-item active" aria-current="page">{{ $activity->id ?? $event->id }}</li>
             </ol>
           </nav>
         </div>
@@ -52,8 +52,8 @@
                     </div>
                   @endif
                 </div>
-                @if ($event->needsConnection() && (auth()->id() === $event->user_id || auth()->user()->canModerate()))
-                  <a href="{{ route('events.edit', $event) }}" class="btn btn-warning btn-sm ms-2">
+                @if (($activity ?? $event)->needsConnection() && (auth()->id() === ($activity ?? $event)->user_id || auth()->user()->canModerate()))
+                  <a href="{{ route('activities.edit', $activity ?? $event) }}" class="btn btn-warning btn-sm ms-2">
                     <i class="bi bi-pencil me-1"></i> Make Corrections
                   </a>
                 @endif
@@ -76,12 +76,12 @@
                 </span>
               </div>
               <div class="btn-group btn-group-sm">
-                @if (auth()->user()->canModerate() || $event->user_id === auth()->id())
-                  <a href="{{ route('events.edit', $event) }}" class="btn btn-primary">
+                @if (auth()->user()->canModerate() || ($activity ?? $event)->user_id === auth()->id())
+                  <a href="{{ route('activities.edit', $activity ?? $event) }}" class="btn btn-primary">
                     <i class="bi bi-pencil me-1"></i> Edit
                   </a>
                 @endif
-                <a href="{{ route('events.index') }}" class="btn btn-outline-secondary">
+                <a href="{{ route('activities.index') }}" class="btn btn-outline-secondary">
                   <i class="bi bi-arrow-left me-1"></i> Back
                 </a>
               </div>
@@ -303,7 +303,7 @@
                   <h5 class="mb-0 fw-bold text-warning-emphasis">Moderator Review Action</h5>
                 </div>
 
-                <form action="{{ route('events.moderate', $event) }}" method="POST">
+                <form action="{{ route('activities.moderate', $activity ?? $event) }}" method="POST">
                   @csrf
                   <div class="row g-3 align-items-end">
                     <div class="col-md-4">
@@ -349,11 +349,11 @@
             @endif
 
             <div class="card-footer bg-light py-3 d-flex justify-content-between align-items-center">
-              <a href="{{ route('events.index') }}" class="btn btn-outline-secondary">
+              <a href="{{ route('activities.index') }}" class="btn btn-outline-secondary">
                 <i class="bi bi-arrow-left me-1"></i> Back to Directory
               </a>
-              @if (auth()->user()->canModerate() || $event->user_id === auth()->id())
-                <a href="{{ route('events.edit', $event) }}" class="btn btn-primary">
+              @if (auth()->user()->canModerate() || ($activity ?? $event)->user_id === auth()->id())
+                <a href="{{ route('activities.edit', $activity ?? $event) }}" class="btn btn-primary">
                   <i class="bi bi-pencil me-1"></i> Edit Activity
                 </a>
               @endif

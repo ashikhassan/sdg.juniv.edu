@@ -143,7 +143,7 @@
           <form
             class="navbar-search d-none d-xl-block ms-3"
             role="search"
-            action="{{ route('events.index') }}"
+            action="{{ route('activities.index') }}"
             method="GET"
           >
             <label for="navbar-search-input" class="visually-hidden">Search Activities</label>
@@ -168,7 +168,7 @@
           <ul class="navbar-nav ms-auto">
             <!--begin::Search (small screens: the field above is hidden, so link to the search page)-->
             <li class="nav-item d-xl-none">
-              <a class="nav-link" href="{{ route('events.index') }}" aria-label="Search Activities">
+              <a class="nav-link" href="{{ route('activities.index') }}" aria-label="Search Activities">
                 <i class="bi bi-search" aria-hidden="true"></i>
               </a>
             </li>

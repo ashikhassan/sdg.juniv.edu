@@ -47,8 +47,8 @@
                 </a>
               </li>
 
-              <li class="nav-item {{ request()->routeIs('events.*') || request()->routeIs('event') ? 'menu-open' : '' }}">
-                <a href="#" class="nav-link {{ request()->routeIs('events.*') || request()->routeIs('event') ? 'active' : '' }}">
+              <li class="nav-item {{ request()->routeIs('activities.*') || request()->routeIs('activity') || request()->routeIs('events.*') ? 'menu-open' : '' }}">
+                <a href="#" class="nav-link {{ request()->routeIs('activities.*') || request()->routeIs('activity') || request()->routeIs('events.*') ? 'active' : '' }}">
                   <i class="nav-icon bi bi-calendar-event"></i>
                   <p>
                     Activities
@@ -57,13 +57,13 @@
                 </a>
                 <ul class="nav nav-treeview">
                   <li class="nav-item">
-                    <a href="{{ route('events.index') }}" class="nav-link {{ request()->routeIs('events.index') || request()->routeIs('event') ? 'active' : '' }}">
+                    <a href="{{ route('activities.index') }}" class="nav-link {{ request()->routeIs('activities.index') || request()->routeIs('activity') || request()->routeIs('events.index') ? 'active' : '' }}">
                       <i class="nav-icon bi bi-circle"></i>
                       <p>All Activities</p>
                     </a>
                   </li>
                   <li class="nav-item">
-                    <a href="{{ route('events.create') }}" class="nav-link {{ request()->routeIs('events.create') ? 'active' : '' }}">
+                    <a href="{{ route('activities.create') }}" class="nav-link {{ request()->routeIs('activities.create') || request()->routeIs('events.create') ? 'active' : '' }}">
                       <i class="nav-icon bi bi-circle"></i>
                       <p>Create Activity</p>
                     </a>

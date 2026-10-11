@@ -2,14 +2,14 @@
 
 namespace Tests\Feature;
 
-use App\Models\Event;
+use App\Models\Activity;
 use App\Models\Setting;
 use App\Models\User;
 use Database\Seeders\RoleAndPermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-class EventSdgAndAiTest extends TestCase
+class ActivitySdgAndAiTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -19,53 +19,53 @@ class EventSdgAndAiTest extends TestCase
         $this->seed(RoleAndPermissionSeeder::class);
     }
 
-    public function test_user_can_create_event_with_multiple_sdg_goals(): void
+    public function test_user_can_create_activity_with_multiple_sdg_goals(): void
     {
         $user = User::factory()->create(['status' => User::STATUS_ACTIVE]);
         $user->assignRole('user');
 
-        $response = $this->actingAs($user)->post(route('events.store'), [
+        $response = $this->actingAs($user)->post(route('activities.store'), [
             'title' => 'Clean Water and Renewable Solar Workshop 2026',
             'description' => 'A comprehensive workshop demonstrating renewable solar and clean drinking water purification in local communities.',
-            'event_types' => ['workshops', 'community engagement'],
+            'activity_types' => ['workshops', 'community engagement'],
             'sdg_goals' => [6, 7, 13],
         ]);
 
-        $response->assertRedirect(route('events.index'));
+        $response->assertRedirect(route('activities.index'));
 
-        $this->assertDatabaseHas('events', [
+        $this->assertDatabaseHas('activities', [
             'title' => 'Clean Water and Renewable Solar Workshop 2026',
         ]);
 
-        $event = Event::where('title', 'Clean Water and Renewable Solar Workshop 2026')->first();
-        $this->assertNotNull($event);
-        $this->assertEquals([6, 7, 13], $event->sdg_goals);
+        $activity = Activity::where('title', 'Clean Water and Renewable Solar Workshop 2026')->first();
+        $this->assertNotNull($activity);
+        $this->assertEquals([6, 7, 13], $activity->sdg_goals);
 
         // Check helper sdgGoalsDetails()
-        $details = $event->sdgGoalsDetails();
+        $details = $activity->sdgGoalsDetails();
         $this->assertCount(3, $details);
         $this->assertEquals('Clean Water and Sanitation', $details[0]['name']);
         $this->assertEquals('https://ju.ion.bd/goals/clean-water-and-sanitation', $details[0]['url']);
     }
 
-    public function test_events_can_be_filtered_by_sdg_goal(): void
+    public function test_activities_can_be_filtered_by_sdg_goal(): void
     {
         $user = User::factory()->create(['status' => User::STATUS_ACTIVE]);
         $user->assignRole('user');
 
-        $eventA = Event::factory()->create([
+        $activityA = Activity::factory()->create([
             'user_id' => $user->id,
             'title' => 'Climate Action Summit',
             'sdg_goals' => [13],
         ]);
 
-        $eventB = Event::factory()->create([
+        $activityB = Activity::factory()->create([
             'user_id' => $user->id,
             'title' => 'No Poverty Initiative',
             'sdg_goals' => [1],
         ]);
 
-        $response = $this->actingAs($user)->get(route('events.index', ['sdg' => 13]));
+        $response = $this->actingAs($user)->get(route('activities.index', ['sdg' => 13]));
 
         $response->assertOk();
         $response->assertSee('Climate Action Summit');
@@ -77,7 +77,7 @@ class EventSdgAndAiTest extends TestCase
         $user = User::factory()->create(['status' => User::STATUS_ACTIVE]);
         $user->assignRole('user');
 
-        $response = $this->actingAs($user)->postJson(route('events.suggest-sdgs'), [
+        $response = $this->actingAs($user)->postJson(route('activities.suggest-sdgs'), [
             'title' => 'Renewable solar energy and clean water seminar',
             'description' => 'Promoting solar panels, clean energy transition and water sanitation.',
         ]);

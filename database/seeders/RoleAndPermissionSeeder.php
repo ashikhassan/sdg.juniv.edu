@@ -21,6 +21,11 @@ class RoleAndPermissionSeeder extends Seeder
         // Define permissions
         $permissions = [
             'manage users',
+            'moderate activities',
+            'publish activities',
+            'create activities',
+            'edit activities',
+            'delete activities',
             'moderate events',
             'publish events',
             'create events',
@@ -39,12 +44,17 @@ class RoleAndPermissionSeeder extends Seeder
 
         $adminRole->syncPermissions(Permission::all());
         $moderatorRole->syncPermissions([
+            'moderate activities',
+            'publish activities',
+            'create activities',
+            'edit activities',
             'moderate events',
             'publish events',
             'create events',
             'edit events',
         ]);
         $userRole->syncPermissions([
+            'create activities',
             'create events',
         ]);
 

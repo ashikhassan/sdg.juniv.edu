@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Activity;
+use App\Models\ActivityAttachment;
 use App\Models\AuditLog;
-use App\Models\Event;
-use App\Models\EventAttachment;
 use App\Models\User;
 use App\Support\SdgGoals;
 use Illuminate\View\View;
@@ -17,15 +17,15 @@ class DashboardController extends Controller
     public function index(): View
     {
         // 1. Metric Counts
-        $totalEvents = Event::count();
-        $publishedEvents = Event::where('status', Event::STATUS_PUBLISH)->count();
-        $pendingEvents = Event::whereIn('status', [Event::STATUS_PENDING, Event::STATUS_UNDER_REVIEW])->count();
-        $actionNeededEvents = Event::whereIn('status', [Event::STATUS_NEED_CONNECTION, Event::STATUS_REJECT])->count();
+        $totalActivities = Activity::count();
+        $publishedActivities = Activity::where('status', Activity::STATUS_PUBLISH)->count();
+        $pendingActivities = Activity::whereIn('status', [Activity::STATUS_PENDING, Activity::STATUS_UNDER_REVIEW])->count();
+        $actionNeededActivities = Activity::whereIn('status', [Activity::STATUS_NEED_CONNECTION, Activity::STATUS_REJECT])->count();
 
         $totalUsers = User::count();
         $activeUsers = User::where('status', User::STATUS_ACTIVE)->count();
         $pendingUsers = User::where('status', User::STATUS_PENDING)->count();
-        $totalAttachments = EventAttachment::count();
+        $totalAttachments = ActivityAttachment::count();
 
         // 2. SDG Breakdown Analysis
         $sdgBreakdown = [];
@@ -34,14 +34,16 @@ class DashboardController extends Controller
         $chartColors = [];
 
         foreach (SdgGoals::all() as $id => $goal) {
-            $count = Event::whereJsonContains('sdg_goals', $id)->count();
-            $publishedCount = Event::where('status', Event::STATUS_PUBLISH)
+            $count = Activity::whereJsonContains('sdg_goals', $id)->count();
+            $publishedCount = Activity::where('status', Activity::STATUS_PUBLISH)
                 ->whereJsonContains('sdg_goals', $id)
                 ->count();
 
             $sdgBreakdown[$id] = array_merge($goal, [
                 'total_events' => $count,
+                'total_activities' => $count,
                 'published_events' => $publishedCount,
+                'published_activities' => $publishedCount,
             ]);
 
             $chartLabels[] = "SDG {$id}";
@@ -49,23 +51,27 @@ class DashboardController extends Controller
             $chartColors[] = $goal['color'];
         }
 
-        // 3. Recent Events
-        $recentEvents = Event::with(['user', 'reviewer', 'attachments'])
+        // 3. Recent Activities
+        $recentActivitiesList = Activity::with(['user', 'reviewer', 'attachments'])
             ->latest('id')
             ->take(6)
             ->get();
 
         // 4. Recent Audit Logs
-        $recentActivities = AuditLog::with('user')
+        $recentAuditTrail = AuditLog::with('user')
             ->latest('id')
             ->take(6)
             ->get();
 
         return view('admin.dashboard', [
-            'totalEvents' => $totalEvents,
-            'publishedEvents' => $publishedEvents,
-            'pendingEvents' => $pendingEvents,
-            'actionNeededEvents' => $actionNeededEvents,
+            'totalActivities' => $totalActivities,
+            'totalEvents' => $totalActivities, // backward compatibility
+            'publishedActivities' => $publishedActivities,
+            'publishedEvents' => $publishedActivities,
+            'pendingActivities' => $pendingActivities,
+            'pendingEvents' => $pendingActivities,
+            'actionNeededActivities' => $actionNeededActivities,
+            'actionNeededEvents' => $actionNeededActivities,
             'totalUsers' => $totalUsers,
             'activeUsers' => $activeUsers,
             'pendingUsers' => $pendingUsers,
@@ -74,10 +80,12 @@ class DashboardController extends Controller
             'chartLabels' => $chartLabels,
             'chartData' => $chartData,
             'chartColors' => $chartColors,
-            'recentEvents' => $recentEvents,
-            'recentActivities' => $recentActivities,
-            'eventTypes' => Event::EVENT_TYPES,
-            'statuses' => Event::STATUSES,
+            'recentEvents' => $recentActivitiesList,
+            'recentUniversityActivities' => $recentActivitiesList,
+            'recentActivities' => $recentAuditTrail, // AuditLog records
+            'activityTypes' => Activity::ACTIVITY_TYPES,
+            'eventTypes' => Activity::ACTIVITY_TYPES,
+            'statuses' => Activity::STATUSES,
         ]);
     }
 }

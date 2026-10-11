@@ -120,7 +120,7 @@
               </h3>
             </div>
             <div class="col-md-9">
-              <form method="GET" action="{{ route('events.index') }}" class="d-flex flex-wrap gap-2 justify-content-md-end align-items-center">
+              <form method="GET" action="{{ route('activities.index') }}" class="d-flex flex-wrap gap-2 justify-content-md-end align-items-center">
                 <!-- Search input -->
                 <div class="input-group input-group-sm" style="max-width: 180px;">
                   <span class="input-group-text"><i class="bi bi-search"></i></span>
@@ -166,12 +166,12 @@
                 <button class="btn btn-outline-secondary btn-sm" type="submit">Filter</button>
 
                 @if ($search !== '' || $selectedType !== '' || $selectedStatus !== '' || $selectedSdg !== '')
-                  <a href="{{ route('events.index') }}" class="btn btn-outline-danger btn-sm" title="Clear Filters">
+                  <a href="{{ route('activities.index') }}" class="btn btn-outline-danger btn-sm" title="Clear Filters">
                     <i class="bi bi-x-circle"></i> Clear
                   </a>
                 @endif
 
-                <a href="{{ route('events.create') }}" class="btn btn-primary btn-sm">
+                <a href="{{ route('activities.create') }}" class="btn btn-primary btn-sm">
                   <i class="bi bi-plus-lg me-1"></i> Add Activity
                 </a>
               </form>
@@ -201,7 +201,7 @@
                     </td>
                     <td>
                       <div class="d-flex align-items-baseline">
-                        <a href="{{ route('events.show', $event) }}" class="fw-semibold text-decoration-none text-body">
+                        <a href="{{ route('activities.show', $event) }}" class="fw-semibold text-decoration-none text-body">
                           {{ $event->title }}
                         </a>
                       </div>
@@ -312,7 +312,7 @@
                     </td>
                     <td class="text-end text-nowrap">
                       <div class="btn-group btn-group-sm">
-                        <a href="{{ route('events.show', $event) }}" class="btn btn-outline-secondary" title="View details">
+                        <a href="{{ route('activities.show', $event) }}" class="btn btn-outline-secondary" title="View details">
                           <i class="bi bi-eye"></i>
                         </a>
 
@@ -330,7 +330,7 @@
                         @endif
 
                         @if (auth()->user()->canModerate() || $event->user_id === auth()->id())
-                          <a href="{{ route('events.edit', $event) }}" class="btn btn-outline-primary" title="Edit activity">
+                          <a href="{{ route('activities.edit', $event) }}" class="btn btn-outline-primary" title="Edit activity">
                             <i class="bi bi-pencil"></i>
                           </a>
                           <button
@@ -356,7 +356,7 @@
                                 </h5>
                                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                               </div>
-                              <form action="{{ route('events.moderate', $event) }}" method="POST">
+                              <form action="{{ route('activities.moderate', $event) }}" method="POST">
                                 @csrf
                                 <div class="modal-body p-4">
                                   <h6 class="fw-bold mb-2">{{ $event->title }}</h6>
@@ -448,7 +448,7 @@
                             </div>
                             <div class="modal-footer">
                               <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
-                              <form action="{{ route('events.destroy', $event) }}" method="POST" class="d-inline">
+                              <form action="{{ route('activities.destroy', $event) }}" method="POST" class="d-inline">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="btn btn-danger btn-sm">Yes, Delete</button>
@@ -496,7 +496,7 @@
                               @endif
                             </div>
                             <div class="modal-footer py-2">
-                              <a href="{{ route('events.show', $event) }}" class="btn btn-outline-primary btn-sm">Full Activity Details</a>
+                              <a href="{{ route('activities.show', $event) }}" class="btn btn-outline-primary btn-sm">Full Activity Details</a>
                               <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
                             </div>
                           </div>
@@ -553,7 +553,7 @@
         </h5>
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
-      <form action="{{ route('events.store') }}" method="POST" enctype="multipart/form-data">
+      <form action="{{ route('activities.store') }}" method="POST" enctype="multipart/form-data">
         @csrf
         <div class="modal-body p-4">
 
@@ -602,10 +602,10 @@
                     <input
                       class="form-check-input"
                       type="checkbox"
-                      name="event_types[]"
+                      name="activity_types[]"
                       value="{{ $key }}"
                       id="create_type_{{ Str::slug($key) }}"
-                      {{ is_array(old('event_types')) && in_array($key, old('event_types')) ? 'checked' : '' }}
+                      {{ (is_array(old('activity_types')) && in_array($key, old('activity_types'))) || (is_array(old('event_types')) && in_array($key, old('event_types'))) ? 'checked' : '' }}
                     />
                     <label class="form-check-label" for="create_type_{{ Str::slug($key) }}">
                       {{ $label }}
@@ -614,7 +614,7 @@
                 </div>
               @endforeach
             </div>
-            @error('event_types')
+            @error('activity_types')
               <div class="text-danger small mt-1">{{ $message }}</div>
             @enderror
           </div>

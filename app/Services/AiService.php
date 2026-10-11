@@ -263,10 +263,10 @@ class AiService
         }
 
         return <<<PROMPT
-Given the following university event, analyze its title and description, and identify which United Nations Sustainable Development Goals (SDGs 1 to 17) it contributes to:
+Given the following university activity, analyze its title and description, and identify which United Nations Sustainable Development Goals (SDGs 1 to 17) it contributes to:
 
-Event Title: "{$title}"
-Event Description: "{$description}"
+Activity Title: "{$title}"
+Activity Description: "{$description}"
 
 Available Goals:
 {$goalsList}
