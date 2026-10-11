@@ -3,7 +3,7 @@
         <!--begin::Sidebar Brand-->
         <div class="sidebar-brand">
           <!--begin::Brand Link-->
-          <a href="./index.html" class="brand-link">
+          <a href="{{ route('dashboard') }}" class="brand-link">
             <!--begin::Brand Image-->
             <img
               src="{{ asset('admin/assets/img/AdminLTELogo.png') }}"
@@ -39,14 +39,32 @@
         <div class="sidebar-wrapper">
           <nav class="mt-2" aria-label="Main navigation">
             <!--begin::Sidebar Menu-->
-            <ul
-              class="nav sidebar-menu flex-column"
-              data-lte-toggle="treeview"
-              data-accordion="false"
-              id="navigation"
-            >
-              <li class="nav-item menu-open">
-                <a href="#" class="nav-link active">
+            <ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview" data-accordion="false" id="navigation">
+              <li class="nav-item {{ request()->routeIs('events.*') || request()->routeIs('event') ? 'menu-open' : '' }}">
+                <a href="#" class="nav-link {{ request()->routeIs('events.*') || request()->routeIs('event') ? 'active' : '' }}">
+                  <i class="nav-icon bi bi-calendar-event"></i>
+                  <p>
+                    Events
+                    <i class="nav-arrow bi bi-chevron-right"></i>
+                  </p>
+                </a>
+                <ul class="nav nav-treeview">
+                  <li class="nav-item">
+                    <a href="{{ route('events.index') }}" class="nav-link {{ request()->routeIs('events.index') || request()->routeIs('event') ? 'active' : '' }}">
+                      <i class="nav-icon bi bi-circle"></i>
+                      <p>All Events</p>
+                    </a>
+                  </li>
+                  <li class="nav-item">
+                    <a href="{{ route('events.create') }}" class="nav-link {{ request()->routeIs('events.create') ? 'active' : '' }}">
+                      <i class="nav-icon bi bi-circle"></i>
+                      <p>Create Event</p>
+                    </a>
+                  </li>
+                </ul>
+              </li>
+              <li class="nav-item">
+                <a href="#" class="nav-link">
                   <i class="nav-icon bi bi-speedometer"></i>
                   <p>
                     Dashboard

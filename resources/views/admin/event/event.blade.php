@@ -1,0 +1,454 @@
+@extends('admin.master')
+
+@section('main')
+<main class="app-main">
+  <!--begin::App Content Header-->
+  <div class="app-content-header">
+    <div class="container-fluid">
+      <div class="row align-items-center">
+        <div class="col-sm-6">
+          <h1 class="mb-0 fs-3">Events & Activities</h1>
+        </div>
+        <div class="col-sm-6">
+          <nav aria-label="breadcrumb">
+            <ol class="breadcrumb float-sm-end mb-0">
+              <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Home</a></li>
+              <li class="breadcrumb-item active" aria-current="page">Events</li>
+            </ol>
+          </nav>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!--end::App Content Header-->
+
+  <!--begin::App Content-->
+  <div class="app-content">
+    <div class="container-fluid">
+
+      @if (session('success'))
+        <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+          <i class="bi bi-check-circle-fill me-2"></i> {{ session('success') }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+      @endif
+
+      @if ($errors->any())
+        <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+          <i class="bi bi-exclamation-triangle-fill me-2"></i>
+          <strong>Please fix the errors below:</strong>
+          <ul class="mb-0 mt-2">
+            @foreach ($errors->all() as $error)
+              <li>{{ $error }}</li>
+            @endforeach
+          </ul>
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+      @endif
+
+      <!-- Summary Cards -->
+      <div class="row g-3 mb-4">
+        <div class="col-md-3 col-sm-6">
+          <div class="card h-100 border-start border-primary border-4 shadow-sm">
+            <div class="card-body">
+              <div class="d-flex align-items-center justify-content-between">
+                <div>
+                  <p class="text-secondary small text-uppercase fw-semibold mb-1">Total Events</p>
+                  <h3 class="mb-0 fw-bold">{{ $summary['total'] }}</h3>
+                </div>
+                <div class="rounded-circle p-3 bg-primary-subtle text-primary">
+                  <i class="bi bi-calendar-event fs-4"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+          <div class="card h-100 border-start border-success border-4 shadow-sm">
+            <div class="card-body">
+              <div class="d-flex align-items-center justify-content-between">
+                <div>
+                  <p class="text-secondary small text-uppercase fw-semibold mb-1">With File Attachment</p>
+                  <h3 class="mb-0 fw-bold text-success">{{ $summary['with_file'] }}</h3>
+                </div>
+                <div class="rounded-circle p-3 bg-success-subtle text-success">
+                  <i class="bi bi-paperclip fs-4"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+          <div class="card h-100 border-start border-info border-4 shadow-sm">
+            <div class="card-body">
+              <div class="d-flex align-items-center justify-content-between">
+                <div>
+                  <p class="text-secondary small text-uppercase fw-semibold mb-1">With Evidence URL</p>
+                  <h3 class="mb-0 fw-bold text-info">{{ $summary['with_url'] }}</h3>
+                </div>
+                <div class="rounded-circle p-3 bg-info-subtle text-info">
+                  <i class="bi bi-link-45deg fs-4"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+          <div class="card h-100 border-start border-warning border-4 shadow-sm">
+            <div class="card-body">
+              <div class="d-flex align-items-center justify-content-between">
+                <div>
+                  <p class="text-secondary small text-uppercase fw-semibold mb-1">Seminars & Workshops</p>
+                  <h3 class="mb-0 fw-bold text-warning">{{ $summary['seminars_or_workshops'] }}</h3>
+                </div>
+                <div class="rounded-circle p-3 bg-warning-subtle text-warning">
+                  <i class="bi bi-mortarboard fs-4"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Events Card -->
+      <div class="card shadow-sm mb-4">
+        <div class="card-header bg-body py-3">
+          <div class="row g-2 align-items-center">
+            <div class="col-md-4">
+              <h3 class="card-title fw-bold mb-0">
+                <i class="bi bi-list-task me-2 text-primary"></i>Events Directory
+              </h3>
+            </div>
+            <div class="col-md-8">
+              <form method="GET" action="{{ route('events.index') }}" class="d-flex flex-wrap gap-2 justify-content-md-end align-items-center">
+                <!-- Search input -->
+                <div class="input-group input-group-sm" style="max-width: 220px;">
+                  <span class="input-group-text"><i class="bi bi-search"></i></span>
+                  <input
+                    type="search"
+                    name="search"
+                    class="form-control"
+                    placeholder="Search events..."
+                    value="{{ $search }}"
+                  />
+                </div>
+
+                <!-- Event Type Filter -->
+                <select name="type" class="form-select form-select-sm" style="max-width: 180px;" onchange="this.form.submit()">
+                  <option value="">All Event Types</option>
+                  @foreach ($eventTypes as $key => $label)
+                    <option value="{{ $key }}" {{ $selectedType === $key ? 'selected' : '' }}>
+                      {{ $label }}
+                    </option>
+                  @endforeach
+                </select>
+
+                <button class="btn btn-outline-secondary btn-sm" type="submit">Filter</button>
+
+                @if ($search !== '' || $selectedType !== '')
+                  <a href="{{ route('events.index') }}" class="btn btn-outline-danger btn-sm" title="Clear Filters">
+                    <i class="bi bi-x-circle"></i> Clear
+                  </a>
+                @endif
+
+                <button
+                  type="button"
+                  class="btn btn-primary btn-sm"
+                  data-bs-toggle="modal"
+                  data-bs-target="#createEventModal"
+                >
+                  <i class="bi bi-plus-lg me-1"></i> Add Event
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th style="width: 50px;">#</th>
+                  <th>Title & Description</th>
+                  <th style="min-width: 200px;">Event Types</th>
+                  <th>Evidence</th>
+                  <th>Created Date</th>
+                  <th class="text-end" style="min-width: 130px;">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                @forelse ($events as $event)
+                  <tr>
+                    <td class="text-secondary fw-semibold">{{ $event->id }}</td>
+                    <td>
+                      <a href="{{ route('events.show', $event) }}" class="fw-semibold text-decoration-none text-body">
+                        {{ $event->title }}
+                      </a>
+                      <p class="text-secondary small mb-0 text-truncate" style="max-width: 380px;">
+                        {{ Str::limit($event->description, 90) }}
+                      </p>
+                    </td>
+                    <td>
+                      <div class="d-flex flex-wrap gap-1">
+                        @if (is_array($event->event_types))
+                          @foreach ($event->event_types as $typeKey)
+                            <span class="badge text-bg-primary-subtle text-primary border border-primary-subtle fw-medium">
+                              {{ $eventTypes[$typeKey] ?? ucfirst($typeKey) }}
+                            </span>
+                          @endforeach
+                        @endif
+                      </div>
+                    </td>
+                    <td>
+                      <div class="d-flex flex-column gap-1">
+                        @if ($event->evidence_url)
+                          <a
+                            href="{{ $event->evidence_url }}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="text-decoration-none small text-truncate"
+                            style="max-width: 180px;"
+                            title="{{ $event->evidence_url }}"
+                          >
+                            <i class="bi bi-link-45deg me-1 text-primary"></i> Link Evidence
+                          </a>
+                        @endif
+
+                        @if ($event->evidence_file)
+                          <a
+                            href="{{ $event->evidenceFileUrl() }}"
+                            target="_blank"
+                            class="badge {{ $event->isEvidencePdf() ? 'text-bg-danger' : 'text-bg-info' }} text-decoration-none align-self-start"
+                          >
+                            <i class="bi {{ $event->isEvidencePdf() ? 'bi-file-earmark-pdf-fill' : 'bi-file-earmark-image-fill' }} me-1"></i>
+                            {{ $event->isEvidencePdf() ? 'PDF Document' : 'Image File' }}
+                          </a>
+                        @endif
+
+                        @if (! $event->evidence_url && ! $event->evidence_file)
+                          <span class="text-muted small">None</span>
+                        @endif
+                      </div>
+                    </td>
+                    <td class="text-nowrap small text-secondary">
+                      {{ $event->created_at->format('M d, Y') }}
+                    </td>
+                    <td class="text-end text-nowrap">
+                      <div class="btn-group btn-group-sm">
+                        <a href="{{ route('events.show', $event) }}" class="btn btn-outline-secondary" title="View details">
+                          <i class="bi bi-eye"></i>
+                        </a>
+                        <a href="{{ route('events.edit', $event) }}" class="btn btn-outline-primary" title="Edit event">
+                          <i class="bi bi-pencil"></i>
+                        </a>
+                        <button
+                          type="button"
+                          class="btn btn-outline-danger"
+                          title="Delete event"
+                          data-bs-toggle="modal"
+                          data-bs-target="#deleteModal{{ $event->id }}"
+                        >
+                          <i class="bi bi-trash"></i>
+                        </button>
+                      </div>
+
+                      <!-- Delete Confirmation Modal -->
+                      <div class="modal fade" id="deleteModal{{ $event->id }}" tabindex="-1" aria-labelledby="deleteModalLabel{{ $event->id }}" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered">
+                          <div class="modal-content text-start">
+                            <div class="modal-header">
+                              <h5 class="modal-title text-danger" id="deleteModalLabel{{ $event->id }}">
+                                <i class="bi bi-exclamation-triangle-fill me-2"></i>Confirm Deletion
+                              </h5>
+                              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body">
+                              <p>Are you sure you want to delete event: <strong>"{{ $event->title }}"</strong>?</p>
+                              <p class="text-secondary small mb-0">This action will also remove any attached evidence files and cannot be undone.</p>
+                            </div>
+                            <div class="modal-footer">
+                              <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                              <form action="{{ route('events.destroy', $event) }}" method="POST" class="d-inline">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn btn-danger btn-sm">Yes, Delete</button>
+                              </form>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                @empty
+                  <tr>
+                    <td colspan="6" class="text-center py-5 text-secondary">
+                      <i class="bi bi-calendar-x fs-1 d-block mb-2 text-muted"></i>
+                      <h5>No events found</h5>
+                      <p class="small mb-3">Get started by creating your first university event with evidence attachments.</p>
+                      <button
+                        type="button"
+                        class="btn btn-primary btn-sm"
+                        data-bs-toggle="modal"
+                        data-bs-target="#createEventModal"
+                      >
+                        <i class="bi bi-plus-lg me-1"></i> Add Event
+                      </button>
+                    </td>
+                  </tr>
+                @endforelse
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        @if ($events->hasPages())
+          <div class="card-footer bg-body d-flex justify-content-between align-items-center py-3">
+            <small class="text-secondary">
+              Showing {{ $events->firstItem() }} to {{ $events->lastItem() }} of {{ $events->total() }} events
+            </small>
+            <div>
+              {{ $events->links('pagination::bootstrap-5') }}
+            </div>
+          </div>
+        @endif
+      </div>
+
+    </div>
+  </div>
+  <!--end::App Content-->
+</main>
+
+<!-- Create Event Modal -->
+<div class="modal fade" id="createEventModal" tabindex="-1" aria-labelledby="createEventModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title" id="createEventModalLabel">
+          <i class="bi bi-plus-circle me-2"></i>Create New Event
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form action="{{ route('events.store') }}" method="POST" enctype="multipart/form-data">
+        @csrf
+        <div class="modal-body p-4">
+
+          <!-- Title -->
+          <div class="mb-3">
+            <label for="eventTitle" class="form-label fw-semibold">Title <span class="text-danger">*</span></label>
+            <input
+              type="text"
+              id="eventTitle"
+              name="title"
+              class="form-control @error('title') is-invalid @enderror"
+              placeholder="e.g. National Symposium on Climate Action 2026"
+              value="{{ old('title') }}"
+              required
+            />
+            @error('title')
+              <div class="invalid-feedback">{{ $message }}</div>
+            @enderror
+          </div>
+
+          <!-- Description -->
+          <div class="mb-3">
+            <label for="eventDescription" class="form-label fw-semibold">Description <span class="text-danger">*</span></label>
+            <textarea
+              id="eventDescription"
+              name="description"
+              rows="4"
+              class="form-control @error('description') is-invalid @enderror"
+              placeholder="Provide a comprehensive description of the event, key activities, and expected impact..."
+              required
+            >{{ old('description') }}</textarea>
+            @error('description')
+              <div class="invalid-feedback">{{ $message }}</div>
+            @enderror
+          </div>
+
+          <!-- Event Types (Multiple Checkbox) -->
+          <div class="mb-4">
+            <label class="form-label fw-semibold d-block">
+              Event Types (Multiple Selection) <span class="text-danger">*</span>
+            </label>
+            <div class="row g-2 p-3 bg-light rounded border">
+              @foreach ($eventTypes as $key => $label)
+                <div class="col-sm-6 col-md-4">
+                  <div class="form-check">
+                    <input
+                      class="form-check-input"
+                      type="checkbox"
+                      name="event_types[]"
+                      value="{{ $key }}"
+                      id="create_type_{{ Str::slug($key) }}"
+                      {{ is_array(old('event_types')) && in_array($key, old('event_types')) ? 'checked' : '' }}
+                    />
+                    <label class="form-check-label" for="create_type_{{ Str::slug($key) }}">
+                      {{ $label }}
+                    </label>
+                  </div>
+                </div>
+              @endforeach
+            </div>
+            @error('event_types')
+              <div class="text-danger small mt-1">{{ $message }}</div>
+            @enderror
+          </div>
+
+          <!-- Evidence Inputs -->
+          <div class="card border-info-subtle mb-3">
+            <div class="card-header bg-info-subtle text-info-emphasis py-2">
+              <i class="bi bi-shield-check me-2"></i><strong>Evidence Attachments & Verification</strong>
+            </div>
+            <div class="card-body">
+              <!-- Evidence URL -->
+              <div class="mb-3">
+                <label for="evidenceUrl" class="form-label fw-semibold">
+                  <i class="bi bi-link-45deg me-1"></i>Evidence URL
+                </label>
+                <input
+                  type="url"
+                  id="evidenceUrl"
+                  name="evidence_url"
+                  class="form-control @error('evidence_url') is-invalid @enderror"
+                  placeholder="https://example.com/event-report-or-publication"
+                  value="{{ old('evidence_url') }}"
+                />
+                <div class="form-text">Link to newspaper article, website page, or published proceedings.</div>
+                @error('evidence_url')
+                  <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
+              </div>
+
+              <!-- Evidence File (Image or PDF) -->
+              <div class="mb-0">
+                <label for="evidenceFile" class="form-label fw-semibold">
+                  <i class="bi bi-file-earmark-arrow-up me-1"></i>Evidence File (Image or PDF Attachment)
+                </label>
+                <input
+                  type="file"
+                  id="evidenceFile"
+                  name="evidence_file"
+                  class="form-control @error('evidence_file') is-invalid @enderror"
+                  accept=".pdf,image/png,image/jpeg,image/webp,image/gif"
+                />
+                <div class="form-text">Supported formats: PDF documents or images (JPEG, PNG, WEBP). Maximum 15MB.</div>
+                @error('evidence_file')
+                  <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
+              </div>
+            </div>
+          </div>
+
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">
+            <i class="bi bi-check-lg me-1"></i> Save Event
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+@endsection
