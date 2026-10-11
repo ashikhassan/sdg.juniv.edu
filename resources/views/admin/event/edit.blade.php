@@ -14,7 +14,7 @@
             <ol class="breadcrumb float-sm-end mb-0">
               <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Home</a></li>
               <li class="breadcrumb-item"><a href="{{ route('events.index') }}">Events</a></li>
-              <li class="breadcrumb-item active" aria-current="page">Edit #{{ $event->id }}</li>
+              <li class="breadcrumb-item active" aria-current="page">Edit {{ $event->id }}</li>
             </ol>
           </nav>
         </div>
@@ -28,6 +28,23 @@
     <div class="container-fluid">
       <div class="row justify-content-center">
         <div class="col-lg-10">
+
+          @if ($event->moderation_comment)
+            <div class="alert alert-warning border-warning shadow-sm mb-4">
+              <div class="d-flex align-items-start">
+                <i class="bi bi-exclamation-triangle-fill fs-3 text-warning-emphasis me-3"></i>
+                <div>
+                  <h5 class="alert-heading fw-bold mb-1">Moderator Review Feedback (Status: {{ $statuses[$event->status] ?? $event->status }})</h5>
+                  <p class="mb-0" style="white-space: pre-line;">{{ $event->moderation_comment }}</p>
+                  @if (! auth()->user()->canModerate())
+                    <div class="small text-secondary mt-2">
+                      <i class="bi bi-info-circle me-1"></i> Saving this form will submit your revisions back to the moderation queue as <strong>Pending</strong>.
+                    </div>
+                  @endif
+                </div>
+              </div>
+            </div>
+          @endif
 
           @if ($errors->any())
             <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
@@ -120,86 +137,146 @@
                   @enderror
                 </div>
 
+                @if (auth()->user()->canModerate())
+                  <!-- Moderator Status Override Panel -->
+                  <div class="card border-warning-subtle bg-warning-subtle mb-4">
+                    <div class="card-body">
+                      <h6 class="fw-bold text-warning-emphasis mb-3">
+                        <i class="bi bi-shield-shaded me-1"></i>Moderation Status & Notes
+                      </h6>
+                      <div class="row g-3">
+                        <div class="col-md-5">
+                          <label class="form-label fw-semibold">Status</label>
+                          <select name="status" class="form-select">
+                            @foreach ($statuses as $statusCode => $statusLabel)
+                              <option value="{{ $statusCode }}" {{ old('status', $event->status) === $statusCode ? 'selected' : '' }}>
+                                {{ $statusLabel }}
+                              </option>
+                            @endforeach
+                          </select>
+                        </div>
+                        <div class="col-md-7">
+                          <label class="form-label fw-semibold">Moderation Comment</label>
+                          <input
+                            type="text"
+                            name="moderation_comment"
+                            class="form-control"
+                            placeholder="Feedback for user (optional)..."
+                            value="{{ old('moderation_comment', $event->moderation_comment) }}"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                @endif
+
                 <!-- Evidence Card -->
                 <div class="card border-info-subtle mb-3">
-                  <div class="card-header bg-info-subtle text-info-emphasis py-2">
-                    <i class="bi bi-shield-check me-2"></i><strong>Evidence & Verification Attachments</strong>
+                  <div class="card-header bg-info-subtle text-info-emphasis py-2 d-flex justify-content-between align-items-center">
+                    <div>
+                      <i class="bi bi-shield-check me-2"></i><strong>Evidence & Attachments Management</strong>
+                    </div>
+                    <span class="badge text-bg-info">{{ $event->attachments->count() }} Attached</span>
                   </div>
                   <div class="card-body">
+                    <!-- Existing Attachments List -->
+                    @if ($event->attachments->isNotEmpty())
+                      <h6 class="fw-semibold mb-2">Existing Attachments</h6>
+                      <div class="table-responsive mb-4">
+                        <table class="table table-sm table-bordered align-middle mb-0 bg-white">
+                          <thead class="table-light">
+                            <tr>
+                              <th>Type</th>
+                              <th>Name / Title</th>
+                              <th>File / Target</th>
+                              <th class="text-center" style="width: 120px;">Delete?</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            @foreach ($event->attachments as $att)
+                              <tr>
+                                <td>
+                                  <span class="badge text-bg-light border text-uppercase">
+                                    <i class="bi {{ $att->iconClass() }} me-1"></i> {{ $att->type }}
+                                  </span>
+                                </td>
+                                <td class="fw-medium">
+                                  {{ $att->title ?? $att->file_name ?? $att->url }}
+                                </td>
+                                <td>
+                                  @if ($att->isLink())
+                                    <a href="{{ $att->url }}" target="_blank" class="small text-decoration-none">
+                                      {{ Str::limit($att->url, 40) }} <i class="bi bi-box-arrow-up-right ms-1"></i>
+                                    </a>
+                                  @else
+                                    <a href="{{ $att->targetUrl() }}" target="_blank" class="small text-decoration-none">
+                                      {{ $att->file_name }} ({{ $att->formattedSize() }}) <i class="bi bi-download ms-1"></i>
+                                    </a>
+                                  @endif
+                                </td>
+                                <td class="text-center">
+                                  <div class="form-check d-inline-block">
+                                    <input
+                                      class="form-check-input"
+                                      type="checkbox"
+                                      name="delete_attachment_ids[]"
+                                      value="{{ $att->id }}"
+                                      id="del_att_{{ $att->id }}"
+                                    />
+                                    <label class="form-check-label text-danger small" for="del_att_{{ $att->id }}">
+                                      Remove
+                                    </label>
+                                  </div>
+                                </td>
+                              </tr>
+                            @endforeach
+                          </tbody>
+                        </table>
+                      </div>
+                    @endif
+
+                    <!-- Add New Attachments -->
+                    <h6 class="fw-semibold mb-2">Add New Evidence Attachments</h6>
                     <div class="row g-3">
-                      <!-- URL -->
+                      <!-- New Web URL -->
                       <div class="col-md-6">
                         <label for="evidence_url" class="form-label fw-semibold">
-                          <i class="bi bi-link-45deg me-1"></i>Evidence URL
+                          <i class="bi bi-link-45deg me-1"></i>Add Web Link
                         </label>
                         <input
                           type="url"
                           id="evidence_url"
                           name="evidence_url"
                           class="form-control @error('evidence_url') is-invalid @enderror"
-                          placeholder="https://..."
-                          value="{{ old('evidence_url', $event->evidence_url) }}"
+                          placeholder="https://example.com/coverage-link"
+                          value="{{ old('evidence_url') }}"
                         />
-                        <div class="form-text">Web page link, news coverage, or online publication.</div>
+                        <div class="form-text">External article, report link, or official publication.</div>
                         @error('evidence_url')
                           <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
-
-                        @if ($event->evidence_url)
-                          <div class="mt-2">
-                            <a href="{{ $event->evidence_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-info">
-                              <i class="bi bi-box-arrow-up-right me-1"></i> Visit Current URL
-                            </a>
-                          </div>
-                        @endif
                       </div>
 
-                      <!-- File Upload -->
+                      <!-- New Multiple Files -->
                       <div class="col-md-6">
-                        <label for="evidence_file" class="form-label fw-semibold">
-                          <i class="bi bi-file-earmark-arrow-up me-1"></i>Evidence File (Replace Image / PDF)
+                        <label for="attachment_files" class="form-label fw-semibold">
+                          <i class="bi bi-files me-1"></i>Upload New Files (Multiple)
                         </label>
                         <input
                           type="file"
-                          id="evidence_file"
-                          name="evidence_file"
-                          class="form-control @error('evidence_file') is-invalid @enderror"
-                          accept=".pdf,image/png,image/jpeg,image/webp,image/gif"
+                          id="attachment_files"
+                          name="attachment_files[]"
+                          class="form-control @error('attachment_files') is-invalid @enderror @error('attachment_files.*') is-invalid @enderror"
+                          accept=".pdf,.doc,.docx,image/png,image/jpeg,image/webp,image/gif"
+                          multiple
                         />
-                        <div class="form-text">Upload new file to replace existing attachment.</div>
-                        @error('evidence_file')
+                        <div class="form-text">Upload new <strong>PDF, Word (.doc, .docx)</strong>, or <strong>Images</strong> (Max 15MB each).</div>
+                        @error('attachment_files')
                           <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
-
-                        @if ($event->evidence_file)
-                          <div class="mt-3 p-2 bg-light rounded border">
-                            <div class="d-flex align-items-center justify-content-between">
-                              <div class="d-flex align-items-center">
-                                <i class="bi {{ $event->isEvidencePdf() ? 'bi-file-earmark-pdf-fill text-danger' : 'bi-file-earmark-image-fill text-info' }} fs-3 me-2"></i>
-                                <div>
-                                  <div class="fw-semibold small text-truncate" style="max-width: 200px;">
-                                    {{ $event->evidence_original_name ?? basename($event->evidence_file) }}
-                                  </div>
-                                  <a href="{{ $event->evidenceFileUrl() }}" target="_blank" class="small text-decoration-none">
-                                    View / Download
-                                  </a>
-                                </div>
-                              </div>
-                              <div class="form-check">
-                                <input class="form-check-input" type="checkbox" name="clear_evidence_file" value="1" id="clearEvidence">
-                                <label class="form-check-label text-danger small" for="clearEvidence">
-                                  Remove file
-                                </label>
-                              </div>
-                            </div>
-
-                            @if ($event->isEvidenceImage())
-                              <div class="mt-2 text-center">
-                                <img src="{{ $event->evidenceFileUrl() }}" alt="Evidence preview" class="img-thumbnail" style="max-height: 140px;">
-                              </div>
-                            @endif
-                          </div>
-                        @endif
+                        @error('attachment_files.*')
+                          <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
                       </div>
                     </div>
                   </div>

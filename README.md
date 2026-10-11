@@ -1,58 +1,175 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Jahangirnagar University SDG Portal (`sdg.juniv.edu`)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Administrative and public portal for Jahangirnagar University to document, track, moderate, and publish sustainability initiatives and evidence in alignment with the United Nations Sustainable Development Goals (SDGs).
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## 1. Roles & Permissions System
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Role-based access control is managed via `spatie/laravel-permission`:
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### Roles
+- **`admin`**: Full system administration including user creation, activation/deactivation, event approval, and deletions.
+- **`moderator`**: Content management authority to review, step back with comments, publish, or edit submitted events.
+- **`user`**: Faculty, researchers, and campus units who submit events with evidence attachments.
 
-## Learning Laravel
+### Permissions
+- `manage users`: Full CRUD, role assignment, and activation/status control over users.
+- `moderate events`: Review submitted events, update statuses, leave step-back feedback.
+- `publish events`: Final approval and publishing of events.
+- `create events`: Submit new events with evidence attachments.
+- `edit events`: Update events (own events for users; any event for moderators/admins).
+- `delete events`: Delete events (own events for users; any event for admins).
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+### Permission Matrix
+| Permission | Admin | Moderator | User |
+| :--- | :---: | :---: | :---: |
+| `manage users` | :white_check_mark: | :x: | :x: |
+| `moderate events` | :white_check_mark: | :white_check_mark: | :x: |
+| `publish events` | :white_check_mark: | :white_check_mark: | :x: |
+| `create events` | :white_check_mark: | :white_check_mark: | :white_check_mark: |
+| `edit events` | :white_check_mark: | :white_check_mark: | :x: *(author only)* |
+| `delete events` | :white_check_mark: | :x: | :x: *(author only)* |
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+---
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## 2. Pre-Seeded Accounts
 
-## Agentic Development
+Database seeds (`php artisan db:seed` or `php artisan migrate:fresh --seed`) automatically provision default accounts:
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+*All default passwords:* `password`
 
-```bash
-composer require laravel/boost --dev
+| Role | Email | Status | Initial Permissions & Description |
+| :--- | :--- | :--- | :--- |
+| **Admin** | `admin@juniv.edu` | `active` | System Administrator with all permissions |
+| **Moderator** | `moderator@juniv.edu` | `active` | SDG Content Moderator (review & publish) |
+| **User** | `user@juniv.edu` | `active` | Active Faculty Contributor |
+| **Pending User** | `pending@juniv.edu` | `pending` | Newly registered user awaiting admin approval |
 
-php artisan boost:install
+---
+
+## 3. Event & Evidence Architecture
+
+### Event Identifier
+Every `Event` record uses a 10-character random short UUID string as its primary key (e.g., `a9f3b1c8e2`).
+
+### Supported Event Types
+An event can be tagged with multiple types simultaneously:
+- `seminars` (Seminars)
+- `workshops` (Workshops)
+- `fairs` (Fairs)
+- `symposiums` (Symposiums)
+- `conferences` (Conferences)
+- `research activities` (Research Activities)
+- `community engagement` (Community Engagement)
+- `training programs` (Training Programs)
+
+### Event Status & Moderation Lifecycle
+Events pass through a structured review pipeline:
+1. `pending`: Initial status when created by a regular user; awaiting moderation.
+2. `under review`: Under evaluation by admin or moderator.
+3. `publish`: Approved and publicly displayed.
+4. `need connection`: Stepped back to the author with moderation comments requesting revisions or additional evidence.
+5. `reject`: Rejected with moderation explanation.
+
+### Separate Attachment & Evidence Table (`event_attachments`)
+Events support multiple heterogeneous evidence items stored in the `event_attachments` table:
+- **Foreign Key**: `event_id` string(36) referencing `events(id)` with cascading deletion.
+- **Attachment Types**:
+  - `pdf`: PDF reports, papers, proceedings, and certificates.
+  - `doc`: Microsoft Word files (`.doc`, `.docx`).
+  - `image`: Event photos, charts, and infographics (`.jpg`, `.jpeg`, `.png`, `.webp`, `.gif`).
+  - `link`: Web addresses, articles, journal URLs, and cloud drives.
+- **Capabilities**:
+  - Upload multiple files in a single submission.
+  - Add multiple web URL references.
+  - Selectively remove specific attachments during event edit.
+  - Automatic file size formatting, MIME detection, and type-specific icon indicators.
+
+---
+
+## 4. User Registration & Lifecycle
+
+1. **Self-Registration** (`/register`):
+   - Visitors register with name, institutional email (`@juniv.edu`), and password.
+   - Assigned role `user` and `status = pending`.
+2. **Account Approval** (`/users`):
+   - Admins can activate (`status = active`), suspend (`status = suspended`), or delete accounts.
+   - Only users with `status = active` are permitted to authenticate.
+
+---
+
+## 5. Project Directory Structure
+
+```text
+sdg.juniv.edu/
+├── app/
+│   ├── Http/
+│   │   ├── Controllers/
+│   │   │   ├── AuthenticatedSessionController.php # Auth login/logout logic
+│   │   │   ├── RegisteredUserController.php      # User registration (pending status)
+│   │   │   ├── EventController.php               # Event CRUD, attachments & moderation
+│   │   │   └── UserController.php                # Admin User CRUD & status management
+│   │   └── Requests/
+│   │       ├── StoreEventRequest.php             # Multi-attachment validation for store
+│   │       ├── UpdateEventRequest.php            # Multi-attachment validation & deletion
+│   │       ├── StoreUserRequest.php              # User creation validation
+│   │       └── UpdateUserRequest.php             # User update validation
+│   └── Models/
+│       ├── Event.php                             # Event model (10-char short UUID primary key)
+│       ├── EventAttachment.php                   # Separate attachments & evidence model
+│       └── User.php                              # User model with Spatie HasRoles & status helpers
+├── database/
+│   ├── factories/
+│   │   ├── EventFactory.php
+│   │   ├── EventAttachmentFactory.php
+│   │   └── UserFactory.php
+│   ├── migrations/
+│   │   ├── 0001_01_01_000000_create_users_table.php
+│   │   ├── 2026_10_11_075841_create_events_table.php
+│   │   ├── 2026_10_11_100523_create_permission_tables.php # Spatie permissions
+│   │   ├── 2026_10_11_101833_add_moderation_fields_to_events_table.php
+│   │   └── 2026_10_11_110426_create_event_attachments_table.php # Attachments table
+│   └── seeders/
+│       ├── DatabaseSeeder.php
+│       ├── RoleAndPermissionSeeder.php           # Seeds roles, permissions, and demo users
+│       └── EventSeeder.php                       # Seeds initial events & attachments
+├── resources/views/
+│   ├── admin/
+│   │   ├── master.blade.php                      # AdminLTE 4 layout wrapper
+│   │   ├── aside.blade.php                       # Admin sidebar navigation
+│   │   ├── login.blade.php                       # Authentication login page
+│   │   ├── register.blade.php                    # Public registration page
+│   │   ├── event/
+│   │   │   ├── event.blade.php                   # Events list with statistics & filters
+│   │   │   ├── create.blade.php                  # Event creation form with multi-attachments
+│   │   │   ├── edit.blade.php                    # Event edit form with attachment removal
+│   │   │   └── show.blade.php                    # Event details & moderation workflow
+│   │   └── users/
+│   │       ├── index.blade.php                   # User list with roles and statuses
+│   │       ├── create.blade.php                  # Admin create user
+│   │       └── edit.blade.php                    # Admin edit user & assign roles
+├── routes/
+│   └── web.php                                   # Auth, event, moderation, and user routes
+└── tests/
+    └── Feature/
+        ├── AuthenticationTest.php
+        ├── EventCrudTest.php                     # Tests event CRUD and multi-attachments
+        ├── EventModerationTest.php               # Tests moderation workflows and roles
+        └── UserManagementTest.php                # Tests admin user management
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+---
 
-## Contributing
+## 6. Development & Testing Commands
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+# Run migrations & seed database with roles and pre-seeded accounts
+php artisan migrate:fresh --seed
 
-## Code of Conduct
+# Run the automated test suite
+php artisan test
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+# Format code with Laravel Pint
+vendor/bin/pint --format agent
+```

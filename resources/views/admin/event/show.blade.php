@@ -14,7 +14,7 @@
             <ol class="breadcrumb float-sm-end mb-0">
               <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Home</a></li>
               <li class="breadcrumb-item"><a href="{{ route('events.index') }}">Events</a></li>
-              <li class="breadcrumb-item active" aria-current="page">#{{ $event->id }}</li>
+              <li class="breadcrumb-item active" aria-current="page">{{ $event->id }}</li>
             </ol>
           </nav>
         </div>
@@ -29,18 +29,58 @@
       <div class="row justify-content-center">
         <div class="col-lg-10">
 
+          @if (session('success'))
+            <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+              <i class="bi bi-check-circle-fill me-2"></i> {{ session('success') }}
+              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+          @endif
+
+          <!-- Moderation Feedback Banner -->
+          @if ($event->moderation_comment)
+            <div class="alert {{ $event->status === 'publish' ? 'alert-success' : ($event->status === 'need connection' ? 'alert-warning' : 'alert-danger') }} shadow-sm border-2 mb-4" role="alert">
+              <div class="d-flex align-items-start">
+                <i class="bi bi-chat-square-quote-fill fs-3 me-3"></i>
+                <div class="flex-grow-1">
+                  <h5 class="alert-heading fw-bold mb-1">
+                    Moderator Feedback (Status: {{ $statuses[$event->status] ?? ucfirst($event->status) }})
+                  </h5>
+                  <p class="mb-1" style="white-space: pre-line;">{{ $event->moderation_comment }}</p>
+                  @if ($event->reviewer)
+                    <div class="small opacity-75 mt-1">
+                      Reviewed by {{ $event->reviewer->name }} &bull; {{ $event->reviewed_at?->format('F d, Y \a\t h:i A') }}
+                    </div>
+                  @endif
+                </div>
+                @if ($event->needsConnection() && (auth()->id() === $event->user_id || auth()->user()->canModerate()))
+                  <a href="{{ route('events.edit', $event) }}" class="btn btn-warning btn-sm ms-2">
+                    <i class="bi bi-pencil me-1"></i> Make Corrections
+                  </a>
+                @endif
+              </div>
+            </div>
+          @endif
+
           <div class="card shadow-sm border-0 mb-4">
             <div class="card-header bg-body py-3 d-flex justify-content-between align-items-center">
               <div>
-                <span class="badge text-bg-secondary me-2">Event #{{ $event->id }}</span>
+                <span class="badge text-bg-secondary me-2 font-monospace">{{ $event->id }}</span>
+                <span class="badge {{ $event->statusBadgeClass() }} me-2 text-uppercase fw-semibold px-2 py-1">
+                  {{ $statuses[$event->status] ?? ucfirst($event->status) }}
+                </span>
                 <span class="text-secondary small">
-                  Created {{ $event->created_at->format('F d, Y \a\t h:i A') }}
+                  Submitted {{ $event->created_at->format('F d, Y \a\t h:i A') }}
+                  @if ($event->user)
+                    by <strong>{{ $event->user->name }}</strong>
+                  @endif
                 </span>
               </div>
               <div class="btn-group btn-group-sm">
-                <a href="{{ route('events.edit', $event) }}" class="btn btn-primary">
-                  <i class="bi bi-pencil me-1"></i> Edit
-                </a>
+                @if (auth()->user()->canModerate() || $event->user_id === auth()->id())
+                  <a href="{{ route('events.edit', $event) }}" class="btn btn-primary">
+                    <i class="bi bi-pencil me-1"></i> Edit
+                  </a>
+                @endif
                 <a href="{{ route('events.index') }}" class="btn btn-outline-secondary">
                   <i class="bi bi-arrow-left me-1"></i> Back
                 </a>
@@ -77,86 +117,175 @@
 
               <!-- Evidence Section -->
               <div class="mb-4">
-                <h6 class="text-secondary text-uppercase fw-semibold small mb-3">Evidence Verification</h6>
-
-                <div class="row g-3">
-                  <!-- Evidence URL -->
-                  @if ($event->evidence_url)
-                    <div class="col-md-6">
-                      <div class="card h-100 border-info-subtle">
-                        <div class="card-body">
-                          <div class="d-flex align-items-start">
-                            <div class="p-2 bg-info-subtle text-info rounded me-3">
-                              <i class="bi bi-link-45deg fs-3"></i>
-                            </div>
-                            <div class="flex-grow-1 overflow-hidden">
-                              <h6 class="fw-bold mb-1">Evidence URL</h6>
-                              <p class="small text-truncate text-secondary mb-2">{{ $event->evidence_url }}</p>
-                              <a href="{{ $event->evidence_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-info">
-                                <i class="bi bi-box-arrow-up-right me-1"></i> Open External Link
-                              </a>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  @endif
-
-                  <!-- Evidence File -->
-                  @if ($event->evidence_file)
-                    <div class="col-md-6">
-                      <div class="card h-100 {{ $event->isEvidencePdf() ? 'border-danger-subtle' : 'border-success-subtle' }}">
-                        <div class="card-body">
-                          <div class="d-flex align-items-start">
-                            <div class="p-2 {{ $event->isEvidencePdf() ? 'bg-danger-subtle text-danger' : 'bg-success-subtle text-success' }} rounded me-3">
-                              <i class="bi {{ $event->isEvidencePdf() ? 'bi-file-earmark-pdf-fill' : 'bi-file-earmark-image-fill' }} fs-3"></i>
-                            </div>
-                            <div class="flex-grow-1 overflow-hidden">
-                              <h6 class="fw-bold mb-1">{{ $event->isEvidencePdf() ? 'PDF Document Attachment' : 'Image Evidence' }}</h6>
-                              <p class="small text-truncate text-secondary mb-2">
-                                {{ $event->evidence_original_name ?? basename($event->evidence_file) }}
-                              </p>
-                              <a href="{{ $event->evidenceFileUrl() }}" target="_blank" class="btn btn-sm btn-outline-primary">
-                                <i class="bi bi-download me-1"></i> View / Download File
-                              </a>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  @endif
-
-                  @if (! $event->evidence_url && ! $event->evidence_file)
-                    <div class="col-12">
-                      <div class="alert alert-light border mb-0 text-secondary">
-                        <i class="bi bi-info-circle me-1"></i> No external evidence link or file was uploaded for this event.
-                      </div>
-                    </div>
-                  @endif
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                  <h6 class="text-secondary text-uppercase fw-semibold small mb-0">
+                    Evidence & Attachments Verification
+                  </h6>
+                  <span class="badge bg-secondary-subtle text-secondary">
+                    {{ $event->attachments->count() }} {{ Str::plural('item', $event->attachments->count()) }}
+                  </span>
                 </div>
 
-                <!-- Image preview if image -->
-                @if ($event->isEvidenceImage())
-                  <div class="mt-4">
-                    <h6 class="text-secondary small fw-semibold mb-2">Image Preview</h6>
-                    <div class="text-center p-3 bg-light rounded border">
-                      <img src="{{ $event->evidenceFileUrl() }}" alt="{{ $event->title }}" class="img-fluid rounded shadow-sm" style="max-height: 480px;">
+                <div class="row g-3">
+                  @forelse ($event->attachments as $attachment)
+                    <div class="col-md-6">
+                      <div class="card h-100 border shadow-none bg-body-tertiary">
+                        <div class="card-body">
+                          <div class="d-flex align-items-start">
+                            <div class="p-2 bg-body rounded me-3 shadow-sm">
+                              <i class="bi {{ $attachment->iconClass() }} fs-3"></i>
+                            </div>
+                            <div class="flex-grow-1 overflow-hidden">
+                              <div class="d-flex align-items-center justify-content-between mb-1">
+                                <span class="badge text-bg-light border text-uppercase small" style="font-size: 0.7rem;">
+                                  {{ $attachment->type }}
+                                </span>
+                                @if ($attachment->formattedSize())
+                                  <span class="text-secondary small">{{ $attachment->formattedSize() }}</span>
+                                @endif
+                              </div>
+
+                              <h6 class="fw-bold mb-1 text-truncate" title="{{ $attachment->title ?? $attachment->file_name ?? $attachment->url }}">
+                                {{ $attachment->title ?? $attachment->file_name ?? 'Attachment Link' }}
+                              </h6>
+
+                              @if ($attachment->isLink())
+                                <p class="small text-truncate text-secondary mb-2">{{ $attachment->url }}</p>
+                                <a href="{{ $attachment->url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-success">
+                                  <i class="bi bi-box-arrow-up-right me-1"></i> Open Web Link
+                                </a>
+                              @else
+                                <p class="small text-truncate text-secondary mb-2">{{ $attachment->file_name }}</p>
+                                <a href="{{ $attachment->targetUrl() }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                  <i class="bi bi-download me-1"></i> View / Download
+                                </a>
+                              @endif
+                            </div>
+                          </div>
+
+                          @if ($attachment->isImage())
+                            <div class="mt-3 text-center bg-body p-2 rounded border">
+                              <img src="{{ $attachment->targetUrl() }}" alt="{{ $attachment->title }}" class="img-fluid rounded" style="max-height: 160px;">
+                            </div>
+                          @endif
+                        </div>
+                      </div>
                     </div>
-                  </div>
-                @endif
+                  @empty
+                    @if ($event->evidence_url || $event->evidence_file)
+                      <!-- Fallback for legacy evidence columns -->
+                      @if ($event->evidence_url)
+                        <div class="col-md-6">
+                          <div class="card h-100 border-info-subtle">
+                            <div class="card-body">
+                              <div class="d-flex align-items-start">
+                                <div class="p-2 bg-info-subtle text-info rounded me-3"><i class="bi bi-link-45deg fs-3"></i></div>
+                                <div class="flex-grow-1 overflow-hidden">
+                                  <h6 class="fw-bold mb-1">Evidence URL</h6>
+                                  <p class="small text-truncate text-secondary mb-2">{{ $event->evidence_url }}</p>
+                                  <a href="{{ $event->evidence_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-info">
+                                    <i class="bi bi-box-arrow-up-right me-1"></i> Open External Link
+                                  </a>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      @endif
+                      @if ($event->evidence_file)
+                        <div class="col-md-6">
+                          <div class="card h-100 {{ $event->isEvidencePdf() ? 'border-danger-subtle' : 'border-success-subtle' }}">
+                            <div class="card-body">
+                              <div class="d-flex align-items-start">
+                                <div class="p-2 {{ $event->isEvidencePdf() ? 'bg-danger-subtle text-danger' : 'bg-success-subtle text-success' }} rounded me-3">
+                                  <i class="bi {{ $event->isEvidencePdf() ? 'bi-file-earmark-pdf-fill' : 'bi-file-earmark-image-fill' }} fs-3"></i>
+                                </div>
+                                <div class="flex-grow-1 overflow-hidden">
+                                  <h6 class="fw-bold mb-1">{{ $event->isEvidencePdf() ? 'PDF Document' : 'Image Evidence' }}</h6>
+                                  <a href="{{ $event->evidenceFileUrl() }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-download me-1"></i> View / Download
+                                  </a>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      @endif
+                    @else
+                      <div class="col-12">
+                        <div class="alert alert-light border mb-0 text-secondary">
+                          <i class="bi bi-info-circle me-1"></i> No attachments or evidence links have been added to this event.
+                        </div>
+                      </div>
+                    @endif
+                  @endforelse
+                </div>
               </div>
 
             </div>
 
+            <!-- Moderator Panel if Admin or Moderator -->
+            @if (auth()->user()->canModerate())
+              <div class="card-footer bg-warning-subtle p-4 border-top">
+                <div class="d-flex align-items-center mb-3">
+                  <i class="bi bi-shield-lock-fill fs-4 text-warning-emphasis me-2"></i>
+                  <h5 class="mb-0 fw-bold text-warning-emphasis">Moderator Review Action</h5>
+                </div>
+
+                <form action="{{ route('events.moderate', $event) }}" method="POST">
+                  @csrf
+                  <div class="row g-3 align-items-end">
+                    <div class="col-md-4">
+                      <label class="form-label fw-semibold">Decision Status</label>
+                      <select name="status" class="form-select" required>
+                        <option value="publish" {{ $event->status === 'publish' ? 'selected' : '' }}>
+                          Publish (Approved)
+                        </option>
+                        <option value="under review" {{ $event->status === 'under review' ? 'selected' : '' }}>
+                          Under Review
+                        </option>
+                        <option value="need connection" {{ $event->status === 'need connection' ? 'selected' : '' }}>
+                          Need Connection (Step back with comment)
+                        </option>
+                        <option value="reject" {{ $event->status === 'reject' ? 'selected' : '' }}>
+                          Reject
+                        </option>
+                        <option value="pending" {{ $event->status === 'pending' ? 'selected' : '' }}>
+                          Pending
+                        </option>
+                      </select>
+                    </div>
+
+                    <div class="col-md-6">
+                      <label class="form-label fw-semibold">Moderation Comment to User</label>
+                      <input
+                        type="text"
+                        name="moderation_comment"
+                        class="form-control"
+                        placeholder="State required revisions, evidence notes, or rejection reason..."
+                        value="{{ old('moderation_comment', $event->moderation_comment) }}"
+                      />
+                    </div>
+
+                    <div class="col-md-2">
+                      <button type="submit" class="btn btn-warning w-100 fw-semibold">
+                        <i class="bi bi-check2-circle me-1"></i> Update
+                      </button>
+                    </div>
+                  </div>
+                </form>
+              </div>
+            @endif
+
             <div class="card-footer bg-light py-3 d-flex justify-content-between align-items-center">
               <a href="{{ route('events.index') }}" class="btn btn-outline-secondary">
-                <i class="bi bi-arrow-left me-1"></i> Back to List
+                <i class="bi bi-arrow-left me-1"></i> Back to Directory
               </a>
-              <div class="d-flex gap-2">
+              @if (auth()->user()->canModerate() || $event->user_id === auth()->id())
                 <a href="{{ route('events.edit', $event) }}" class="btn btn-primary">
                   <i class="bi bi-pencil me-1"></i> Edit Event
                 </a>
-              </div>
+              @endif
             </div>
 
           </div>

@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -19,6 +20,10 @@ use Illuminate\Support\Str;
     'evidence_file',
     'evidence_original_name',
     'evidence_file_type',
+    'status',
+    'moderation_comment',
+    'reviewed_by',
+    'reviewed_at',
 ])]
 class Event extends Model
 {
@@ -38,6 +43,24 @@ class Event extends Model
      * @var string
      */
     protected $keyType = 'string';
+
+    public const STATUS_PENDING = 'pending';
+
+    public const STATUS_UNDER_REVIEW = 'under review';
+
+    public const STATUS_PUBLISH = 'publish';
+
+    public const STATUS_REJECT = 'reject';
+
+    public const STATUS_NEED_CONNECTION = 'need connection';
+
+    public const STATUSES = [
+        self::STATUS_PENDING => 'Pending',
+        self::STATUS_UNDER_REVIEW => 'Under Review',
+        self::STATUS_PUBLISH => 'Published',
+        self::STATUS_REJECT => 'Rejected',
+        self::STATUS_NEED_CONNECTION => 'Need Connection',
+    ];
 
     /**
      * Allowed event types with human-readable labels.
@@ -64,6 +87,10 @@ class Event extends Model
             if (blank($event->id)) {
                 $event->id = static::generateShortUuid();
             }
+
+            if (blank($event->status)) {
+                $event->status = self::STATUS_PENDING;
+            }
         });
     }
 
@@ -88,6 +115,7 @@ class Event extends Model
     {
         return [
             'event_types' => 'array',
+            'reviewed_at' => 'datetime',
         ];
     }
 
@@ -97,6 +125,84 @@ class Event extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * Get the reviewing user (moderator/admin).
+     */
+    public function reviewer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'reviewed_by');
+    }
+
+    /**
+     * Associated attachments (pdf, doc, link, image).
+     */
+    public function attachments(): HasMany
+    {
+        return $this->hasMany(EventAttachment::class, 'event_id');
+    }
+
+    /**
+     * Associated moderation note and status history records.
+     */
+    public function moderationHistories(): HasMany
+    {
+        return $this->hasMany(EventModerationHistory::class, 'event_id')->latest();
+    }
+
+    /**
+     * Determine if event is published.
+     */
+    public function isPublished(): bool
+    {
+        return $this->status === self::STATUS_PUBLISH;
+    }
+
+    /**
+     * Determine if event is pending approval.
+     */
+    public function isPending(): bool
+    {
+        return $this->status === self::STATUS_PENDING;
+    }
+
+    /**
+     * Determine if event is under review.
+     */
+    public function isUnderReview(): bool
+    {
+        return $this->status === self::STATUS_UNDER_REVIEW;
+    }
+
+    /**
+     * Determine if event is rejected.
+     */
+    public function isRejected(): bool
+    {
+        return $this->status === self::STATUS_REJECT;
+    }
+
+    /**
+     * Determine if event needs connection / revision.
+     */
+    public function needsConnection(): bool
+    {
+        return $this->status === self::STATUS_NEED_CONNECTION;
+    }
+
+    /**
+     * Badge CSS class for status.
+     */
+    public function statusBadgeClass(): string
+    {
+        return match ($this->status) {
+            self::STATUS_PUBLISH => 'text-bg-success',
+            self::STATUS_UNDER_REVIEW => 'text-bg-info',
+            self::STATUS_REJECT => 'text-bg-danger',
+            self::STATUS_NEED_CONNECTION => 'text-bg-warning',
+            default => 'text-bg-secondary',
+        };
     }
 
     /**

@@ -3,7 +3,7 @@
   <!--begin::Head-->
   <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-    <title>AdminLTE v4 | Dashboard</title>
+    <title>{{ config('app.name') }} | Dashboard</title>
 
     <!--begin::Theme Init (prevents flash of incorrect theme on load, #6043)-->
     <script>
@@ -131,7 +131,7 @@
             </li>
 
             <li class="nav-item d-none d-md-block">
-              <a href="./index.html" class="nav-link">
+              <a href="{{ url('/') }}" class="nav-link">
                 <i class="bi bi-grid-1x2 me-1" aria-hidden="true"></i>
                 Live preview
               </a>

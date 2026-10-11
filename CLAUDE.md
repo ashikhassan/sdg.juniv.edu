@@ -153,3 +153,154 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 - Run `vendor/bin/phpunit` to call the test runner directly. It accepts the same file path and `--filter=testName` arguments.
 
 </laravel-boost-guidelines>
+
+# Project Documentation: Jahangirnagar University SDG Portal (`sdg.juniv.edu`)
+
+## 1. Project Overview & Process
+The SDG Portal is an administrative and reporting system for Jahangirnagar University to document, track, and publish events and evidence supporting the Sustainable Development Goals (SDGs).
+
+### Core Workflows:
+1. **User Registration & Activation**:
+   - New contributors register at `/register`.
+   - Accounts are created with `status = pending` and assigned the `user` role.
+   - Pending users cannot log in until an `admin` or `moderator` reviews and activates the account via `/users`.
+2. **Event Submission**:
+   - Registered and active users create events with titles, descriptions, multiple event categories, and multiple attachments (PDF, DOC/DOCX, images, web links).
+   - Events are identified by a 10-character random short UUID string (e.g. `k8s2m9x4q1`).
+   - Regular user submissions default to `pending` status.
+3. **Moderation & Step-Back**:
+   - `admin` and `moderator` review pending submissions.
+   - Moderation actions:
+     - `publish`: Event is approved and publicly visible.
+     - `under review`: Event is currently being evaluated.
+     - `need connection`: Step back with moderation comments requesting additional evidence or clarifications from author.
+     - `reject`: Rejected with moderation explanation.
+   - Authors can revise and resubmit events returned with `need connection` or `reject`.
+
+---
+
+## 2. Roles, Permissions & Accounts
+
+### Roles:
+- `admin`: Complete administrative oversight over users, events, and moderation.
+- `moderator`: Responsible for reviewing, stepping back, publishing, and editing events.
+- `user`: Faculty and researchers who submit events and evidence.
+
+### Permissions:
+- `manage users`: Full CRUD and status management on users (`/users`).
+- `moderate events`: Review submissions, set statuses, leave moderation feedback.
+- `publish events`: Authorize and publish approved events.
+- `create events`: Submit new events with evidence attachments.
+- `edit events`: Modify events (own events for users; any event for moderators/admins).
+- `delete events`: Delete events (own events for users; any event for admins).
+
+### Role-Permission Matrix:
+| Permission | Admin | Moderator | User |
+| :--- | :---: | :---: | :---: |
+| `manage users` | :white_check_mark: | :x: | :x: |
+| `moderate events` | :white_check_mark: | :white_check_mark: | :x: |
+| `publish events` | :white_check_mark: | :white_check_mark: | :x: |
+| `create events` | :white_check_mark: | :white_check_mark: | :white_check_mark: |
+| `edit events` | :white_check_mark: | :white_check_mark: | :x: (can edit own) |
+| `delete events` | :white_check_mark: | :x: | :x: (can delete own) |
+
+### Pre-Seeded Accounts:
+*All pre-seeded accounts use default password:* `password`
+
+| Account | Email | Role | Status | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| **Admin** | `admin@juniv.edu` | `admin` | `active` | System Administrator with full control |
+| **Moderator** | `moderator@juniv.edu` | `moderator` | `active` | Sustainability Moderator for review & publishing |
+| **User** | `user@juniv.edu` | `user` | `active` | Active Faculty Contributor |
+| **Pending User** | `pending@juniv.edu` | `user` | `pending` | Newly registered user awaiting admin approval |
+
+---
+
+## 3. Evidence & Attachments Architecture
+
+Each event can have multiple attachments stored in a dedicated table `event_attachments`:
+
+- **Table**: `event_attachments`
+  - `id`: Auto-incrementing primary key.
+  - `event_id`: Foreign key string(36) referencing `events(id)` with `cascadeOnDelete()`.
+  - `type`: Enum string representing attachment type (`pdf`, `doc`, `link`, `image`).
+  - `title`: Display title or original file name.
+  - `url`: Web link URL (when `type = 'link'`).
+  - `file_path`: Storage path under `storage/app/public/events/attachments` (when file uploaded).
+  - `file_name`: Original client file name.
+  - `file_size`: File size in bytes.
+  - `mime_type`: Content MIME type.
+  - `created_at`, `updated_at`: Timestamps.
+
+### Attachment Types:
+1. `pdf`: PDF documents (proceedings, certificates, brochures).
+2. `doc`: Word documents (`.doc`, `.docx`).
+3. `image`: Visual evidence (`.jpg`, `.jpeg`, `.png`, `.webp`, `.gif`).
+4. `link`: External references, web URLs, publications, drive links.
+
+### Model Relationships:
+- `Event::attachments()`: `hasMany(EventAttachment::class, 'event_id')`
+- `EventAttachment::event()`: `belongsTo(Event::class, 'event_id')`
+
+---
+
+## 4. Project Directory Structure
+
+```text
+sdg.juniv.edu/
+├── app/
+│   ├── Http/
+│   │   ├── Controllers/
+│   │   │   ├── AuthenticatedSessionController.php # Login / Logout
+│   │   │   ├── RegisteredUserController.php      # User registration (pending status)
+│   │   │   ├── EventController.php               # Event CRUD, attachments & moderation
+│   │   │   └── UserController.php                # Admin User CRUD & status management
+│   │   └── Requests/
+│   │       ├── StoreEventRequest.php             # Multi-attachment validation for store
+│   │       ├── UpdateEventRequest.php            # Multi-attachment validation & deletion
+│   │       ├── StoreUserRequest.php              # User creation validation
+│   │       └── UpdateUserRequest.php             # User update validation
+│   └── Models/
+│       ├── Event.php                             # Event model (10-char short UUID primary key)
+│       ├── EventAttachment.php                   # Separate attachments & evidence model
+│       └── User.php                              # User model with Spatie HasRoles & status helpers
+├── database/
+│   ├── factories/
+│   │   ├── EventFactory.php
+│   │   ├── EventAttachmentFactory.php
+│   │   └── UserFactory.php
+│   ├── migrations/
+│   │   ├── 0001_01_01_000000_create_users_table.php
+│   │   ├── 2026_10_11_075841_create_events_table.php
+│   │   ├── 2026_10_11_100523_create_permission_tables.php # Spatie permissions
+│   │   ├── 2026_10_11_101833_add_moderation_fields_to_events_table.php
+│   │   └── 2026_10_11_110426_create_event_attachments_table.php # Attachments table
+│   └── seeders/
+│       ├── DatabaseSeeder.php
+│       ├── RoleAndPermissionSeeder.php           # Seeds roles, permissions, and demo users
+│       └── EventSeeder.php                       # Seeds initial events & attachments
+├── resources/views/
+│   ├── admin/
+│   │   ├── master.blade.php                      # AdminLTE 4 layout wrapper
+│   │   ├── aside.blade.php                       # Admin sidebar navigation
+│   │   ├── login.blade.php                       # Authentication login page
+│   │   ├── register.blade.php                    # Public registration page
+│   │   ├── event/
+│   │   │   ├── event.blade.php                   # Events index with filtering & statistics
+│   │   │   ├── create.blade.php                  # Event creation form with multi-attachments
+│   │   │   ├── edit.blade.php                    # Event edit form with attachment removal
+│   │   │   └── show.blade.php                    # Event details & moderation workflow
+│   │   └── users/
+│   │       ├── index.blade.php                   # User list with roles and statuses
+│   │       ├── create.blade.php                  # Admin create user
+│   │       └── edit.blade.php                    # Admin edit user & assign roles
+├── routes/
+│   └── web.php                                   # Auth, event, moderation, and user routes
+└── tests/
+    └── Feature/
+        ├── AuthenticationTest.php
+        ├── EventCrudTest.php                     # Tests event CRUD and multi-attachments
+        ├── EventModerationTest.php               # Tests moderation workflows and roles
+        └── UserManagementTest.php                # Tests admin user management
+```
+

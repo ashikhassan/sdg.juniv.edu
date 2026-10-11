@@ -68,26 +68,11 @@
             <div class="card-body">
               <div class="d-flex align-items-center justify-content-between">
                 <div>
-                  <p class="text-secondary small text-uppercase fw-semibold mb-1">With File Attachment</p>
-                  <h3 class="mb-0 fw-bold text-success">{{ $summary['with_file'] }}</h3>
+                  <p class="text-secondary small text-uppercase fw-semibold mb-1">Published</p>
+                  <h3 class="mb-0 fw-bold text-success">{{ $summary['published'] }}</h3>
                 </div>
                 <div class="rounded-circle p-3 bg-success-subtle text-success">
-                  <i class="bi bi-paperclip fs-4"></i>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="col-md-3 col-sm-6">
-          <div class="card h-100 border-start border-info border-4 shadow-sm">
-            <div class="card-body">
-              <div class="d-flex align-items-center justify-content-between">
-                <div>
-                  <p class="text-secondary small text-uppercase fw-semibold mb-1">With Evidence URL</p>
-                  <h3 class="mb-0 fw-bold text-info">{{ $summary['with_url'] }}</h3>
-                </div>
-                <div class="rounded-circle p-3 bg-info-subtle text-info">
-                  <i class="bi bi-link-45deg fs-4"></i>
+                  <i class="bi bi-check-circle fs-4"></i>
                 </div>
               </div>
             </div>
@@ -98,11 +83,26 @@
             <div class="card-body">
               <div class="d-flex align-items-center justify-content-between">
                 <div>
-                  <p class="text-secondary small text-uppercase fw-semibold mb-1">Seminars & Workshops</p>
-                  <h3 class="mb-0 fw-bold text-warning">{{ $summary['seminars_or_workshops'] }}</h3>
+                  <p class="text-secondary small text-uppercase fw-semibold mb-1">Pending Review</p>
+                  <h3 class="mb-0 fw-bold text-warning">{{ $summary['pending'] }}</h3>
                 </div>
                 <div class="rounded-circle p-3 bg-warning-subtle text-warning">
-                  <i class="bi bi-mortarboard fs-4"></i>
+                  <i class="bi bi-hourglass-split fs-4"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+          <div class="card h-100 border-start border-danger border-4 shadow-sm">
+            <div class="card-body">
+              <div class="d-flex align-items-center justify-content-between">
+                <div>
+                  <p class="text-secondary small text-uppercase fw-semibold mb-1">Needs Correction / Rejected</p>
+                  <h3 class="mb-0 fw-bold text-danger">{{ $summary['needs_action'] }}</h3>
+                </div>
+                <div class="rounded-circle p-3 bg-danger-subtle text-danger">
+                  <i class="bi bi-exclamation-diamond fs-4"></i>
                 </div>
               </div>
             </div>
@@ -114,15 +114,15 @@
       <div class="card shadow-sm mb-4">
         <div class="card-header bg-body py-3">
           <div class="row g-2 align-items-center">
-            <div class="col-md-4">
+            <div class="col-md-3">
               <h3 class="card-title fw-bold mb-0">
                 <i class="bi bi-list-task me-2 text-primary"></i>Events Directory
               </h3>
             </div>
-            <div class="col-md-8">
+            <div class="col-md-9">
               <form method="GET" action="{{ route('events.index') }}" class="d-flex flex-wrap gap-2 justify-content-md-end align-items-center">
                 <!-- Search input -->
-                <div class="input-group input-group-sm" style="max-width: 220px;">
+                <div class="input-group input-group-sm" style="max-width: 180px;">
                   <span class="input-group-text"><i class="bi bi-search"></i></span>
                   <input
                     type="search"
@@ -134,8 +134,8 @@
                 </div>
 
                 <!-- Event Type Filter -->
-                <select name="type" class="form-select form-select-sm" style="max-width: 180px;" onchange="this.form.submit()">
-                  <option value="">All Event Types</option>
+                <select name="type" class="form-select form-select-sm" style="max-width: 160px;" onchange="this.form.submit()">
+                  <option value="">All Types</option>
                   @foreach ($eventTypes as $key => $label)
                     <option value="{{ $key }}" {{ $selectedType === $key ? 'selected' : '' }}>
                       {{ $label }}
@@ -143,9 +143,19 @@
                   @endforeach
                 </select>
 
+                <!-- Status Filter -->
+                <select name="status" class="form-select form-select-sm" style="max-width: 160px;" onchange="this.form.submit()">
+                  <option value="">All Statuses</option>
+                  @foreach ($statuses as $statusCode => $statusLabel)
+                    <option value="{{ $statusCode }}" {{ $selectedStatus === $statusCode ? 'selected' : '' }}>
+                      {{ $statusLabel }}
+                    </option>
+                  @endforeach
+                </select>
+
                 <button class="btn btn-outline-secondary btn-sm" type="submit">Filter</button>
 
-                @if ($search !== '' || $selectedType !== '')
+                @if ($search !== '' || $selectedType !== '' || $selectedStatus !== '')
                   <a href="{{ route('events.index') }}" class="btn btn-outline-danger btn-sm" title="Clear Filters">
                     <i class="bi bi-x-circle"></i> Clear
                   </a>
@@ -169,25 +179,42 @@
             <table class="table table-hover align-middle mb-0">
               <thead class="table-light">
                 <tr>
-                  <th style="width: 50px;">#</th>
+                  <th style="width: 110px;">ID</th>
                   <th>Title & Description</th>
-                  <th style="min-width: 200px;">Event Types</th>
+                  <th>Event Types</th>
+                  <th>Status</th>
                   <th>Evidence</th>
-                  <th>Created Date</th>
-                  <th class="text-end" style="min-width: 130px;">Actions</th>
+                  <th class="text-end" style="min-width: 150px;">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 @forelse ($events as $event)
                   <tr>
-                    <td class="text-secondary fw-semibold">{{ $event->id }}</td>
                     <td>
-                      <a href="{{ route('events.show', $event) }}" class="fw-semibold text-decoration-none text-body">
-                        {{ $event->title }}
-                      </a>
-                      <p class="text-secondary small mb-0 text-truncate" style="max-width: 380px;">
-                        {{ Str::limit($event->description, 90) }}
+                      <code class="text-primary fw-bold">{{ $event->id }}</code>
+                    </td>
+                    <td>
+                      <div class="d-flex align-items-baseline">
+                        <a href="{{ route('events.show', $event) }}" class="fw-semibold text-decoration-none text-body">
+                          {{ $event->title }}
+                        </a>
+                      </div>
+                      <p class="text-secondary small mb-0 text-truncate" style="max-width: 320px;">
+                        {{ Str::limit($event->description, 80) }}
                       </p>
+                      @if ($event->user)
+                        <div class="text-muted small">
+                          <i class="bi bi-person me-1"></i> {{ $event->user->name }}
+                        </div>
+                      @endif
+
+                      <!-- Moderation Comment Notice if Present -->
+                      @if ($event->moderation_comment)
+                        <div class="alert alert-warning py-1 px-2 mt-1 mb-0 small border-warning">
+                          <i class="bi bi-chat-left-dots-fill me-1"></i>
+                          <strong>Moderator Note:</strong> {{ Str::limit($event->moderation_comment, 70) }}
+                        </div>
+                      @endif
                     </td>
                     <td>
                       <div class="d-flex flex-wrap gap-1">
@@ -201,6 +228,16 @@
                       </div>
                     </td>
                     <td>
+                      <span class="badge {{ $event->statusBadgeClass() }} px-2 py-1 text-uppercase fw-semibold">
+                        {{ $statuses[$event->status] ?? ucfirst($event->status) }}
+                      </span>
+                      @if ($event->reviewed_by && $event->reviewer)
+                        <div class="text-secondary small mt-1" style="font-size: 0.75rem;">
+                          by {{ $event->reviewer->name }}
+                        </div>
+                      @endif
+                    </td>
+                    <td>
                       <div class="d-flex flex-column gap-1">
                         @if ($event->evidence_url)
                           <a
@@ -208,10 +245,10 @@
                             target="_blank"
                             rel="noopener noreferrer"
                             class="text-decoration-none small text-truncate"
-                            style="max-width: 180px;"
+                            style="max-width: 140px;"
                             title="{{ $event->evidence_url }}"
                           >
-                            <i class="bi bi-link-45deg me-1 text-primary"></i> Link Evidence
+                            <i class="bi bi-link-45deg me-1 text-primary"></i> Link
                           </a>
                         @endif
 
@@ -222,7 +259,7 @@
                             class="badge {{ $event->isEvidencePdf() ? 'text-bg-danger' : 'text-bg-info' }} text-decoration-none align-self-start"
                           >
                             <i class="bi {{ $event->isEvidencePdf() ? 'bi-file-earmark-pdf-fill' : 'bi-file-earmark-image-fill' }} me-1"></i>
-                            {{ $event->isEvidencePdf() ? 'PDF Document' : 'Image File' }}
+                            {{ $event->isEvidencePdf() ? 'PDF' : 'Image' }}
                           </a>
                         @endif
 
@@ -231,27 +268,101 @@
                         @endif
                       </div>
                     </td>
-                    <td class="text-nowrap small text-secondary">
-                      {{ $event->created_at->format('M d, Y') }}
-                    </td>
                     <td class="text-end text-nowrap">
                       <div class="btn-group btn-group-sm">
                         <a href="{{ route('events.show', $event) }}" class="btn btn-outline-secondary" title="View details">
                           <i class="bi bi-eye"></i>
                         </a>
-                        <a href="{{ route('events.edit', $event) }}" class="btn btn-outline-primary" title="Edit event">
-                          <i class="bi bi-pencil"></i>
-                        </a>
-                        <button
-                          type="button"
-                          class="btn btn-outline-danger"
-                          title="Delete event"
-                          data-bs-toggle="modal"
-                          data-bs-target="#deleteModal{{ $event->id }}"
-                        >
-                          <i class="bi bi-trash"></i>
-                        </button>
+
+                        @if (auth()->user()->canModerate())
+                          <!-- Moderation Button -->
+                          <button
+                            type="button"
+                            class="btn btn-outline-warning"
+                            title="Moderate Event"
+                            data-bs-toggle="modal"
+                            data-bs-target="#moderateModal{{ $event->id }}"
+                          >
+                            <i class="bi bi-shield-check"></i>
+                          </button>
+                        @endif
+
+                        @if (auth()->user()->canModerate() || $event->user_id === auth()->id())
+                          <a href="{{ route('events.edit', $event) }}" class="btn btn-outline-primary" title="Edit event">
+                            <i class="bi bi-pencil"></i>
+                          </a>
+                          <button
+                            type="button"
+                            class="btn btn-outline-danger"
+                            title="Delete event"
+                            data-bs-toggle="modal"
+                            data-bs-target="#deleteModal{{ $event->id }}"
+                          >
+                            <i class="bi bi-trash"></i>
+                          </button>
+                        @endif
                       </div>
+
+                      @if (auth()->user()->canModerate())
+                        <!-- Moderation Modal -->
+                        <div class="modal fade" id="moderateModal{{ $event->id }}" tabindex="-1" aria-hidden="true">
+                          <div class="modal-dialog modal-dialog-centered text-start">
+                            <div class="modal-content">
+                              <div class="modal-header bg-warning-subtle text-warning-emphasis">
+                                <h5 class="modal-title">
+                                  <i class="bi bi-shield-shaded me-2"></i>Event Moderation & Review
+                                </h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                              </div>
+                              <form action="{{ route('events.moderate', $event) }}" method="POST">
+                                @csrf
+                                <div class="modal-body p-4">
+                                  <h6 class="fw-bold mb-2">{{ $event->title }}</h6>
+                                  <p class="text-secondary small mb-3">Submitted by: {{ $event->user?->name ?? 'Unknown' }} ({{ $event->created_at->format('M d, Y') }})</p>
+
+                                  <div class="mb-3">
+                                    <label class="form-label fw-semibold">Moderation Status Decision <span class="text-danger">*</span></label>
+                                    <select name="status" class="form-select" required>
+                                      <option value="publish" {{ $event->status === 'publish' ? 'selected' : '' }}>
+                                        Publish (Approved - Publicly visible)
+                                      </option>
+                                      <option value="under review" {{ $event->status === 'under review' ? 'selected' : '' }}>
+                                        Under Review (In progress)
+                                      </option>
+                                      <option value="need connection" {{ $event->status === 'need connection' ? 'selected' : '' }}>
+                                        Need Connection (Step back to user with feedback)
+                                      </option>
+                                      <option value="reject" {{ $event->status === 'reject' ? 'selected' : '' }}>
+                                        Reject (Declined)
+                                      </option>
+                                      <option value="pending" {{ $event->status === 'pending' ? 'selected' : '' }}>
+                                        Pending (Awaiting review)
+                                      </option>
+                                    </select>
+                                  </div>
+
+                                  <div class="mb-3">
+                                    <label class="form-label fw-semibold">Moderator Comment / Feedback to User</label>
+                                    <textarea
+                                      name="moderation_comment"
+                                      rows="3"
+                                      class="form-control"
+                                      placeholder="Provide instructions, corrections, or reasons for rejection / step back..."
+                                    >{{ old('moderation_comment', $event->moderation_comment) }}</textarea>
+                                    <div class="form-text">Visible to the user so they can adjust and re-submit evidence or details.</div>
+                                  </div>
+                                </div>
+                                <div class="modal-footer">
+                                  <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                                  <button type="submit" class="btn btn-warning btn-sm">
+                                    <i class="bi bi-check2-circle me-1"></i> Submit Moderation Decision
+                                  </button>
+                                </div>
+                              </form>
+                            </div>
+                          </div>
+                        </div>
+                      @endif
 
                       <!-- Delete Confirmation Modal -->
                       <div class="modal fade" id="deleteModal{{ $event->id }}" tabindex="-1" aria-labelledby="deleteModalLabel{{ $event->id }}" aria-hidden="true">
@@ -394,6 +505,21 @@
               <div class="text-danger small mt-1">{{ $message }}</div>
             @enderror
           </div>
+
+          @if (auth()->user()->canModerate())
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Initial Status</label>
+              <select name="status" class="form-select">
+                <option value="pending">Pending</option>
+                <option value="publish" selected>Publish Immediately</option>
+                <option value="under review">Under Review</option>
+              </select>
+            </div>
+          @else
+            <div class="alert alert-info py-2 small mb-3">
+              <i class="bi bi-info-circle me-1"></i> This event will be submitted as <strong>Pending</strong> and published upon Administrator or Moderator approval.
+            </div>
+          @endif
 
           <!-- Evidence Inputs -->
           <div class="card border-info-subtle mb-3">

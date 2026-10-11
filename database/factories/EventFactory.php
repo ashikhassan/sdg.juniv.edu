@@ -30,6 +30,31 @@ class EventFactory extends Factory
             'evidence_file' => null,
             'evidence_original_name' => null,
             'evidence_file_type' => null,
+            'status' => Event::STATUS_PUBLISH,
+            'moderation_comment' => null,
+            'reviewed_by' => null,
+            'reviewed_at' => null,
         ];
+    }
+
+    /**
+     * Indicate that the event is pending moderation.
+     */
+    public function pending(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'status' => Event::STATUS_PENDING,
+        ]);
+    }
+
+    /**
+     * Indicate that the event requires revision / connection.
+     */
+    public function needConnection(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'status' => Event::STATUS_NEED_CONNECTION,
+            'moderation_comment' => 'Please provide official verification link or pdf document.',
+        ]);
     }
 }

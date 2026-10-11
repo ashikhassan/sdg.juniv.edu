@@ -126,6 +126,7 @@ class EventCrudTest extends TestCase
     {
         $user = User::factory()->create();
         $event = Event::factory()->create([
+            'user_id' => $user->id,
             'title' => 'Old Title',
             'event_types' => ['seminars'],
         ]);
@@ -150,6 +151,7 @@ class EventCrudTest extends TestCase
         Storage::fake('public');
         $user = User::factory()->create();
         $event = Event::factory()->create([
+            'user_id' => $user->id,
             'evidence_file' => 'events/test.pdf',
         ]);
         Storage::disk('public')->put('events/test.pdf', 'dummy content');
@@ -159,5 +161,96 @@ class EventCrudTest extends TestCase
         $response->assertRedirect(route('events.index'));
         $this->assertDatabaseMissing('events', ['id' => $event->id]);
         Storage::disk('public')->assertMissing('events/test.pdf');
+    }
+
+    public function test_user_can_create_event_with_multiple_attachment_types(): void
+    {
+        Storage::fake('public');
+        $user = User::factory()->create();
+
+        $pdf = UploadedFile::fake()->create('report.pdf', 500, 'application/pdf');
+        $img = UploadedFile::fake()->image('banner.jpg', 600, 400);
+        $doc = UploadedFile::fake()->create('summary.docx', 250, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+
+        $response = $this->actingAs($user)->post(route('events.store'), [
+            'title' => 'Multi-Attachment SDG Workshop',
+            'description' => 'Event with PDF, image, document, and link attachments.',
+            'event_types' => ['workshops', 'research activities'],
+            'attachment_files' => [$pdf, $img, $doc],
+            'attachment_urls' => ['https://juniv.edu/reports/sdg-2026', 'https://sdg.un.org'],
+        ]);
+
+        $response->assertRedirect(route('events.index'));
+
+        $event = Event::where('title', 'Multi-Attachment SDG Workshop')->first();
+        $this->assertNotNull($event);
+        $this->assertCount(5, $event->attachments);
+
+        $this->assertDatabaseHas('event_attachments', [
+            'event_id' => $event->id,
+            'type' => 'pdf',
+            'file_name' => 'report.pdf',
+        ]);
+        $this->assertDatabaseHas('event_attachments', [
+            'event_id' => $event->id,
+            'type' => 'image',
+            'file_name' => 'banner.jpg',
+        ]);
+        $this->assertDatabaseHas('event_attachments', [
+            'event_id' => $event->id,
+            'type' => 'doc',
+            'file_name' => 'summary.docx',
+        ]);
+        $this->assertDatabaseHas('event_attachments', [
+            'event_id' => $event->id,
+            'type' => 'link',
+            'url' => 'https://juniv.edu/reports/sdg-2026',
+        ]);
+        $this->assertDatabaseHas('event_attachments', [
+            'event_id' => $event->id,
+            'type' => 'link',
+            'url' => 'https://sdg.un.org',
+        ]);
+
+        foreach ($event->attachments as $attachment) {
+            if ($attachment->file_path) {
+                Storage::disk('public')->assertExists($attachment->file_path);
+            }
+        }
+    }
+
+    public function test_user_can_delete_specific_attachments_on_update(): void
+    {
+        Storage::fake('public');
+        $user = User::factory()->create();
+
+        $event = Event::factory()->create(['user_id' => $user->id]);
+        $filePath = 'events/attachments/delete_me.pdf';
+        Storage::disk('public')->put($filePath, 'file content');
+
+        $attachment1 = $event->attachments()->create([
+            'type' => 'pdf',
+            'title' => 'Old Attachment',
+            'file_path' => $filePath,
+            'file_name' => 'delete_me.pdf',
+        ]);
+        $attachment2 = $event->attachments()->create([
+            'type' => 'link',
+            'title' => 'Keep Link',
+            'url' => 'https://juniv.edu/keep',
+        ]);
+
+        $response = $this->actingAs($user)->put(route('events.update', $event), [
+            'title' => $event->title,
+            'description' => $event->description,
+            'event_types' => $event->event_types,
+            'delete_attachment_ids' => [$attachment1->id],
+        ]);
+
+        $response->assertRedirect(route('events.index'));
+
+        $this->assertDatabaseMissing('event_attachments', ['id' => $attachment1->id]);
+        $this->assertDatabaseHas('event_attachments', ['id' => $attachment2->id]);
+        Storage::disk('public')->assertMissing($filePath);
     }
 }

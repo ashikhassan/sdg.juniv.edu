@@ -50,6 +50,21 @@ class LoginRequest extends FormRequest
             ]);
         }
 
+        $user = Auth::user();
+        if ($user && ! $user->isActive()) {
+            Auth::logout();
+
+            if ($user->isPending()) {
+                throw ValidationException::withMessages([
+                    'email' => 'Your account registration is pending admin approval before you can log in.',
+                ]);
+            }
+
+            throw ValidationException::withMessages([
+                'email' => 'Your account is suspended. Please contact the administrator.',
+            ]);
+        }
+
         RateLimiter::clear($this->throttleKey());
     }
 

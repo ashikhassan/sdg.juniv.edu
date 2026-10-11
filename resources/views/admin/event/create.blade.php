@@ -118,44 +118,53 @@
 
                 <!-- Evidence Card -->
                 <div class="card border-info-subtle mb-3">
-                  <div class="card-header bg-info-subtle text-info-emphasis py-2">
-                    <i class="bi bi-shield-check me-2"></i><strong>Evidence & Verification Attachments</strong>
+                  <div class="card-header bg-info-subtle text-info-emphasis py-2 d-flex justify-content-between align-items-center">
+                    <div>
+                      <i class="bi bi-shield-check me-2"></i><strong>Evidence & Attachments (PDF, DOC, Images, Links)</strong>
+                    </div>
+                    <span class="badge text-bg-info">Multiple Supported</span>
                   </div>
                   <div class="card-body">
                     <div class="row g-3">
-                      <!-- URL -->
+                      <!-- Primary / Additional URL -->
                       <div class="col-md-6">
                         <label for="evidence_url" class="form-label fw-semibold">
-                          <i class="bi bi-link-45deg me-1"></i>Evidence URL
+                          <i class="bi bi-link-45deg me-1"></i>Evidence Web Link
                         </label>
                         <input
                           type="url"
                           id="evidence_url"
                           name="evidence_url"
                           class="form-control @error('evidence_url') is-invalid @enderror"
-                          placeholder="https://..."
+                          placeholder="https://example.com/event-coverage"
                           value="{{ old('evidence_url') }}"
                         />
-                        <div class="form-text">Web page link, news coverage, or online publication.</div>
+                        <div class="form-text">Link to university website page, news report, or online publication.</div>
                         @error('evidence_url')
                           <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                       </div>
 
-                      <!-- File Upload -->
+                      <!-- Multiple Files Upload -->
                       <div class="col-md-6">
-                        <label for="evidence_file" class="form-label fw-semibold">
-                          <i class="bi bi-file-earmark-arrow-up me-1"></i>Evidence File (Image / PDF)
+                        <label for="attachment_files" class="form-label fw-semibold">
+                          <i class="bi bi-files me-1"></i>Upload Attachments (Multiple Files)
                         </label>
                         <input
                           type="file"
-                          id="evidence_file"
-                          name="evidence_file"
-                          class="form-control @error('evidence_file') is-invalid @enderror"
-                          accept=".pdf,image/png,image/jpeg,image/webp,image/gif"
+                          id="attachment_files"
+                          name="attachment_files[]"
+                          class="form-control @error('attachment_files') is-invalid @enderror @error('attachment_files.*') is-invalid @enderror"
+                          accept=".pdf,.doc,.docx,image/png,image/jpeg,image/webp,image/gif"
+                          multiple
                         />
-                        <div class="form-text">Upload photos, flyer, report, or signed document (Max 15MB).</div>
-                        @error('evidence_file')
+                        <div class="form-text">
+                          Select one or multiple files: <strong>PDF, Word (.doc, .docx)</strong>, or <strong>Images</strong> (Max 15MB each).
+                        </div>
+                        @error('attachment_files')
+                          <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                        @error('attachment_files.*')
                           <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                       </div>
