@@ -24,6 +24,7 @@ class ActivityFactory extends Factory
         $selectedTypes = fake()->randomElements($allTypes, fake()->numberBetween(1, 3));
 
         return [
+            'id' => Activity::generateShortUuid(),
             'user_id' => User::factory(),
             'title' => fake()->sentence(5),
             'description' => fake()->paragraphs(2, true),

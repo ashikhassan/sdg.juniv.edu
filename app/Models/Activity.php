@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Support\SdgGoals;
 use Database\Factories\ActivityFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Concerns\HasUniqueStringIds;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -13,6 +14,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 #[Fillable([
+    'id',
     'user_id',
     'title',
     'description',
@@ -30,7 +32,7 @@ use Illuminate\Support\Str;
 class Activity extends Model
 {
     /** @use HasFactory<ActivityFactory> */
-    use HasFactory;
+    use HasFactory, HasUniqueStringIds;
 
     /**
      * Database table associated with the model.
@@ -38,6 +40,15 @@ class Activity extends Model
      * @var string
      */
     protected $table = 'activities';
+
+    /**
+     * Default model attributes.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'status' => self::STATUS_PENDING,
+    ];
 
     /**
      * Indicates if the IDs are auto-incrementing.
@@ -106,6 +117,22 @@ class Activity extends Model
                 $activity->status = self::STATUS_PENDING;
             }
         });
+    }
+
+    /**
+     * Generate a new unique key for the model.
+     */
+    public function newUniqueId(): string
+    {
+        return static::generateShortUuid();
+    }
+
+    /**
+     * Determine if given key is valid.
+     */
+    protected function isValidUniqueId($value): bool
+    {
+        return is_string($value) && ! empty($value);
     }
 
     /**

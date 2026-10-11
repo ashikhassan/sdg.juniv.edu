@@ -77,7 +77,10 @@ class ActivitySeeder extends Seeder
 
             $activity = Activity::firstOrCreate(
                 ['title' => $sample['title']],
-                array_merge($sample, ['user_id' => $user->id])
+                array_merge($sample, [
+                    'id' => Activity::generateShortUuid(),
+                    'user_id' => $user->id,
+                ])
             );
 
             foreach ($attachmentsData as $att) {
