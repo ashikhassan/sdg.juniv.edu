@@ -88,6 +88,15 @@
                   </ul>
                 </li>
               @endif
+
+              @if (auth()->check() && (auth()->user()->isAdmin() || auth()->user()->canModerate() || auth()->user()->can('manage users')))
+                <li class="nav-item">
+                  <a href="{{ route('audit-logs.index') }}" class="nav-link {{ request()->routeIs('audit-logs.*') ? 'active' : '' }}">
+                    <i class="nav-icon bi bi-clock-history"></i>
+                    <p>Audit Trail</p>
+                  </a>
+                </li>
+              @endif
             </ul>
             <!--end::Sidebar Menu-->
 

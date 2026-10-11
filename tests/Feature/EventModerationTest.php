@@ -106,4 +106,59 @@ class EventModerationTest extends TestCase
         $this->assertEquals('Revised Title with Full Documentation', $event->title);
         $this->assertEquals(Event::STATUS_PENDING, $event->status);
     }
+
+    public function test_moderation_note_history_is_preserved_across_multiple_reviews(): void
+    {
+        $user = User::role('user')->first();
+        $moderator = User::role('moderator')->first();
+
+        // 1. User creates event
+        $this->actingAs($user)->post(route('events.store'), [
+            'title' => 'Sustainable Water Initiative',
+            'description' => 'Water sanitation and rainwater harvesting.',
+            'event_types' => ['research activities'],
+        ]);
+
+        $event = Event::where('title', 'Sustainable Water Initiative')->first();
+        $this->assertNotNull($event);
+        $this->assertCount(1, $event->moderationHistories);
+        $this->assertEquals('submitted', $event->moderationHistories->first()->action);
+
+        // 2. Moderator steps back with Note 1
+        $this->actingAs($moderator)->post(route('events.moderate', $event), [
+            'status' => Event::STATUS_NEED_CONNECTION,
+            'moderation_comment' => 'Please provide event photos or certificate evidence.',
+        ]);
+
+        $event->refresh();
+        $this->assertCount(2, $event->moderationHistories);
+        $latest = $event->moderationHistories->first();
+        $this->assertEquals(Event::STATUS_NEED_CONNECTION, $latest->status);
+        $this->assertEquals('Please provide event photos or certificate evidence.', $latest->comment);
+        $this->assertEquals($moderator->id, $latest->user_id);
+
+        // 3. User updates/resubmits
+        $this->actingAs($user)->put(route('events.update', $event), [
+            'title' => $event->title,
+            'description' => $event->description,
+            'event_types' => $event->event_types,
+            'evidence_url' => 'https://juniv.edu/water-photos',
+        ]);
+
+        $event->refresh();
+        $this->assertCount(3, $event->moderationHistories);
+
+        // 4. Moderator approves and publishes with Note 2
+        $this->actingAs($moderator)->post(route('events.moderate', $event), [
+            'status' => Event::STATUS_PUBLISH,
+            'moderation_comment' => 'Evidence verified. Approved and published.',
+        ]);
+
+        $event->refresh();
+        $this->assertCount(4, $event->moderationHistories);
+
+        $comments = $event->moderationHistories->pluck('comment')->filter()->all();
+        $this->assertContains('Please provide event photos or certificate evidence.', $comments);
+        $this->assertContains('Evidence verified. Approved and published.', $comments);
+    }
 }

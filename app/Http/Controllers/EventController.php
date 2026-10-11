@@ -7,7 +7,6 @@ use App\Http\Requests\UpdateEventRequest;
 use App\Models\AuditLog;
 use App\Models\Event;
 use App\Models\EventAttachment;
-use App\Models\EventModerationHistory;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;

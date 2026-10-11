@@ -148,7 +148,7 @@ class Event extends Model
      */
     public function moderationHistories(): HasMany
     {
-        return $this->hasMany(EventModerationHistory::class, 'event_id')->latest();
+        return $this->hasMany(EventModerationHistory::class, 'event_id')->latest('id');
     }
 
     /**

@@ -244,25 +244,62 @@ Each event can have multiple attachments stored in a dedicated table `event_atta
 
 ---
 
-## 4. Project Directory Structure
+## 4. Moderation Note History & Activity Audit Trail
+
+### Moderation Note History
+All review comments, step-back messages, and status decisions are preserved chronologically in `event_moderation_histories`:
+- **Table**: `event_moderation_histories`
+  - `id`: Auto-incrementing primary key.
+  - `event_id`: Foreign key string(36) referencing `events(id)` with `cascadeOnDelete()`.
+  - `user_id`: Foreign key referencing `users(id)` (reviewer/author) with `nullOnDelete()`.
+  - `status`: Target status (`pending`, `under review`, `publish`, `reject`, `need connection`).
+  - `comment`: Full text feedback or correction instructions.
+  - `action`: Semantic action descriptor (`submitted`, `reviewed`, `stepped_back`, `approved`, `rejected`, `resubmitted`, `updated`).
+  - `created_at`, `updated_at`: Timestamps.
+- **Model**: `App\Models\EventModerationHistory`
+- **UI Integration**:
+  - `resources/views/admin/event/event.blade.php`: Pill button on each event displaying review note count; clicking opens `#noteHistoryModal{{ $event->id }}`.
+  - `resources/views/admin/event/event.blade.php` (Moderation Modal): Embeds previous review history so moderators can view past conversation before submitting new feedback.
+  - `resources/views/admin/event/show.blade.php`: Full review notes timeline card.
+
+### System Activity Audit Trail
+All admin and user actions are logged in `audit_logs` for accountability, traceability, and compliance:
+- **Table**: `audit_logs`
+  - `id`: Auto-incrementing primary key.
+  - `user_id`: Actor user ID (foreign key to `users(id)` with `nullOnDelete()`).
+  - `action`: Indexed action tag (`login`, `logout`, `user_registered`, `event_created`, `event_updated`, `event_moderated`, `event_deleted`, `user_created`, `user_updated`, `user_status_changed`, `user_deleted`).
+  - `description`: Plain English summary of the operation.
+  - `subject_type`, `subject_id`: Polymorphic reference to affected model (Event UUID or User ID).
+  - `properties`: JSON payload containing old vs new values or metadata.
+  - `ip_address`: Client IP address.
+  - `user_agent`: Client browser/device user agent.
+- **Model**: `App\Models\AuditLog` with `AuditLog::record(...)` helper.
+- **Dashboard Interface**: Accessible to admins and moderators at `/audit-logs` (`resources/views/admin/audit/index.blade.php`) with filters by action, user, keyword search, and JSON payload inspection.
+
+---
+
+## 5. Project Directory Structure
 
 ```text
 sdg.juniv.edu/
 ├── app/
 │   ├── Http/
 │   │   ├── Controllers/
-│   │   │   ├── AuthenticatedSessionController.php # Login / Logout
-│   │   │   ├── RegisteredUserController.php      # User registration (pending status)
-│   │   │   ├── EventController.php               # Event CRUD, attachments & moderation
-│   │   │   └── UserController.php                # Admin User CRUD & status management
+│   │   │   ├── AuditLogController.php            # Audit trail viewer with search & filters
+│   │   │   ├── AuthenticatedSessionController.php # Login / Logout with audit logging
+│   │   │   ├── RegisteredUserController.php      # User registration (pending status + audit)
+│   │   │   ├── EventController.php               # Event CRUD, attachments, moderation & history
+│   │   │   └── UserController.php                # Admin User CRUD, status & audit logging
 │   │   └── Requests/
 │   │       ├── StoreEventRequest.php             # Multi-attachment validation for store
 │   │       ├── UpdateEventRequest.php            # Multi-attachment validation & deletion
 │   │       ├── StoreUserRequest.php              # User creation validation
 │   │       └── UpdateUserRequest.php             # User update validation
 │   └── Models/
+│       ├── AuditLog.php                          # System audit trail model
 │       ├── Event.php                             # Event model (10-char short UUID primary key)
 │       ├── EventAttachment.php                   # Separate attachments & evidence model
+│       ├── EventModerationHistory.php            # Historical review notes & comments
 │       └── User.php                              # User model with Spatie HasRoles & status helpers
 ├── database/
 │   ├── factories/
@@ -274,7 +311,9 @@ sdg.juniv.edu/
 │   │   ├── 2026_10_11_075841_create_events_table.php
 │   │   ├── 2026_10_11_100523_create_permission_tables.php # Spatie permissions
 │   │   ├── 2026_10_11_101833_add_moderation_fields_to_events_table.php
-│   │   └── 2026_10_11_110426_create_event_attachments_table.php # Attachments table
+│   │   ├── 2026_10_11_110426_create_event_attachments_table.php # Attachments table
+│   │   ├── 2026_10_11_112559_create_event_moderation_histories_table.php # Note history
+│   │   └── 2026_10_11_112600_create_audit_logs_table.php # Audit trail table
 │   └── seeders/
 │       ├── DatabaseSeeder.php
 │       ├── RoleAndPermissionSeeder.php           # Seeds roles, permissions, and demo users
@@ -282,25 +321,29 @@ sdg.juniv.edu/
 ├── resources/views/
 │   ├── admin/
 │   │   ├── master.blade.php                      # AdminLTE 4 layout wrapper
-│   │   ├── aside.blade.php                       # Admin sidebar navigation
+│   │   ├── aside.blade.php                       # Admin sidebar navigation (with Audit Trail link)
 │   │   ├── login.blade.php                       # Authentication login page
 │   │   ├── register.blade.php                    # Public registration page
+│   │   ├── audit/
+│   │   │   └── index.blade.php                   # Audit trail logs listing & payload modal
 │   │   ├── event/
-│   │   │   ├── event.blade.php                   # Events index with filtering & statistics
+│   │   │   ├── event.blade.php                   # Events index with note history modal
 │   │   │   ├── create.blade.php                  # Event creation form with multi-attachments
 │   │   │   ├── edit.blade.php                    # Event edit form with attachment removal
-│   │   │   └── show.blade.php                    # Event details & moderation workflow
+│   │   │   └── show.blade.php                    # Event details with moderation history timeline
 │   │   └── users/
 │   │       ├── index.blade.php                   # User list with roles and statuses
 │   │       ├── create.blade.php                  # Admin create user
 │   │       └── edit.blade.php                    # Admin edit user & assign roles
 ├── routes/
-│   └── web.php                                   # Auth, event, moderation, and user routes
+│   └── web.php                                   # Auth, event, moderation, user & audit routes
 └── tests/
     └── Feature/
+        ├── AuditTrailTest.php                    # Tests audit logs across all admin/user actions
         ├── AuthenticationTest.php
         ├── EventCrudTest.php                     # Tests event CRUD and multi-attachments
-        ├── EventModerationTest.php               # Tests moderation workflows and roles
+        ├── EventModerationTest.php               # Tests moderation workflows and note history
         └── UserManagementTest.php                # Tests admin user management
 ```
+
 

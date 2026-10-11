@@ -222,6 +222,54 @@
                 </div>
               </div>
 
+              <!-- Moderation & Note History Timeline -->
+              <div class="mb-2">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                  <h6 class="text-secondary text-uppercase fw-semibold small mb-0">
+                    <i class="bi bi-clock-history me-1 text-primary"></i> Moderation Notes & Review History
+                  </h6>
+                  <span class="badge bg-secondary-subtle text-secondary">
+                    {{ $event->moderationHistories->count() }} {{ Str::plural('entry', $event->moderationHistories->count()) }}
+                  </span>
+                </div>
+
+                @if ($event->moderationHistories->isEmpty())
+                  <div class="alert alert-light border text-secondary small mb-0">
+                    <i class="bi bi-info-circle me-1"></i> No review notes have been logged for this event yet.
+                  </div>
+                @else
+                  <div class="list-group shadow-none border">
+                    @foreach ($event->moderationHistories as $history)
+                      <div class="list-group-item p-3 {{ $loop->first ? 'bg-light-subtle' : '' }}">
+                        <div class="d-flex flex-wrap align-items-center justify-content-between mb-2">
+                          <div class="d-flex align-items-center gap-2">
+                            <span class="badge {{ $history->statusBadgeClass() }} px-2 py-1 text-uppercase" style="font-size: 0.72rem;">
+                              {{ $history->statusLabel() }}
+                            </span>
+                            <span class="badge text-bg-light border text-capitalize small">
+                              {{ $history->action ?? 'review' }}
+                            </span>
+                          </div>
+                          <span class="text-secondary small">
+                            <i class="bi bi-calendar3 me-1"></i>{{ $history->created_at->format('M d, Y h:i A') }}
+                            <span class="opacity-75">({{ $history->created_at->diffForHumans() }})</span>
+                          </span>
+                        </div>
+
+                        <p class="mb-2 text-dark small fw-medium" style="white-space: pre-line;">{{ $history->comment ?: 'Status updated with no additional comment.' }}</p>
+
+                        <div class="text-secondary small" style="font-size: 0.75rem;">
+                          <i class="bi bi-person-circle me-1"></i> Actor: <strong>{{ $history->user?->name ?? 'System' }}</strong>
+                          @if ($history->user?->email)
+                            <span class="text-muted">({{ $history->user->email }})</span>
+                          @endif
+                        </div>
+                      </div>
+                    @endforeach
+                  </div>
+                @endif
+              </div>
+
             </div>
 
             <!-- Moderator Panel if Admin or Moderator -->

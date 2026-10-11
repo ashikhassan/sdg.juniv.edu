@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\AuditLog;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -39,7 +40,7 @@ class RegisteredUserController extends Controller
 
         $user->assignRole('user');
 
-        \App\Models\AuditLog::record(
+        AuditLog::record(
             action: 'user_registered',
             description: "New user '{$user->name}' ({$user->email}) registered with pending status",
             subject: $user,

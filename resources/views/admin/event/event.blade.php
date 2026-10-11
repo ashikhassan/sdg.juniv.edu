@@ -208,8 +208,27 @@
                         </div>
                       @endif
 
-                      <!-- Moderation Comment Notice if Present -->
-                      @if ($event->moderation_comment)
+                      <!-- Moderation Comment & History Indicator -->
+                      @if ($event->moderationHistories->isNotEmpty())
+                        <div class="mt-2 d-flex flex-wrap align-items-center gap-1">
+                          <button
+                            type="button"
+                            class="btn btn-sm btn-outline-secondary py-0 px-2 rounded-pill d-inline-flex align-items-center"
+                            style="font-size: 0.72rem;"
+                            data-bs-toggle="modal"
+                            data-bs-target="#noteHistoryModal{{ $event->id }}"
+                            title="View full moderation note history"
+                          >
+                            <i class="bi bi-clock-history me-1 text-primary"></i>
+                            <strong>{{ $event->moderationHistories->count() }}</strong>&nbsp;{{ Str::plural('Note', $event->moderationHistories->count()) }}
+                          </button>
+                          @if ($event->moderation_comment)
+                            <span class="text-secondary small text-truncate" style="max-width: 220px;" title="{{ $event->moderation_comment }}">
+                              &bull; {{ Str::limit($event->moderation_comment, 40) }}
+                            </span>
+                          @endif
+                        </div>
+                      @elseif ($event->moderation_comment)
                         <div class="alert alert-warning py-1 px-2 mt-1 mb-0 small border-warning">
                           <i class="bi bi-chat-left-dots-fill me-1"></i>
                           <strong>Moderator Note:</strong> {{ Str::limit($event->moderation_comment, 70) }}
@@ -320,6 +339,32 @@
                                   <h6 class="fw-bold mb-2">{{ $event->title }}</h6>
                                   <p class="text-secondary small mb-3">Submitted by: {{ $event->user?->name ?? 'Unknown' }} ({{ $event->created_at->format('M d, Y') }})</p>
 
+                                  @if ($event->moderationHistories->isNotEmpty())
+                                    <div class="mb-3">
+                                      <label class="form-label fw-semibold small text-muted text-uppercase mb-1">
+                                        <i class="bi bi-clock-history me-1"></i>Previous Moderation Note History
+                                      </label>
+                                      <div class="border rounded p-2 bg-light-subtle" style="max-height: 180px; overflow-y: auto;">
+                                        @foreach ($event->moderationHistories as $history)
+                                          <div class="border-bottom pb-2 mb-2 {{ $loop->last ? 'border-0 pb-0 mb-0' : '' }}">
+                                            <div class="d-flex align-items-center justify-content-between mb-1">
+                                              <span class="badge {{ $history->statusBadgeClass() }}" style="font-size: 0.68rem;">
+                                                {{ $history->statusLabel() }}
+                                              </span>
+                                              <small class="text-muted" style="font-size: 0.72rem;">
+                                                {{ $history->created_at->format('M d, Y h:i A') }}
+                                              </small>
+                                            </div>
+                                            <p class="mb-1 small text-dark fw-medium">{{ $history->comment ?: '(No comment provided)' }}</p>
+                                            <div class="text-secondary" style="font-size: 0.7rem;">
+                                              by {{ $history->user?->name ?? 'System' }} &bull; <span class="text-capitalize">{{ $history->action ?? 'review' }}</span>
+                                            </div>
+                                          </div>
+                                        @endforeach
+                                      </div>
+                                    </div>
+                                  @endif
+
                                   <div class="mb-3">
                                     <label class="form-label fw-semibold">Moderation Status Decision <span class="text-danger">*</span></label>
                                     <select name="status" class="form-select" required>
@@ -385,6 +430,51 @@
                                 @method('DELETE')
                                 <button type="submit" class="btn btn-danger btn-sm">Yes, Delete</button>
                               </form>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- Moderation Note History Modal -->
+                      <div class="modal fade" id="noteHistoryModal{{ $event->id }}" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable text-start">
+                          <div class="modal-content">
+                            <div class="modal-header bg-light">
+                              <h5 class="modal-title fs-6">
+                                <i class="bi bi-clock-history me-2 text-primary"></i>Moderation History: {{ Str::limit($event->title, 35) }}
+                              </h5>
+                              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body p-3">
+                              @if ($event->moderationHistories->isEmpty())
+                                <p class="text-muted small text-center my-3">No moderation notes recorded for this event yet.</p>
+                              @else
+                                <div class="timeline-wrapper">
+                                  @foreach ($event->moderationHistories as $history)
+                                    <div class="card shadow-sm border-0 mb-3 bg-body-tertiary">
+                                      <div class="card-body p-3">
+                                        <div class="d-flex align-items-center justify-content-between mb-2">
+                                          <span class="badge {{ $history->statusBadgeClass() }} px-2 py-1 text-uppercase" style="font-size: 0.72rem;">
+                                            {{ $history->statusLabel() }}
+                                          </span>
+                                          <small class="text-muted">
+                                            <i class="bi bi-calendar3 me-1"></i>{{ $history->created_at->format('M d, Y h:i A') }}
+                                          </small>
+                                        </div>
+                                        <p class="mb-2 text-dark small fw-medium">{{ $history->comment ?: 'Status updated with no feedback note.' }}</p>
+                                        <div class="d-flex align-items-center justify-content-between text-muted" style="font-size: 0.75rem;">
+                                          <span><i class="bi bi-person me-1"></i>Reviewed by: <strong>{{ $history->user?->name ?? 'System' }}</strong></span>
+                                          <span class="text-capitalize badge text-bg-light border">{{ $history->action ?? 'review' }}</span>
+                                        </div>
+                                      </div>
+                                    </div>
+                                  @endforeach
+                                </div>
+                              @endif
+                            </div>
+                            <div class="modal-footer py-2">
+                              <a href="{{ route('events.show', $event) }}" class="btn btn-outline-primary btn-sm">Full Event Details</a>
+                              <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
                             </div>
                           </div>
                         </div>
