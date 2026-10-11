@@ -14,7 +14,7 @@
             <ol class="breadcrumb float-sm-end mb-0">
               <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Home</a></li>
               <li class="breadcrumb-item"><a href="{{ route('activities.index') }}">Activities</a></li>
-              <li class="breadcrumb-item active" aria-current="page">Edit {{ $activity->id ?? $event->id }}</li>
+              <li class="breadcrumb-item active" aria-current="page">Edit {{ $activity->id }}</li>
             </ol>
           </nav>
         </div>
@@ -29,13 +29,13 @@
       <div class="row justify-content-center">
         <div class="col-lg-10">
 
-          @if ($event->moderation_comment)
+          @if ($activity->moderation_comment)
             <div class="alert alert-warning border-warning shadow-sm mb-4">
               <div class="d-flex align-items-start">
                 <i class="bi bi-exclamation-triangle-fill fs-3 text-warning-emphasis me-3"></i>
                 <div>
-                  <h5 class="alert-heading fw-bold mb-1">Moderator Review Feedback (Status: {{ $statuses[$event->status] ?? $event->status }})</h5>
-                  <p class="mb-0" style="white-space: pre-line;">{{ $event->moderation_comment }}</p>
+                  <h5 class="alert-heading fw-bold mb-1">Moderator Review Feedback (Status: {{ $statuses[$activity->status] ?? $activity->status }})</h5>
+                  <p class="mb-0" style="white-space: pre-line;">{{ $activity->moderation_comment }}</p>
                   @if (! auth()->user()->canModerate())
                     <div class="small text-secondary mt-2">
                       <i class="bi bi-info-circle me-1"></i> Saving this form will submit your revisions back to the moderation queue as <strong>Pending</strong>.
@@ -62,11 +62,11 @@
           <div class="card shadow-sm border-0 mb-4">
             <div class="card-header bg-primary text-white py-3">
               <h4 class="card-title mb-0 fw-bold">
-                <i class="bi bi-pencil-square me-2"></i>Update Activity: {{ $event->title }}
+                <i class="bi bi-pencil-square me-2"></i>Update Activity: {{ $activity->title }}
               </h4>
             </div>
 
-            <form action="{{ route('activities.update', $activity ?? $event) }}" method="POST" enctype="multipart/form-data">
+            <form action="{{ route('activities.update', $activity) }}" method="POST" enctype="multipart/form-data">
               @csrf
               @method('PUT')
               <div class="card-body p-4">
@@ -80,7 +80,7 @@
                     name="title"
                     class="form-control form-control-lg @error('title') is-invalid @enderror"
                     placeholder="Enter descriptive activity title"
-                    value="{{ old('title', $event->title) }}"
+                    value="{{ old('title', $activity->title) }}"
                     required
                   />
                   @error('title')
@@ -98,7 +98,7 @@
                     class="form-control @error('description') is-invalid @enderror"
                     placeholder="Detail the objectives, participating departments, outcomes, and impact..."
                     required
-                  >{{ old('description', $event->description) }}</textarea>
+                  >{{ old('description', $activity->description) }}</textarea>
                   @error('description')
                     <div class="invalid-feedback">{{ $message }}</div>
                   @enderror
@@ -106,7 +106,7 @@
 
                 <!-- Activity Types (Multiple Checkbox) -->
                 @php
-                  $selectedTypes = old('activity_types', old('event_types', ($activity ?? $event)->activity_types ?? ($activity ?? $event)->event_types ?? []));
+                  $selectedTypes = old('activity_types', $activity->activity_types ?? []);
                 @endphp
                 <div class="mb-4">
                   <label class="form-label fw-semibold d-block">
@@ -114,7 +114,7 @@
                   </label>
                   <p class="text-secondary small mb-2">Check all relevant classifications that apply to this activity.</p>
                   <div class="row g-2 p-3 bg-light rounded border">
-                    @foreach (($activityTypes ?? $eventTypes) as $key => $label)
+                    @foreach ($activityTypes as $key => $label)
                       <div class="col-sm-6 col-md-3">
                         <div class="form-check">
                           <input
@@ -140,7 +140,7 @@
                 <!-- Sustainable Development Goals (SDG) -->
                 @include('admin.activity.partials.sdg-selector', [
                   'allSdgs' => $allSdgs,
-                  'selectedSdgs' => old('sdg_goals', ($activity ?? $event)->sdg_goals ?? [])
+                  'selectedSdgs' => old('sdg_goals', $activity->sdg_goals ?? [])
                 ])
 
                 @if (auth()->user()->canModerate())
@@ -155,7 +155,7 @@
                           <label class="form-label fw-semibold">Status</label>
                           <select name="status" class="form-select">
                             @foreach ($statuses as $statusCode => $statusLabel)
-                              <option value="{{ $statusCode }}" {{ old('status', $event->status) === $statusCode ? 'selected' : '' }}>
+                              <option value="{{ $statusCode }}" {{ old('status', $activity->status) === $statusCode ? 'selected' : '' }}>
                                 {{ $statusLabel }}
                               </option>
                             @endforeach
@@ -168,7 +168,7 @@
                             name="moderation_comment"
                             class="form-control"
                             placeholder="Feedback for user (optional)..."
-                            value="{{ old('moderation_comment', $event->moderation_comment) }}"
+                            value="{{ old('moderation_comment', $activity->moderation_comment) }}"
                           />
                         </div>
                       </div>
@@ -182,11 +182,11 @@
                     <div>
                       <i class="bi bi-shield-check me-2"></i><strong>Evidence & Attachments Management</strong>
                     </div>
-                    <span class="badge text-bg-info">{{ $event->attachments->count() }} Attached</span>
+                    <span class="badge text-bg-info">{{ $activity->attachments->count() }} Attached</span>
                   </div>
                   <div class="card-body">
                     <!-- Existing Attachments List -->
-                    @if ($event->attachments->isNotEmpty())
+                    @if ($activity->attachments->isNotEmpty())
                       <h6 class="fw-semibold mb-2">Existing Attachments</h6>
                       <div class="table-responsive mb-4">
                         <table class="table table-sm table-bordered align-middle mb-0 bg-white">
@@ -199,7 +199,7 @@
                             </tr>
                           </thead>
                           <tbody>
-                            @foreach ($event->attachments as $att)
+                            @foreach ($activity->attachments as $att)
                               <tr>
                                 <td>
                                   <span class="badge text-bg-light border text-uppercase">

@@ -74,10 +74,8 @@ class ActivityController extends Controller
 
         return view('admin.activity.index', [
             'activities' => $activities,
-            'events' => $activities, // backward-compat for existing view variables
             'summary' => $summary,
             'activityTypes' => Activity::ACTIVITY_TYPES,
-            'eventTypes' => Activity::ACTIVITY_TYPES,
             'statuses' => Activity::STATUSES,
             'allSdgs' => SdgGoals::all(),
             'search' => $search,
@@ -94,7 +92,6 @@ class ActivityController extends Controller
     {
         return view('admin.activity.create', [
             'activityTypes' => Activity::ACTIVITY_TYPES,
-            'eventTypes' => Activity::ACTIVITY_TYPES,
             'statuses' => Activity::STATUSES,
             'allSdgs' => SdgGoals::all(),
         ]);
@@ -112,7 +109,7 @@ class ActivityController extends Controller
         $activity->user_id = $user?->id;
         $activity->title = $validated['title'];
         $activity->description = $validated['description'];
-        $activity->activity_types = $validated['activity_types'] ?? $request->input('event_types');
+        $activity->activity_types = $validated['activity_types'];
         $activity->sdg_goals = ! empty($validated['sdg_goals']) ? array_values(array_map('intval', $validated['sdg_goals'])) : null;
         $activity->evidence_url = $validated['evidence_url'] ?? null;
 
@@ -203,9 +200,7 @@ class ActivityController extends Controller
 
         return view('admin.activity.show', [
             'activity' => $activity,
-            'event' => $activity, // backward-compat for existing view variables
             'activityTypes' => Activity::ACTIVITY_TYPES,
-            'eventTypes' => Activity::ACTIVITY_TYPES,
             'statuses' => Activity::STATUSES,
         ]);
     }
@@ -226,9 +221,7 @@ class ActivityController extends Controller
 
         return view('admin.activity.edit', [
             'activity' => $activity,
-            'event' => $activity, // backward-compat for existing view variables
             'activityTypes' => Activity::ACTIVITY_TYPES,
-            'eventTypes' => Activity::ACTIVITY_TYPES,
             'statuses' => Activity::STATUSES,
             'allSdgs' => SdgGoals::all(),
         ]);
@@ -250,7 +243,7 @@ class ActivityController extends Controller
 
         $activity->title = $validated['title'];
         $activity->description = $validated['description'];
-        $activity->activity_types = $validated['activity_types'] ?? $request->input('event_types');
+        $activity->activity_types = $validated['activity_types'];
         $activity->sdg_goals = ! empty($validated['sdg_goals']) ? array_values(array_map('intval', $validated['sdg_goals'])) : null;
         $activity->evidence_url = $validated['evidence_url'] ?? null;
 

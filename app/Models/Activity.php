@@ -99,11 +99,6 @@ class Activity extends Model
     ];
 
     /**
-     * Backward-compatible alias.
-     */
-    public const EVENT_TYPES = self::ACTIVITY_TYPES;
-
-    /**
      * The "booted" method of the model.
      */
     protected static function booted(): void
@@ -159,19 +154,6 @@ class Activity extends Model
             'sdg_goals' => 'array',
             'reviewed_at' => 'datetime',
         ];
-    }
-
-    /**
-     * Backward-compatible attribute accessor & mutator for event_types.
-     */
-    public function getEventTypesAttribute(): ?array
-    {
-        return $this->activity_types;
-    }
-
-    public function setEventTypesAttribute(?array $value): void
-    {
-        $this->attributes['activity_types'] = json_encode($value);
     }
 
     /**

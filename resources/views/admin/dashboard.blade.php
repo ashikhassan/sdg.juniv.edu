@@ -41,9 +41,9 @@
         <div class="col-lg-3 col-sm-6">
           <div class="small-box text-bg-primary shadow-sm rounded-3">
             <div class="inner">
-              <h3 class="fw-bold">{{ $totalEvents }}</h3>
+              <h3 class="fw-bold">{{ $totalActivities }}</h3>
               <p class="mb-0 fw-medium">Total Activities Recorded</p>
-              <small class="opacity-75">{{ $publishedEvents }} Published &bull; {{ $totalEvents - $publishedEvents }} In Queue</small>
+              <small class="opacity-75">{{ $publishedActivities }} Published &bull; {{ $totalActivities - $publishedActivities }} In Queue</small>
             </div>
             <div class="small-box-icon">
               <i class="bi bi-calendar-event"></i>
@@ -58,10 +58,10 @@
         <div class="col-lg-3 col-sm-6">
           <div class="small-box text-bg-warning shadow-sm rounded-3">
             <div class="inner">
-              <h3 class="fw-bold text-dark">{{ $pendingEvents }}</h3>
+              <h3 class="fw-bold text-dark">{{ $pendingActivities }}</h3>
               <p class="mb-0 fw-medium text-dark">Pending & Under Review</p>
               <small class="text-dark opacity-75">
-                {{ $actionNeededEvents }} Needs Revision or Rejected
+                {{ $actionNeededActivities }} Needs Revision or Rejected
               </small>
             </div>
             <div class="small-box-icon">
@@ -155,14 +155,14 @@
                 <div class="d-flex justify-content-between align-items-center mb-2">
                   <span class="small fw-semibold">Publication Rate</span>
                   <span class="small fw-bold text-success">
-                    {{ $totalEvents > 0 ? round(($publishedEvents / $totalEvents) * 100, 1) : 0 }}%
+                    {{ $totalActivities > 0 ? round(($publishedActivities / $totalActivities) * 100, 1) : 0 }}%
                   </span>
                 </div>
                 <div class="progress" style="height: 8px;">
                   <div
                     class="progress-bar bg-success"
                     role="progressbar"
-                    style="width: {{ $totalEvents > 0 ? ($publishedEvents / $totalEvents) * 100 : 0 }}%"
+                    style="width: {{ $totalActivities > 0 ? ($publishedActivities / $totalActivities) * 100 : 0 }}%"
                   ></div>
                 </div>
 
@@ -190,7 +190,7 @@
             <small class="text-secondary">Detailed alignment metrics with official resource links and quick activity filtering.</small>
           </div>
           <span class="badge text-bg-light border text-secondary">
-            Total Activity Tags: {{ array_sum(array_column($sdgBreakdown, 'total_events')) }}
+            Total Activity Tags: {{ array_sum(array_column($sdgBreakdown, 'total_activities')) }}
           </span>
         </div>
         <div class="card-body p-0">
@@ -209,7 +209,7 @@
               <tbody>
                 @foreach ($sdgBreakdown as $id => $sdg)
                   @php
-                    $percentage = $totalEvents > 0 ? round(($sdg['total_events'] / $totalEvents) * 100, 1) : 0;
+                    $percentage = $totalActivities > 0 ? round(($sdg['total_activities'] / $totalActivities) * 100, 1) : 0;
                   @endphp
                   <tr>
                     <td class="text-center">
@@ -236,13 +236,13 @@
                       </div>
                     </td>
                     <td class="text-center">
-                      <span class="badge {{ $sdg['total_events'] > 0 ? 'bg-primary' : 'bg-light text-muted border' }} fs-6">
-                        {{ $sdg['total_events'] }}
+                      <span class="badge {{ ($sdg['total_activities'] ?? $sdg['total_events'] ?? 0) > 0 ? 'bg-primary' : 'bg-light text-muted border' }} fs-6">
+                        {{ $sdg['total_activities'] ?? $sdg['total_events'] ?? 0 }}
                       </span>
                     </td>
                     <td class="text-center">
-                      <span class="badge {{ $sdg['published_events'] > 0 ? 'bg-success' : 'bg-light text-muted border' }} fs-6">
-                        {{ $sdg['published_events'] }}
+                      <span class="badge {{ ($sdg['published_activities'] ?? $sdg['published_events'] ?? 0) > 0 ? 'bg-success' : 'bg-light text-muted border' }} fs-6">
+                        {{ $sdg['published_activities'] ?? $sdg['published_events'] ?? 0 }}
                       </span>
                     </td>
                     <td>
@@ -302,19 +302,19 @@
                     </tr>
                   </thead>
                   <tbody>
-                    @forelse ($recentEvents as $event)
+                    @forelse ($recentUniversityActivities as $activityItem)
                       <tr>
                         <td>
-                          <a href="{{ route('activities.show', $event) }}" class="fw-semibold text-decoration-none text-dark">
-                            {{ Str::limit($event->title, 35) }}
+                          <a href="{{ route('activities.show', $activityItem) }}" class="fw-semibold text-decoration-none text-dark">
+                            {{ Str::limit($activityItem->title, 35) }}
                           </a>
                           <div class="text-muted small">
-                            by {{ $event->user?->name ?? 'Unknown' }}
+                            by {{ $activityItem->user?->name ?? 'Unknown' }}
                           </div>
                         </td>
                         <td>
                           <div class="d-flex flex-wrap gap-1" style="max-width: 160px;">
-                            @forelse ($event->sdgGoalsDetails() as $sdg)
+                            @forelse ($activityItem->sdgGoalsDetails() as $sdg)
                               <span
                                 class="badge text-white px-1 py-0"
                                 style="background-color: {{ $sdg['color'] }}; font-size: 0.68rem;"
@@ -328,12 +328,12 @@
                           </div>
                         </td>
                         <td>
-                          <span class="badge {{ $event->statusBadgeClass() }} text-uppercase fw-semibold" style="font-size: 0.72rem;">
-                            {{ $statuses[$event->status] ?? $event->status }}
+                          <span class="badge {{ $activityItem->statusBadgeClass() }} text-uppercase fw-semibold" style="font-size: 0.72rem;">
+                            {{ $statuses[$activityItem->status] ?? $activityItem->status }}
                           </span>
                         </td>
                         <td class="small text-muted text-nowrap">
-                          {{ $event->created_at->format('M d, Y') }}
+                          {{ $activityItem->created_at->format('M d, Y') }}
                         </td>
                       </tr>
                     @empty
@@ -466,9 +466,9 @@
           labels: ['Published', 'Pending / Under Review', 'Action Needed / Rejected'],
           datasets: [{
             data: [
-              {{ $publishedEvents }},
-              {{ $pendingEvents }},
-              {{ $actionNeededEvents }}
+              {{ $publishedActivities }},
+              {{ $pendingActivities }},
+              {{ $actionNeededActivities }}
             ],
             backgroundColor: ['#198754', '#ffc107', '#dc3545'],
             borderWidth: 2,

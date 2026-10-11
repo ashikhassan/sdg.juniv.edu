@@ -211,7 +211,7 @@
                     </td>
                     <td>
                       <span class="badge bg-light text-dark border">
-                        <i class="bi bi-calendar-event me-1 text-primary"></i> {{ $userItem->events_count }} activities
+                        <i class="bi bi-calendar-check me-1 text-primary"></i> {{ $userItem->activities_count }} activities
                       </span>
                     </td>
                     <td class="small text-secondary text-nowrap">

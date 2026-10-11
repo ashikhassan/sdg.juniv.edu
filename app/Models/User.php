@@ -52,14 +52,6 @@ class User extends Authenticatable
     }
 
     /**
-     * User's authored events (backward compatibility alias).
-     */
-    public function events(): HasMany
-    {
-        return $this->activities();
-    }
-
-    /**
      * Determine if user is active.
      */
     public function isActive(): bool
@@ -92,7 +84,7 @@ class User extends Authenticatable
     }
 
     /**
-     * Determine if user can moderate events (admin or moderator).
+     * Determine if user can moderate activities (admin or moderator).
      */
     public function canModerate(): bool
     {

@@ -136,7 +136,7 @@
                 <!-- Activity Type Filter -->
                 <select name="type" class="form-select form-select-sm" style="max-width: 160px;" onchange="this.form.submit()">
                   <option value="">All Types</option>
-                  @foreach ($eventTypes as $key => $label)
+                  @foreach ($activityTypes as $key => $label)
                     <option value="{{ $key }}" {{ $selectedType === $key ? 'selected' : '' }}>
                       {{ $label }}
                     </option>
@@ -194,56 +194,56 @@
                 </tr>
               </thead>
               <tbody>
-                @forelse ($events as $event)
+                @forelse ($activities as $activity)
                   <tr>
                     <td>
-                      <code class="text-primary fw-bold">{{ $event->id }}</code>
+                      <code class="text-primary fw-bold">{{ $activity->id }}</code>
                     </td>
                     <td>
                       <div class="d-flex align-items-baseline">
-                        <a href="{{ route('activities.show', $event) }}" class="fw-semibold text-decoration-none text-body">
-                          {{ $event->title }}
+                        <a href="{{ route('activities.show', $activity) }}" class="fw-semibold text-decoration-none text-body">
+                          {{ $activity->title }}
                         </a>
                       </div>
                       <p class="text-secondary small mb-0 text-truncate" style="max-width: 320px;">
-                        {{ Str::limit($event->description, 80) }}
+                        {{ Str::limit($activity->description, 80) }}
                       </p>
-                      @if ($event->user)
+                      @if ($activity->user)
                         <div class="text-muted small">
-                          <i class="bi bi-person me-1"></i> {{ $event->user->name }}
+                          <i class="bi bi-person me-1"></i> {{ $activity->user->name }}
                         </div>
                       @endif
 
                       <!-- Moderation Comment & History Indicator -->
-                      @if ($event->moderationHistories->isNotEmpty())
+                      @if ($activity->moderationHistories->isNotEmpty())
                         <div class="mt-2 d-flex flex-wrap align-items-center gap-1">
                           <button
                             type="button"
                             class="btn btn-sm btn-outline-secondary py-0 px-2 rounded-pill d-inline-flex align-items-center"
                             style="font-size: 0.72rem;"
                             data-bs-toggle="modal"
-                            data-bs-target="#noteHistoryModal{{ $event->id }}"
+                            data-bs-target="#noteHistoryModal{{ $activity->id }}"
                             title="View full moderation note history"
                           >
                             <i class="bi bi-clock-history me-1 text-primary"></i>
-                            <strong>{{ $event->moderationHistories->count() }}</strong>&nbsp;{{ Str::plural('Note', $event->moderationHistories->count()) }}
+                            <strong>{{ $activity->moderationHistories->count() }}</strong>&nbsp;{{ Str::plural('Note', $activity->moderationHistories->count()) }}
                           </button>
-                          @if ($event->moderation_comment)
-                            <span class="text-secondary small text-truncate" style="max-width: 220px;" title="{{ $event->moderation_comment }}">
-                              &bull; {{ Str::limit($event->moderation_comment, 40) }}
+                          @if ($activity->moderation_comment)
+                            <span class="text-secondary small text-truncate" style="max-width: 220px;" title="{{ $activity->moderation_comment }}">
+                              &bull; {{ Str::limit($activity->moderation_comment, 40) }}
                             </span>
                           @endif
                         </div>
-                      @elseif ($event->moderation_comment)
+                      @elseif ($activity->moderation_comment)
                         <div class="alert alert-warning py-1 px-2 mt-1 mb-0 small border-warning">
                           <i class="bi bi-chat-left-dots-fill me-1"></i>
-                          <strong>Moderator Note:</strong> {{ Str::limit($event->moderation_comment, 70) }}
+                          <strong>Moderator Note:</strong> {{ Str::limit($activity->moderation_comment, 70) }}
                         </div>
                       @endif
                     </td>
                     <td>
                       <div class="d-flex flex-wrap gap-1" style="max-width: 220px;">
-                        @forelse ($event->sdgGoalsDetails() as $sdg)
+                        @forelse ($activity->sdgGoalsDetails() as $sdg)
                           <a
                             href="{{ $sdg['url'] }}"
                             target="_blank"
@@ -260,59 +260,59 @@
                     </td>
                     <td>
                       <div class="d-flex flex-wrap gap-1">
-                        @if (is_array($event->event_types))
-                          @foreach ($event->event_types as $typeKey)
+                        @if (is_array($activity->activity_types))
+                          @foreach ($activity->activity_types as $typeKey)
                             <span class="badge text-bg-primary-subtle text-primary border border-primary-subtle fw-medium">
-                              {{ $eventTypes[$typeKey] ?? ucfirst($typeKey) }}
+                              {{ $activityTypes[$typeKey] ?? ucfirst($typeKey) }}
                             </span>
                           @endforeach
                         @endif
                       </div>
                     </td>
                     <td>
-                      <span class="badge {{ $event->statusBadgeClass() }} px-2 py-1 text-uppercase fw-semibold">
-                        {{ $statuses[$event->status] ?? ucfirst($event->status) }}
+                      <span class="badge {{ $activity->statusBadgeClass() }} px-2 py-1 text-uppercase fw-semibold">
+                        {{ $statuses[$activity->status] ?? ucfirst($activity->status) }}
                       </span>
-                      @if ($event->reviewed_by && $event->reviewer)
+                      @if ($activity->reviewed_by && $activity->reviewer)
                         <div class="text-secondary small mt-1" style="font-size: 0.75rem;">
-                          by {{ $event->reviewer->name }}
+                          by {{ $activity->reviewer->name }}
                         </div>
                       @endif
                     </td>
                     <td>
                       <div class="d-flex flex-column gap-1">
-                        @if ($event->evidence_url)
+                        @if ($activity->evidence_url)
                           <a
-                            href="{{ $event->evidence_url }}"
+                            href="{{ $activity->evidence_url }}"
                             target="_blank"
                             rel="noopener noreferrer"
                             class="text-decoration-none small text-truncate"
                             style="max-width: 140px;"
-                            title="{{ $event->evidence_url }}"
+                            title="{{ $activity->evidence_url }}"
                           >
                             <i class="bi bi-link-45deg me-1 text-primary"></i> Link
                           </a>
                         @endif
 
-                        @if ($event->evidence_file)
+                        @if ($activity->evidence_file)
                           <a
-                            href="{{ $event->evidenceFileUrl() }}"
+                            href="{{ $activity->evidenceFileUrl() }}"
                             target="_blank"
-                            class="badge {{ $event->isEvidencePdf() ? 'text-bg-danger' : 'text-bg-info' }} text-decoration-none align-self-start"
+                            class="badge {{ $activity->isEvidencePdf() ? 'text-bg-danger' : 'text-bg-info' }} text-decoration-none align-self-start"
                           >
-                            <i class="bi {{ $event->isEvidencePdf() ? 'bi-file-earmark-pdf-fill' : 'bi-file-earmark-image-fill' }} me-1"></i>
-                            {{ $event->isEvidencePdf() ? 'PDF' : 'Image' }}
+                            <i class="bi {{ $activity->isEvidencePdf() ? 'bi-file-earmark-pdf-fill' : 'bi-file-earmark-image-fill' }} me-1"></i>
+                            {{ $activity->isEvidencePdf() ? 'PDF' : 'Image' }}
                           </a>
                         @endif
 
-                        @if (! $event->evidence_url && ! $event->evidence_file)
+                        @if (! $activity->evidence_url && ! $activity->evidence_file)
                           <span class="text-muted small">None</span>
                         @endif
                       </div>
                     </td>
                     <td class="text-end text-nowrap">
                       <div class="btn-group btn-group-sm">
-                        <a href="{{ route('activities.show', $event) }}" class="btn btn-outline-secondary" title="View details">
+                        <a href="{{ route('activities.show', $activity) }}" class="btn btn-outline-secondary" title="View details">
                           <i class="bi bi-eye"></i>
                         </a>
 
@@ -323,14 +323,14 @@
                             class="btn btn-outline-warning"
                             title="Moderate Activity"
                             data-bs-toggle="modal"
-                            data-bs-target="#moderateModal{{ $event->id }}"
+                            data-bs-target="#moderateModal{{ $activity->id }}"
                           >
                             <i class="bi bi-shield-check"></i>
                           </button>
                         @endif
 
-                        @if (auth()->user()->canModerate() || $event->user_id === auth()->id())
-                          <a href="{{ route('activities.edit', $event) }}" class="btn btn-outline-primary" title="Edit activity">
+                        @if (auth()->user()->canModerate() || $activity->user_id === auth()->id())
+                          <a href="{{ route('activities.edit', $activity) }}" class="btn btn-outline-primary" title="Edit activity">
                             <i class="bi bi-pencil"></i>
                           </a>
                           <button
@@ -338,7 +338,7 @@
                             class="btn btn-outline-danger"
                             title="Delete activity"
                             data-bs-toggle="modal"
-                            data-bs-target="#deleteModal{{ $event->id }}"
+                            data-bs-target="#deleteModal{{ $activity->id }}"
                           >
                             <i class="bi bi-trash"></i>
                           </button>
@@ -347,7 +347,7 @@
 
                       @if (auth()->user()->canModerate())
                         <!-- Moderation Modal -->
-                        <div class="modal fade" id="moderateModal{{ $event->id }}" tabindex="-1" aria-hidden="true">
+                        <div class="modal fade" id="moderateModal{{ $activity->id }}" tabindex="-1" aria-hidden="true">
                           <div class="modal-dialog modal-dialog-centered text-start">
                             <div class="modal-content">
                               <div class="modal-header bg-warning-subtle text-warning-emphasis">
@@ -356,19 +356,19 @@
                                 </h5>
                                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                               </div>
-                              <form action="{{ route('activities.moderate', $event) }}" method="POST">
+                              <form action="{{ route('activities.moderate', $activity) }}" method="POST">
                                 @csrf
                                 <div class="modal-body p-4">
-                                  <h6 class="fw-bold mb-2">{{ $event->title }}</h6>
-                                  <p class="text-secondary small mb-3">Submitted by: {{ $event->user?->name ?? 'Unknown' }} ({{ $event->created_at->format('M d, Y') }})</p>
+                                  <h6 class="fw-bold mb-2">{{ $activity->title }}</h6>
+                                  <p class="text-secondary small mb-3">Submitted by: {{ $activity->user?->name ?? 'Unknown' }} ({{ $activity->created_at->format('M d, Y') }})</p>
 
-                                  @if ($event->moderationHistories->isNotEmpty())
+                                  @if ($activity->moderationHistories->isNotEmpty())
                                     <div class="mb-3">
                                       <label class="form-label fw-semibold small text-muted text-uppercase mb-1">
                                         <i class="bi bi-clock-history me-1"></i>Previous Moderation Note History
                                       </label>
                                       <div class="border rounded p-2 bg-light-subtle" style="max-height: 180px; overflow-y: auto;">
-                                        @foreach ($event->moderationHistories as $history)
+                                        @foreach ($activity->moderationHistories as $history)
                                           <div class="border-bottom pb-2 mb-2 {{ $loop->last ? 'border-0 pb-0 mb-0' : '' }}">
                                             <div class="d-flex align-items-center justify-content-between mb-1">
                                               <span class="badge {{ $history->statusBadgeClass() }}" style="font-size: 0.68rem;">
@@ -391,19 +391,19 @@
                                   <div class="mb-3">
                                     <label class="form-label fw-semibold">Moderation Status Decision <span class="text-danger">*</span></label>
                                     <select name="status" class="form-select" required>
-                                      <option value="publish" {{ $event->status === 'publish' ? 'selected' : '' }}>
+                                      <option value="publish" {{ $activity->status === 'publish' ? 'selected' : '' }}>
                                         Publish (Approved - Publicly visible)
                                       </option>
-                                      <option value="under review" {{ $event->status === 'under review' ? 'selected' : '' }}>
+                                      <option value="under review" {{ $activity->status === 'under review' ? 'selected' : '' }}>
                                         Under Review (In progress)
                                       </option>
-                                      <option value="need connection" {{ $event->status === 'need connection' ? 'selected' : '' }}>
+                                      <option value="need connection" {{ $activity->status === 'need connection' ? 'selected' : '' }}>
                                         Need Connection (Step back to user with feedback)
                                       </option>
-                                      <option value="reject" {{ $event->status === 'reject' ? 'selected' : '' }}>
+                                      <option value="reject" {{ $activity->status === 'reject' ? 'selected' : '' }}>
                                         Reject (Declined)
                                       </option>
-                                      <option value="pending" {{ $event->status === 'pending' ? 'selected' : '' }}>
+                                      <option value="pending" {{ $activity->status === 'pending' ? 'selected' : '' }}>
                                         Pending (Awaiting review)
                                       </option>
                                     </select>
@@ -416,7 +416,7 @@
                                       rows="3"
                                       class="form-control"
                                       placeholder="Provide instructions, corrections, or reasons for rejection / step back..."
-                                    >{{ old('moderation_comment', $event->moderation_comment) }}</textarea>
+                                    >{{ old('moderation_comment', $activity->moderation_comment) }}</textarea>
                                     <div class="form-text">Visible to the user so they can adjust and re-submit evidence or details.</div>
                                   </div>
                                 </div>
@@ -433,22 +433,22 @@
                       @endif
 
                       <!-- Delete Confirmation Modal -->
-                      <div class="modal fade" id="deleteModal{{ $event->id }}" tabindex="-1" aria-labelledby="deleteModalLabel{{ $event->id }}" aria-hidden="true">
+                      <div class="modal fade" id="deleteModal{{ $activity->id }}" tabindex="-1" aria-labelledby="deleteModalLabel{{ $activity->id }}" aria-hidden="true">
                         <div class="modal-dialog modal-dialog-centered">
                           <div class="modal-content text-start">
                             <div class="modal-header">
-                              <h5 class="modal-title text-danger" id="deleteModalLabel{{ $event->id }}">
+                              <h5 class="modal-title text-danger" id="deleteModalLabel{{ $activity->id }}">
                                 <i class="bi bi-exclamation-triangle-fill me-2"></i>Confirm Deletion
                               </h5>
                               <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                             </div>
                             <div class="modal-body">
-                              <p>Are you sure you want to delete activity: <strong>"{{ $event->title }}"</strong>?</p>
+                              <p>Are you sure you want to delete activity: <strong>"{{ $activity->title }}"</strong>?</p>
                               <p class="text-secondary small mb-0">This action will also remove any attached evidence files and cannot be undone.</p>
                             </div>
                             <div class="modal-footer">
                               <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
-                              <form action="{{ route('activities.destroy', $event) }}" method="POST" class="d-inline">
+                              <form action="{{ route('activities.destroy', $activity) }}" method="POST" class="d-inline">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="btn btn-danger btn-sm">Yes, Delete</button>
@@ -459,21 +459,21 @@
                       </div>
 
                       <!-- Moderation Note History Modal -->
-                      <div class="modal fade" id="noteHistoryModal{{ $event->id }}" tabindex="-1" aria-hidden="true">
+                      <div class="modal fade" id="noteHistoryModal{{ $activity->id }}" tabindex="-1" aria-hidden="true">
                         <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable text-start">
                           <div class="modal-content">
                             <div class="modal-header bg-light">
                               <h5 class="modal-title fs-6">
-                                <i class="bi bi-clock-history me-2 text-primary"></i>Moderation History: {{ Str::limit($event->title, 35) }}
+                                <i class="bi bi-clock-history me-2 text-primary"></i>Moderation History: {{ Str::limit($activity->title, 35) }}
                               </h5>
                               <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                             </div>
                             <div class="modal-body p-3">
-                              @if ($event->moderationHistories->isEmpty())
+                              @if ($activity->moderationHistories->isEmpty())
                                 <p class="text-muted small text-center my-3">No moderation notes recorded for this activity yet.</p>
                               @else
                                 <div class="timeline-wrapper">
-                                  @foreach ($event->moderationHistories as $history)
+                                  @foreach ($activity->moderationHistories as $history)
                                     <div class="card shadow-sm border-0 mb-3 bg-body-tertiary">
                                       <div class="card-body p-3">
                                         <div class="d-flex align-items-center justify-content-between mb-2">
@@ -496,7 +496,7 @@
                               @endif
                             </div>
                             <div class="modal-footer py-2">
-                              <a href="{{ route('activities.show', $event) }}" class="btn btn-outline-primary btn-sm">Full Activity Details</a>
+                              <a href="{{ route('activities.show', $activity) }}" class="btn btn-outline-primary btn-sm">Full Activity Details</a>
                               <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
                             </div>
                           </div>
@@ -514,7 +514,7 @@
                         type="button"
                         class="btn btn-primary btn-sm"
                         data-bs-toggle="modal"
-                        data-bs-target="#createEventModal"
+                        data-bs-target="#createActivityModal"
                       >
                         <i class="bi bi-plus-lg me-1"></i> Add Activity
                       </button>
@@ -526,13 +526,13 @@
           </div>
         </div>
 
-        @if ($events->hasPages())
+        @if ($activities->hasPages())
           <div class="card-footer bg-body d-flex justify-content-between align-items-center py-3">
             <small class="text-secondary">
-              Showing {{ $events->firstItem() }} to {{ $events->lastItem() }} of {{ $events->total() }} activities
+              Showing {{ $activities->firstItem() }} to {{ $activities->lastItem() }} of {{ $activities->total() }} activities
             </small>
             <div>
-              {{ $events->links('pagination::bootstrap-5') }}
+              {{ $activities->links('pagination::bootstrap-5') }}
             </div>
           </div>
         @endif
@@ -543,12 +543,12 @@
   <!--end::App Content-->
 </main>
 
-<!-- Create Event Modal -->
-<div class="modal fade" id="createEventModal" tabindex="-1" aria-labelledby="createEventModalLabel" aria-hidden="true">
+<!-- Create Activity Modal -->
+<div class="modal fade" id="createActivityModal" tabindex="-1" aria-labelledby="createActivityModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
     <div class="modal-content">
       <div class="modal-header bg-primary text-white">
-        <h5 class="modal-title" id="createEventModalLabel">
+        <h5 class="modal-title" id="createActivityModalLabel">
           <i class="bi bi-plus-circle me-2"></i>Create New Activity
         </h5>
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -559,10 +559,10 @@
 
           <!-- Title -->
           <div class="mb-3">
-            <label for="eventTitle" class="form-label fw-semibold">Title <span class="text-danger">*</span></label>
+            <label for="activityTitle" class="form-label fw-semibold">Title <span class="text-danger">*</span></label>
             <input
               type="text"
-              id="eventTitle"
+              id="activityTitle"
               name="title"
               class="form-control @error('title') is-invalid @enderror"
               placeholder="e.g. National Symposium on Climate Action 2026"
@@ -576,9 +576,9 @@
 
           <!-- Description -->
           <div class="mb-3">
-            <label for="eventDescription" class="form-label fw-semibold">Description <span class="text-danger">*</span></label>
+            <label for="activityDescription" class="form-label fw-semibold">Description <span class="text-danger">*</span></label>
             <textarea
-              id="eventDescription"
+              id="activityDescription"
               name="description"
               rows="4"
               class="form-control @error('description') is-invalid @enderror"
@@ -596,7 +596,7 @@
               Activity Types (Multiple Selection) <span class="text-danger">*</span>
             </label>
             <div class="row g-2 p-3 bg-light rounded border">
-              @foreach ($eventTypes as $key => $label)
+              @foreach ($activityTypes as $key => $label)
                 <div class="col-sm-6 col-md-4">
                   <div class="form-check">
                     <input
@@ -605,7 +605,7 @@
                       name="activity_types[]"
                       value="{{ $key }}"
                       id="create_type_{{ Str::slug($key) }}"
-                      {{ (is_array(old('activity_types')) && in_array($key, old('activity_types'))) || (is_array(old('event_types')) && in_array($key, old('event_types'))) ? 'checked' : '' }}
+                      {{ is_array(old('activity_types')) && in_array($key, old('activity_types')) ? 'checked' : '' }}
                     />
                     <label class="form-check-label" for="create_type_{{ Str::slug($key) }}">
                       {{ $label }}

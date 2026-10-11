@@ -11,10 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('event_moderation_histories', function (Blueprint $table) {
+        Schema::create('activity_moderation_histories', function (Blueprint $table) {
             $table->id();
-            $table->string('event_id', 36);
-            $table->foreign('event_id')->references('id')->on('events')->cascadeOnDelete();
+            $table->string('activity_id', 36);
+            $table->foreign('activity_id')->references('id')->on('activities')->cascadeOnDelete();
             $table->foreignId('user_id')->nullable()->constrained('users')->nullOnDelete();
             $table->string('status', 30);
             $table->text('comment')->nullable();
@@ -28,6 +28,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('event_moderation_histories');
+        Schema::dropIfExists('activity_moderation_histories');
     }
 };

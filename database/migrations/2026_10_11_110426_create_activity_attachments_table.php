@@ -11,10 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('event_attachments', function (Blueprint $table) {
+        Schema::create('activity_attachments', function (Blueprint $table) {
             $table->id();
-            $table->string('event_id', 36);
-            $table->foreign('event_id')->references('id')->on('events')->cascadeOnDelete();
+            $table->string('activity_id', 36);
+            $table->foreign('activity_id')->references('id')->on('activities')->cascadeOnDelete();
             $table->string('type', 20); // pdf, doc, link, image
             $table->string('title')->nullable();
             $table->string('url', 2048)->nullable();
@@ -31,6 +31,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('event_attachments');
+        Schema::dropIfExists('activity_attachments');
     }
 };

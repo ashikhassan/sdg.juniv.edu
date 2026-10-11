@@ -21,7 +21,7 @@ class AiService
     ];
 
     /**
-     * Suggest SDG goals for a given event title and description.
+     * Suggest SDG goals for a given activity title and description.
      *
      * @return array{success: bool, provider: string, suggested_sdgs: list<int>, reasons: array<int, string>, message?: string, fallback_used: bool}
      */

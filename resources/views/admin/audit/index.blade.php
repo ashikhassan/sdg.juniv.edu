@@ -49,7 +49,7 @@
               <div class="d-flex align-items-center justify-content-between">
                 <div>
                   <p class="text-secondary small text-uppercase fw-semibold mb-1">Activity Operations</p>
-                  <h3 class="mb-0 fw-bold text-success">{{ $summary['events'] }}</h3>
+                  <h3 class="mb-0 fw-bold text-success">{{ $summary['activities'] ?? $summary['events'] }}</h3>
                 </div>
                 <div class="rounded-circle p-3 bg-success-subtle text-success">
                   <i class="bi bi-calendar-check fs-4"></i>

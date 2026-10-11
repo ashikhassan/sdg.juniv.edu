@@ -49,9 +49,15 @@ class AuditLogController extends Controller
         $actions = AuditLog::distinct()->pluck('action')->filter()->values()->all();
         $users = User::select('id', 'name', 'email')->orderBy('name')->get();
 
+        $activitiesCount = AuditLog::where(function ($q) {
+            $q->where('action', 'like', 'activity_%')
+                ->orWhere('action', 'like', 'event_%');
+        })->count();
+
         $summary = [
             'total' => AuditLog::count(),
-            'events' => AuditLog::where('action', 'like', 'event_%')->count(),
+            'activities' => $activitiesCount,
+            'events' => $activitiesCount,
             'users' => AuditLog::where('action', 'like', 'user_%')->count(),
             'logins' => AuditLog::whereIn('action', ['login', 'logout'])->count(),
         ];

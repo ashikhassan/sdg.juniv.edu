@@ -3,7 +3,6 @@
 namespace App\Http\Requests;
 
 use App\Models\Activity;
-use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -17,23 +16,6 @@ class StoreActivityRequest extends FormRequest
         return true;
     }
 
-    /**
-     * Prepare the data for validation.
-     */
-    protected function prepareForValidation(): void
-    {
-        if (! $this->has('activity_types') && $this->has('event_types')) {
-            $this->merge([
-                'activity_types' => $this->input('event_types'),
-            ]);
-        }
-    }
-
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, ValidationRule|array<mixed>|string>
-     */
     public function rules(): array
     {
         return [

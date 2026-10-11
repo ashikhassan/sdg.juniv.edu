@@ -24,7 +24,7 @@ class UserController extends Controller
         $selectedRole = $request->string('role')->trim()->value();
         $selectedStatus = $request->string('status')->trim()->value();
 
-        $query = User::query()->with('roles')->withCount(['activities', 'events'])->latest();
+        $query = User::query()->with('roles')->withCount('activities')->latest();
 
         if ($search !== '') {
             $query->where(function ($q) use ($search) {

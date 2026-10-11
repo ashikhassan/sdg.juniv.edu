@@ -47,9 +47,9 @@ class DashboardTest extends TestCase
 
         $response->assertOk();
         $response->assertViewIs('admin.dashboard');
-        $response->assertViewHas('totalEvents', 2);
-        $response->assertViewHas('publishedEvents', 1);
-        $response->assertViewHas('pendingEvents', 1);
+        $response->assertViewHas('totalActivities', 2);
+        $response->assertViewHas('publishedActivities', 1);
+        $response->assertViewHas('pendingActivities', 1);
         $response->assertViewHas('sdgBreakdown');
         $response->assertViewHas('chartLabels');
         $response->assertViewHas('chartData');

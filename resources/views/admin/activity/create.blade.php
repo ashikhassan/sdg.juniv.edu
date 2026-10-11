@@ -93,7 +93,7 @@
                   </label>
                   <p class="text-secondary small mb-2">Check all relevant classifications that apply to this activity.</p>
                   <div class="row g-2 p-3 bg-light rounded border">
-                    @foreach (($activityTypes ?? $eventTypes) as $key => $label)
+                    @foreach ($activityTypes as $key => $label)
                       <div class="col-sm-6 col-md-3">
                         <div class="form-check">
                           <input
@@ -102,7 +102,7 @@
                             name="activity_types[]"
                             value="{{ $key }}"
                             id="type_{{ Str::slug($key) }}"
-                            {{ (is_array(old('activity_types')) && in_array($key, old('activity_types'))) || (is_array(old('event_types')) && in_array($key, old('event_types'))) ? 'checked' : '' }}
+                            {{ is_array(old('activity_types')) && in_array($key, old('activity_types')) ? 'checked' : '' }}
                           />
                           <label class="form-check-label" for="type_{{ Str::slug($key) }}">
                             {{ $label }}

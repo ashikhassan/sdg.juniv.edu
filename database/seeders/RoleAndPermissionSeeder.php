@@ -26,11 +26,6 @@ class RoleAndPermissionSeeder extends Seeder
             'create activities',
             'edit activities',
             'delete activities',
-            'moderate events',
-            'publish events',
-            'create events',
-            'edit events',
-            'delete events',
         ];
 
         foreach ($permissions as $permission) {
@@ -48,14 +43,9 @@ class RoleAndPermissionSeeder extends Seeder
             'publish activities',
             'create activities',
             'edit activities',
-            'moderate events',
-            'publish events',
-            'create events',
-            'edit events',
         ]);
         $userRole->syncPermissions([
             'create activities',
-            'create events',
         ]);
 
         // Default Admin User

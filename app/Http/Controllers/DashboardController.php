@@ -40,10 +40,10 @@ class DashboardController extends Controller
                 ->count();
 
             $sdgBreakdown[$id] = array_merge($goal, [
-                'total_events' => $count,
                 'total_activities' => $count,
-                'published_events' => $publishedCount,
+                'total_events' => $count,
                 'published_activities' => $publishedCount,
+                'published_events' => $publishedCount,
             ]);
 
             $chartLabels[] = "SDG {$id}";
@@ -65,13 +65,9 @@ class DashboardController extends Controller
 
         return view('admin.dashboard', [
             'totalActivities' => $totalActivities,
-            'totalEvents' => $totalActivities, // backward compatibility
             'publishedActivities' => $publishedActivities,
-            'publishedEvents' => $publishedActivities,
             'pendingActivities' => $pendingActivities,
-            'pendingEvents' => $pendingActivities,
             'actionNeededActivities' => $actionNeededActivities,
-            'actionNeededEvents' => $actionNeededActivities,
             'totalUsers' => $totalUsers,
             'activeUsers' => $activeUsers,
             'pendingUsers' => $pendingUsers,
@@ -80,11 +76,9 @@ class DashboardController extends Controller
             'chartLabels' => $chartLabels,
             'chartData' => $chartData,
             'chartColors' => $chartColors,
-            'recentEvents' => $recentActivitiesList,
             'recentUniversityActivities' => $recentActivitiesList,
             'recentActivities' => $recentAuditTrail, // AuditLog records
             'activityTypes' => Activity::ACTIVITY_TYPES,
-            'eventTypes' => Activity::ACTIVITY_TYPES,
             'statuses' => Activity::STATUSES,
         ]);
     }

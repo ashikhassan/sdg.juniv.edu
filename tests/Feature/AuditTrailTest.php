@@ -151,7 +151,7 @@ class AuditTrailTest extends TestCase
         $moderator = User::where('email', 'moderator@juniv.edu')->first();
 
         AuditLog::record(
-            action: 'event_created',
+            action: 'activity_created',
             description: 'Test logged activity record',
             user: $admin,
         );

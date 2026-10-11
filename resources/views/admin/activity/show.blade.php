@@ -14,7 +14,7 @@
             <ol class="breadcrumb float-sm-end mb-0">
               <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Home</a></li>
               <li class="breadcrumb-item"><a href="{{ route('activities.index') }}">Activities</a></li>
-              <li class="breadcrumb-item active" aria-current="page">{{ $activity->id ?? $event->id }}</li>
+              <li class="breadcrumb-item active" aria-current="page">{{ $activity->id }}</li>
             </ol>
           </nav>
         </div>
@@ -37,23 +37,23 @@
           @endif
 
           <!-- Moderation Feedback Banner -->
-          @if ($event->moderation_comment)
-            <div class="alert {{ $event->status === 'publish' ? 'alert-success' : ($event->status === 'need connection' ? 'alert-warning' : 'alert-danger') }} shadow-sm border-2 mb-4" role="alert">
+          @if ($activity->moderation_comment)
+            <div class="alert {{ $activity->status === 'publish' ? 'alert-success' : ($activity->status === 'need connection' ? 'alert-warning' : 'alert-danger') }} shadow-sm border-2 mb-4" role="alert">
               <div class="d-flex align-items-start">
                 <i class="bi bi-chat-square-quote-fill fs-3 me-3"></i>
                 <div class="flex-grow-1">
                   <h5 class="alert-heading fw-bold mb-1">
-                    Moderator Feedback (Status: {{ $statuses[$event->status] ?? ucfirst($event->status) }})
+                    Moderator Feedback (Status: {{ $statuses[$activity->status] ?? ucfirst($activity->status) }})
                   </h5>
-                  <p class="mb-1" style="white-space: pre-line;">{{ $event->moderation_comment }}</p>
-                  @if ($event->reviewer)
+                  <p class="mb-1" style="white-space: pre-line;">{{ $activity->moderation_comment }}</p>
+                  @if ($activity->reviewer)
                     <div class="small opacity-75 mt-1">
-                      Reviewed by {{ $event->reviewer->name }} &bull; {{ $event->reviewed_at?->format('F d, Y \a\t h:i A') }}
+                      Reviewed by {{ $activity->reviewer->name }} &bull; {{ $activity->reviewed_at?->format('F d, Y \a\t h:i A') }}
                     </div>
                   @endif
                 </div>
-                @if (($activity ?? $event)->needsConnection() && (auth()->id() === ($activity ?? $event)->user_id || auth()->user()->canModerate()))
-                  <a href="{{ route('activities.edit', $activity ?? $event) }}" class="btn btn-warning btn-sm ms-2">
+                @if ($activity->needsConnection() && (auth()->id() === $activity->user_id || auth()->user()->canModerate()))
+                  <a href="{{ route('activities.edit', $activity) }}" class="btn btn-warning btn-sm ms-2">
                     <i class="bi bi-pencil me-1"></i> Make Corrections
                   </a>
                 @endif
@@ -64,20 +64,20 @@
           <div class="card shadow-sm border-0 mb-4">
             <div class="card-header bg-body py-3 d-flex justify-content-between align-items-center">
               <div>
-                <span class="badge text-bg-secondary me-2 font-monospace">{{ $event->id }}</span>
-                <span class="badge {{ $event->statusBadgeClass() }} me-2 text-uppercase fw-semibold px-2 py-1">
-                  {{ $statuses[$event->status] ?? ucfirst($event->status) }}
+                <span class="badge text-bg-secondary me-2 font-monospace">{{ $activity->id }}</span>
+                <span class="badge {{ $activity->statusBadgeClass() }} me-2 text-uppercase fw-semibold px-2 py-1">
+                  {{ $statuses[$activity->status] ?? ucfirst($activity->status) }}
                 </span>
                 <span class="text-secondary small">
-                  Submitted {{ $event->created_at->format('F d, Y \a\t h:i A') }}
-                  @if ($event->user)
-                    by <strong>{{ $event->user->name }}</strong>
+                  Submitted {{ $activity->created_at->format('F d, Y \a\t h:i A') }}
+                  @if ($activity->user)
+                    by <strong>{{ $activity->user->name }}</strong>
                   @endif
                 </span>
               </div>
               <div class="btn-group btn-group-sm">
-                @if (auth()->user()->canModerate() || ($activity ?? $event)->user_id === auth()->id())
-                  <a href="{{ route('activities.edit', $activity ?? $event) }}" class="btn btn-primary">
+                @if (auth()->user()->canModerate() || $activity->user_id === auth()->id())
+                  <a href="{{ route('activities.edit', $activity) }}" class="btn btn-primary">
                     <i class="bi bi-pencil me-1"></i> Edit
                   </a>
                 @endif
@@ -89,16 +89,16 @@
 
             <div class="card-body p-4">
               <!-- Title -->
-              <h2 class="fw-bold mb-3 text-body">{{ $event->title }}</h2>
+              <h2 class="fw-bold mb-3 text-body">{{ $activity->title }}</h2>
 
-              <!-- Event Types Badges -->
+              <!-- Activity Types Badges -->
               <div class="mb-4">
                 <h6 class="text-secondary text-uppercase fw-semibold small mb-2">Activity Classifications</h6>
                 <div class="d-flex flex-wrap gap-2">
-                  @if (is_array($event->event_types))
-                    @foreach ($event->event_types as $typeKey)
+                  @if (is_array($activity->activity_types))
+                    @foreach ($activity->activity_types as $typeKey)
                       <span class="badge text-bg-primary px-3 py-2 fs-6 fw-medium rounded-pill">
-                        <i class="bi bi-tag-fill me-1"></i> {{ $eventTypes[$typeKey] ?? ucfirst($typeKey) }}
+                        <i class="bi bi-tag-fill me-1"></i> {{ $activityTypes[$typeKey] ?? ucfirst($typeKey) }}
                       </span>
                     @endforeach
                   @endif
@@ -106,11 +106,11 @@
               </div>
 
               <!-- SDG Goals Badges -->
-              @if (!empty($event->sdg_goals))
+              @if (!empty($activity->sdg_goals))
                 <div class="mb-4">
                   <h6 class="text-secondary text-uppercase fw-semibold small mb-2">Sustainable Development Goals (SDGs)</h6>
                   <div class="d-flex flex-wrap gap-2">
-                    @foreach ($event->sdgGoalsDetails() as $sdg)
+                    @foreach ($activity->sdgGoalsDetails() as $sdg)
                       <a
                         href="{{ $sdg['url'] }}"
                         target="_blank"
@@ -134,7 +134,7 @@
               <div class="mb-4">
                 <h6 class="text-secondary text-uppercase fw-semibold small mb-2">Description</h6>
                 <div class="p-3 bg-light rounded border text-body" style="white-space: pre-line; line-height: 1.7;">
-                  {{ $event->description }}
+                  {{ $activity->description }}
                 </div>
               </div>
 
@@ -145,12 +145,12 @@
                     Evidence & Attachments Verification
                   </h6>
                   <span class="badge bg-secondary-subtle text-secondary">
-                    {{ $event->attachments->count() }} {{ Str::plural('item', $event->attachments->count()) }}
+                    {{ $activity->attachments->count() }} {{ Str::plural('item', $activity->attachments->count()) }}
                   </span>
                 </div>
 
                 <div class="row g-3">
-                  @forelse ($event->attachments as $attachment)
+                  @forelse ($activity->attachments as $attachment)
                     <div class="col-md-6">
                       <div class="card h-100 border shadow-none bg-body-tertiary">
                         <div class="card-body">
@@ -161,7 +161,7 @@
                             <div class="flex-grow-1 overflow-hidden">
                               <div class="d-flex align-items-center justify-content-between mb-1">
                                 <span class="badge text-bg-light border text-uppercase small" style="font-size: 0.7rem;">
-                                  {{ $attachment->type }}
+                                   {{ $attachment->type }}
                                 </span>
                                 @if ($attachment->formattedSize())
                                   <span class="text-secondary small">{{ $attachment->formattedSize() }}</span>
@@ -195,9 +195,9 @@
                       </div>
                     </div>
                   @empty
-                    @if ($event->evidence_url || $event->evidence_file)
+                    @if ($activity->evidence_url || $activity->evidence_file)
                       <!-- Fallback for legacy evidence columns -->
-                      @if ($event->evidence_url)
+                      @if ($activity->evidence_url)
                         <div class="col-md-6">
                           <div class="card h-100 border-info-subtle">
                             <div class="card-body">
@@ -205,8 +205,8 @@
                                 <div class="p-2 bg-info-subtle text-info rounded me-3"><i class="bi bi-link-45deg fs-3"></i></div>
                                 <div class="flex-grow-1 overflow-hidden">
                                   <h6 class="fw-bold mb-1">Evidence URL</h6>
-                                  <p class="small text-truncate text-secondary mb-2">{{ $event->evidence_url }}</p>
-                                  <a href="{{ $event->evidence_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-info">
+                                  <p class="small text-truncate text-secondary mb-2">{{ $activity->evidence_url }}</p>
+                                  <a href="{{ $activity->evidence_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-info">
                                     <i class="bi bi-box-arrow-up-right me-1"></i> Open External Link
                                   </a>
                                 </div>
@@ -215,17 +215,17 @@
                           </div>
                         </div>
                       @endif
-                      @if ($event->evidence_file)
+                      @if ($activity->evidence_file)
                         <div class="col-md-6">
-                          <div class="card h-100 {{ $event->isEvidencePdf() ? 'border-danger-subtle' : 'border-success-subtle' }}">
+                          <div class="card h-100 {{ $activity->isEvidencePdf() ? 'border-danger-subtle' : 'border-success-subtle' }}">
                             <div class="card-body">
                               <div class="d-flex align-items-start">
-                                <div class="p-2 {{ $event->isEvidencePdf() ? 'bg-danger-subtle text-danger' : 'bg-success-subtle text-success' }} rounded me-3">
-                                  <i class="bi {{ $event->isEvidencePdf() ? 'bi-file-earmark-pdf-fill' : 'bi-file-earmark-image-fill' }} fs-3"></i>
+                                <div class="p-2 {{ $activity->isEvidencePdf() ? 'bg-danger-subtle text-danger' : 'bg-success-subtle text-success' }} rounded me-3">
+                                  <i class="bi {{ $activity->isEvidencePdf() ? 'bi-file-earmark-pdf-fill' : 'bi-file-earmark-image-fill' }} fs-3"></i>
                                 </div>
                                 <div class="flex-grow-1 overflow-hidden">
-                                  <h6 class="fw-bold mb-1">{{ $event->isEvidencePdf() ? 'PDF Document' : 'Image Evidence' }}</h6>
-                                  <a href="{{ $event->evidenceFileUrl() }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                  <h6 class="fw-bold mb-1">{{ $activity->isEvidencePdf() ? 'PDF Document' : 'Image Evidence' }}</h6>
+                                  <a href="{{ $activity->evidenceFileUrl() }}" target="_blank" class="btn btn-sm btn-outline-primary">
                                     <i class="bi bi-download me-1"></i> View / Download
                                   </a>
                                 </div>
@@ -252,17 +252,17 @@
                     <i class="bi bi-clock-history me-1 text-primary"></i> Moderation Notes & Review History
                   </h6>
                   <span class="badge bg-secondary-subtle text-secondary">
-                    {{ $event->moderationHistories->count() }} {{ Str::plural('entry', $event->moderationHistories->count()) }}
+                    {{ $activity->moderationHistories->count() }} {{ Str::plural('entry', $activity->moderationHistories->count()) }}
                   </span>
                 </div>
 
-                @if ($event->moderationHistories->isEmpty())
+                @if ($activity->moderationHistories->isEmpty())
                   <div class="alert alert-light border text-secondary small mb-0">
                     <i class="bi bi-info-circle me-1"></i> No review notes have been logged for this activity yet.
                   </div>
                 @else
                   <div class="list-group shadow-none border">
-                    @foreach ($event->moderationHistories as $history)
+                    @foreach ($activity->moderationHistories as $history)
                       <div class="list-group-item p-3 {{ $loop->first ? 'bg-light-subtle' : '' }}">
                         <div class="d-flex flex-wrap align-items-center justify-content-between mb-2">
                           <div class="d-flex align-items-center gap-2">
@@ -303,25 +303,25 @@
                   <h5 class="mb-0 fw-bold text-warning-emphasis">Moderator Review Action</h5>
                 </div>
 
-                <form action="{{ route('activities.moderate', $activity ?? $event) }}" method="POST">
+                <form action="{{ route('activities.moderate', $activity) }}" method="POST">
                   @csrf
                   <div class="row g-3 align-items-end">
                     <div class="col-md-4">
                       <label class="form-label fw-semibold">Decision Status</label>
                       <select name="status" class="form-select" required>
-                        <option value="publish" {{ $event->status === 'publish' ? 'selected' : '' }}>
+                        <option value="publish" {{ $activity->status === 'publish' ? 'selected' : '' }}>
                           Publish (Approved)
                         </option>
-                        <option value="under review" {{ $event->status === 'under review' ? 'selected' : '' }}>
+                        <option value="under review" {{ $activity->status === 'under review' ? 'selected' : '' }}>
                           Under Review
                         </option>
-                        <option value="need connection" {{ $event->status === 'need connection' ? 'selected' : '' }}>
+                        <option value="need connection" {{ $activity->status === 'need connection' ? 'selected' : '' }}>
                           Need Connection (Step back with comment)
                         </option>
-                        <option value="reject" {{ $event->status === 'reject' ? 'selected' : '' }}>
+                        <option value="reject" {{ $activity->status === 'reject' ? 'selected' : '' }}>
                           Reject
                         </option>
-                        <option value="pending" {{ $event->status === 'pending' ? 'selected' : '' }}>
+                        <option value="pending" {{ $activity->status === 'pending' ? 'selected' : '' }}>
                           Pending
                         </option>
                       </select>
@@ -334,7 +334,7 @@
                         name="moderation_comment"
                         class="form-control"
                         placeholder="State required revisions, evidence notes, or rejection reason..."
-                        value="{{ old('moderation_comment', $event->moderation_comment) }}"
+                        value="{{ old('moderation_comment', $activity->moderation_comment) }}"
                       />
                     </div>
 
@@ -352,8 +352,8 @@
               <a href="{{ route('activities.index') }}" class="btn btn-outline-secondary">
                 <i class="bi bi-arrow-left me-1"></i> Back to Directory
               </a>
-              @if (auth()->user()->canModerate() || ($activity ?? $event)->user_id === auth()->id())
-                <a href="{{ route('activities.edit', $activity ?? $event) }}" class="btn btn-primary">
+              @if (auth()->user()->canModerate() || $activity->user_id === auth()->id())
+                <a href="{{ route('activities.edit', $activity) }}" class="btn btn-primary">
                   <i class="bi bi-pencil me-1"></i> Edit Activity
                 </a>
               @endif

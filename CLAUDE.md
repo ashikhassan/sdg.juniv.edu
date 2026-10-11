@@ -256,7 +256,7 @@ All review comments, step-back messages, and status decisions are preserved chro
   - `comment`: Full text feedback or correction instructions.
   - `action`: Semantic action descriptor (`submitted`, `reviewed`, `stepped_back`, `approved`, `rejected`, `resubmitted`, `updated`).
   - `created_at`, `updated_at`: Timestamps.
-- **Model**: `App\Models\ActivityModerationHistory` (with backward-compatible alias `EventModerationHistory`)
+- **Model**: `App\Models\ActivityModerationHistory`
 - **UI Integration**:
   - `resources/views/admin/activity/index.blade.php`: Pill button on each activity displaying review note count; clicking opens `#noteHistoryModal{{ $activity->id }}`.
   - `resources/views/admin/activity/index.blade.php` (Moderation Modal): Embeds previous review history so moderators can view past conversation before submitting new feedback.
@@ -289,15 +289,12 @@ sdg.juniv.edu/
 │   │   │   ├── AuditLogController.php            # Audit trail viewer with search & filters
 │   │   │   ├── AuthenticatedSessionController.php # Login / Logout with audit logging
 │   │   │   ├── DashboardController.php           # Real metrics, SDG breakdown & university activities
-│   │   │   ├── EventController.php               # Backward-compatibility alias for ActivityController
 │   │   │   ├── RegisteredUserController.php      # User registration (pending status + audit)
 │   │   │   ├── SettingController.php             # AI provider configuration & API keys
 │   │   │   └── UserController.php                # Admin User CRUD, status & audit logging
 │   │   └── Requests/
 │   │       ├── StoreActivityRequest.php          # Multi-attachment validation for store
 │   │       ├── UpdateActivityRequest.php         # Multi-attachment validation & deletion
-│   │       ├── StoreEventRequest.php             # Backward-compatibility alias for StoreActivityRequest
-│   │       ├── UpdateEventRequest.php            # Backward-compatibility alias for UpdateActivityRequest
 │   │       ├── StoreUserRequest.php              # User creation validation
 │   │       └── UpdateUserRequest.php             # User update validation
 │   ├── Models/
@@ -305,9 +302,6 @@ sdg.juniv.edu/
 │   │   ├── ActivityAttachment.php                # Separate attachments & evidence model
 │   │   ├── ActivityModerationHistory.php         # Historical review notes & comments
 │   │   ├── AuditLog.php                          # System audit trail model
-│   │   ├── Event.php                             # Backward-compatibility alias extending Activity
-│   │   ├── EventAttachment.php                   # Backward-compatibility alias extending ActivityAttachment
-│   │   ├── EventModerationHistory.php            # Backward-compatibility alias extending ActivityModerationHistory
 │   │   ├── Setting.php                           # Application & AI Provider credential store
 │   │   └── User.php                              # User model with Spatie HasRoles & status helpers
 │   ├── Services/
@@ -318,25 +312,21 @@ sdg.juniv.edu/
 │   ├── factories/
 │   │   ├── ActivityFactory.php
 │   │   ├── ActivityAttachmentFactory.php
-│   │   ├── EventFactory.php                      # Backward-compatibility wrapper
-│   │   ├── EventAttachmentFactory.php            # Backward-compatibility wrapper
 │   │   └── UserFactory.php
 │   ├── migrations/
-│   │   ├── 0001_01_01_000000_create_users_table.php
-│   │   ├── 2026_10_11_075841_create_events_table.php
-│   │   ├── 2026_10_11_100523_create_permission_tables.php # Spatie permissions
-│   │   ├── 2026_10_11_101833_add_moderation_fields_to_events_table.php
-│   │   ├── 2026_10_11_110426_create_event_attachments_table.php # Attachments table
-│   │   ├── 2026_10_11_112559_create_event_moderation_histories_table.php # Note history
-│   │   ├── 2026_10_11_112600_create_audit_logs_table.php # Audit trail table
-│   │   ├── 2026_10_11_114404_add_sdg_goals_to_events_table.php # sdg_goals JSON column
-│   │   ├── 2026_10_11_114405_create_settings_table.php # settings key-value store
-│   │   └── 2026_10_11_123711_rename_events_to_activities_tables.php # Table, column, foreign key rename
+│   │   ├── 0001_01_01_000000_create_users_table.php             # Users table with status, resets & sessions
+│   │   ├── 0001_01_01_000001_create_cache_table.php
+│   │   ├── 0001_01_01_000002_create_jobs_table.php
+│   │   ├── 2026_10_11_105034_create_permission_tables.php       # Spatie permissions
+│   │   ├── 2026_10_11_110000_create_activities_table.php       # Clean activities table (UUID, types, SDGs, moderation)
+│   │   ├── 2026_10_11_110426_create_activity_attachments_table.php # Attachments & evidence table
+│   │   ├── 2026_10_11_112559_create_activity_moderation_histories_table.php # Moderation note history
+│   │   ├── 2026_10_11_112600_create_audit_logs_table.php        # Audit trail table
+│   │   └── 2026_10_11_114405_create_settings_table.php          # Settings key-value store
 │   └── seeders/
 │       ├── DatabaseSeeder.php
 │       ├── RoleAndPermissionSeeder.php           # Seeds roles, permissions, and demo users
-│       ├── ActivitySeeder.php                    # Seeds initial activities & attachments
-│       └── EventSeeder.php                       # Backward-compatibility wrapper
+│       └── ActivitySeeder.php                    # Seeds initial activities & attachments
 ├── resources/views/
 │   └── admin/
 │       ├── master.blade.php                      # AdminLTE 4 layout wrapper with global search
