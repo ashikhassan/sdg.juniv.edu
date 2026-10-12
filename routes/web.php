@@ -5,13 +5,17 @@ use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\FrontendController;
 use App\Http\Controllers\SettingController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+// Public Frontend Portal Routes
+Route::get('/', [FrontendController::class, 'index'])->name('home');
+Route::get('/goals/{id}', [FrontendController::class, 'goal'])->name('goals.show');
+Route::get('/sdg/{id}', [FrontendController::class, 'goal'])->name('sdg.show');
+Route::get('/initiatives', [FrontendController::class, 'activities'])->name('frontend.activities');
+Route::get('/initiatives/{activity}', [FrontendController::class, 'activityShow'])->name('frontend.activities.show');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
