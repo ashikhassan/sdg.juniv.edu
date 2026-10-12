@@ -8,6 +8,7 @@ use App\Models\Activity;
 use App\Models\ActivityAttachment;
 use App\Models\AuditLog;
 use App\Services\AiService;
+use App\Services\DocumentContentExtractor;
 use App\Support\SdgGoals;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -491,6 +492,72 @@ class ActivityController extends Controller
         }
 
         $result = $aiService->suggestSdgGoals($title, $description);
+
+        return response()->json($result);
+    }
+
+    /**
+     * Endpoint to generate activity title, description, SDGs, and activity types from uploaded file, image, or link.
+     */
+    public function aiGenerate(
+        Request $request,
+        AiService $aiService,
+        DocumentContentExtractor $extractor
+    ): JsonResponse {
+        $request->validate([
+            'file' => ['nullable', 'file', 'max:25600'], // 25MB max
+            'url' => ['nullable', 'string', 'max:1000'],
+            'raw_text' => ['nullable', 'string', 'max:50000'],
+            'hint_title' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        $extractedText = null;
+        $sourceUrl = null;
+        $mediaFile = null;
+        $hintTitle = $request->string('hint_title')->trim()->value() ?: null;
+        $sourceSummary = null;
+
+        if ($request->hasFile('file')) {
+            $extracted = $extractor->extractFromFile($request->file('file'));
+            $extractedText = $extracted['extracted_text'];
+            $hintTitle = $hintTitle ?: $extracted['title'];
+            $sourceSummary = "Analyzed document: {$extracted['filename']}";
+
+            if (! empty($extracted['base64'])) {
+                $mediaFile = [
+                    'mime' => $extracted['mime'],
+                    'base64' => $extracted['base64'],
+                    'filename' => $extracted['filename'],
+                ];
+            }
+        } elseif ($request->filled('url')) {
+            $url = $request->string('url')->trim()->value();
+            $extracted = $extractor->extractFromUrl($url);
+            $extractedText = $extracted['extracted_text'];
+            $hintTitle = $hintTitle ?: $extracted['title'];
+            $sourceUrl = $extracted['url'];
+            $sourceSummary = "Analyzed web link: {$extracted['url']}";
+        } elseif ($request->filled('raw_text')) {
+            $extractedText = $request->string('raw_text')->trim()->value();
+            $sourceSummary = 'Analyzed provided text';
+        } else {
+            return response()->json([
+                'success' => false,
+                'message' => 'Please upload a file (PDF, Word, Image) or provide a web link/text.',
+            ], 422);
+        }
+
+        $result = $aiService->generateActivityFromSource(
+            extractedText: $extractedText,
+            sourceUrl: $sourceUrl,
+            mediaFile: $mediaFile,
+            hintTitle: $hintTitle,
+        );
+
+        $result['source_summary'] = $sourceSummary;
+        if ($sourceUrl) {
+            $result['evidence_url'] = $sourceUrl;
+        }
 
         return response()->json($result);
     }

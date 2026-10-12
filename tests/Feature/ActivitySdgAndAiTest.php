@@ -7,6 +7,8 @@ use App\Models\Setting;
 use App\Models\User;
 use Database\Seeders\RoleAndPermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class ActivitySdgAndAiTest extends TestCase
@@ -139,5 +141,92 @@ class ActivitySdgAndAiTest extends TestCase
             'ai_provider' => 'openai',
         ]);
         $updateResponse->assertForbidden();
+    }
+
+    public function test_ai_generate_endpoint_validates_required_input(): void
+    {
+        $user = User::factory()->create(['status' => User::STATUS_ACTIVE]);
+        $user->assignRole('user');
+
+        $response = $this->actingAs($user)->postJson(route('activities.ai-generate'), []);
+
+        $response->assertStatus(422);
+        $response->assertJson(['success' => false]);
+    }
+
+    public function test_ai_generate_endpoint_generates_activity_from_raw_text(): void
+    {
+        $user = User::factory()->create(['status' => User::STATUS_ACTIVE]);
+        $user->assignRole('user');
+
+        $rawText = 'Jahangirnagar University Department of Environmental Sciences organized an International Conference on Climate Resilience, Renewable Energy, and Sustainable Water Systems 2026. Experts from across the globe gathered to discuss solar adoption and clean drinking water purification techniques for local rural communities.';
+
+        $response = $this->actingAs($user)->postJson(route('activities.ai-generate'), [
+            'raw_text' => $rawText,
+            'hint_title' => 'International Climate and Water Conference 2026',
+        ]);
+
+        $response->assertOk();
+        $response->assertJsonStructure([
+            'success',
+            'title',
+            'description',
+            'sdg_ids',
+            'activity_types',
+            'provider',
+        ]);
+
+        $data = $response->json();
+        $this->assertTrue($data['success']);
+        $this->assertNotEmpty($data['title']);
+        $this->assertNotEmpty($data['description']);
+        $this->assertIsArray($data['sdg_ids']);
+        $this->assertIsArray($data['activity_types']);
+        $this->assertTrue(in_array('conferences', $data['activity_types']));
+    }
+
+    public function test_ai_generate_endpoint_generates_from_uploaded_document(): void
+    {
+        $user = User::factory()->create(['status' => User::STATUS_ACTIVE]);
+        $user->assignRole('user');
+
+        $content = 'National Workshop on Community Health, Disease Prevention, and Quality Medical Education held at Jahangirnagar University Medical Center.';
+        $file = UploadedFile::fake()->createWithContent('health_seminar_notes.txt', $content);
+
+        $response = $this->actingAs($user)->post(route('activities.ai-generate'), [
+            'file' => $file,
+        ], ['Accept' => 'application/json']);
+
+        $response->assertOk();
+        $data = $response->json();
+        $this->assertTrue($data['success']);
+        $this->assertNotEmpty($data['title']);
+        $this->assertNotEmpty($data['description']);
+        $this->assertTrue(in_array(3, $data['sdg_ids']) || in_array(4, $data['sdg_ids']));
+    }
+
+    public function test_ai_generate_endpoint_generates_from_web_link(): void
+    {
+        $user = User::factory()->create(['status' => User::STATUS_ACTIVE]);
+        $user->assignRole('user');
+
+        Http::fake([
+            'https://juniv.edu/news/tree-plantation-drive-2026' => Http::response(
+                '<!DOCTYPE html><html><head><title>Jahangirnagar University Mega Tree Plantation Drive 2026</title><meta name="description" content="Campus-wide green campaign planting 10,000 indigenous trees for climate action and terrestrial biodiversity."></head><body><h1>Green Campus Initiative</h1><p>Students and faculty joined to plant native saplings across the campus wetlands and forests to protect biodiversity and promote ecosystem restoration.</p></body></html>',
+                200
+            ),
+        ]);
+
+        $response = $this->actingAs($user)->postJson(route('activities.ai-generate'), [
+            'url' => 'https://juniv.edu/news/tree-plantation-drive-2026',
+        ]);
+
+        $response->assertOk();
+        $data = $response->json();
+        $this->assertTrue($data['success']);
+        $this->assertEquals('https://juniv.edu/news/tree-plantation-drive-2026', $data['evidence_url']);
+        $this->assertNotEmpty($data['title']);
+        $this->assertNotEmpty($data['description']);
+        $this->assertTrue(in_array(13, $data['sdg_ids']) || in_array(15, $data['sdg_ids']));
     }
 }

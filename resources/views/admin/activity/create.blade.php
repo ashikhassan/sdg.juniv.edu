@@ -42,6 +42,9 @@
             </div>
           @endif
 
+          <!-- AI Activity Generator Card & Modal -->
+          @include('admin.activity.partials.ai-generator-modal')
+
           <div class="card shadow-sm border-0 mb-4">
             <div class="card-header bg-primary text-white py-3">
               <h4 class="card-title mb-0 fw-bold">

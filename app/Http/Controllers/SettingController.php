@@ -45,11 +45,16 @@ class SettingController extends Controller
             'local_llm_url' => ['nullable', 'string', 'max:255'],
             'local_llm_model' => ['nullable', 'string', 'max:100'],
             'local_llm_api_key' => ['nullable', 'string', 'max:255'],
+            'turnstile_enabled' => ['nullable', 'boolean'],
+            'turnstile_site_key' => ['nullable', 'string', 'max:255'],
+            'turnstile_secret_key' => ['nullable', 'string', 'max:255'],
         ]);
 
         foreach ($validated as $key => $value) {
             Setting::set($key, $value);
         }
+
+        Setting::set('turnstile_enabled', $request->boolean('turnstile_enabled') ? '1' : '0');
 
         AuditLog::record(
             action: 'settings_updated',

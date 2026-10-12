@@ -224,6 +224,57 @@
                   </div>
                 </div>
               </div>
+            <!-- Cloudflare Turnstile Settings -->
+            <div class="card border mt-4 shadow-sm">
+              <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                <h6 class="mb-0 fw-bold">
+                  <i class="bi bi-shield-check text-warning me-2"></i>Cloudflare Turnstile (Bot Protection)
+                </h6>
+                <div class="form-check form-switch m-0">
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    role="switch"
+                    id="turnstile_enabled"
+                    name="turnstile_enabled"
+                    value="1"
+                    {{ filter_var(old('turnstile_enabled', $settings['turnstile_enabled'] ?? config('services.turnstile.enabled')), FILTER_VALIDATE_BOOLEAN) ? 'checked' : '' }}
+                  >
+                  <label class="form-check-label small fw-semibold" for="turnstile_enabled">Enable on Login & Register</label>
+                </div>
+              </div>
+              <div class="card-body">
+                <p class="text-muted small mb-3">
+                  Protect user authentication and registration forms from bots and credential stuffing using Cloudflare Turnstile.
+                  Obtain your site and secret keys from the <a href="https://dash.cloudflare.com/?to=/:account/turnstile" target="_blank" rel="noopener noreferrer">Cloudflare Dashboard</a>.
+                </p>
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label for="turnstile_site_key" class="form-label fw-semibold">Turnstile Site Key</label>
+                    <input
+                      type="text"
+                      class="form-control"
+                      id="turnstile_site_key"
+                      name="turnstile_site_key"
+                      value="{{ old('turnstile_site_key', $settings['turnstile_site_key'] ?? config('services.turnstile.key')) }}"
+                      placeholder="0x4AAAAAA..."
+                    >
+                    <small class="text-muted">Public client-side widget site key.</small>
+                  </div>
+                  <div class="col-md-6">
+                    <label for="turnstile_secret_key" class="form-label fw-semibold">Turnstile Secret Key</label>
+                    <input
+                      type="password"
+                      class="form-control"
+                      id="turnstile_secret_key"
+                      name="turnstile_secret_key"
+                      value="{{ old('turnstile_secret_key', $settings['turnstile_secret_key'] ?? config('services.turnstile.secret')) }}"
+                      placeholder="0x4AAAAAA..."
+                    >
+                    <small class="text-muted">Private secret key used to verify challenge responses on backend.</small>
+                  </div>
+                </div>
+              </div>
             </div>
 
             <!-- Test Connection Result Container -->

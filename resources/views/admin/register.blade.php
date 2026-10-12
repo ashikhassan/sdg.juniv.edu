@@ -56,6 +56,10 @@
       crossorigin="anonymous"
     />
     <link rel="stylesheet" href="{{ asset('admin/css/adminlte.css') }}" />
+    @if (!empty($turnstileEnabled) && !empty($turnstileSiteKey))
+      <!-- Cloudflare Turnstile -->
+      <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+    @endif
   </head>
   <!--end::Head-->
   <!--begin::Body-->
@@ -153,6 +157,15 @@
             <div class="alert alert-info py-2 px-3 small mb-3">
               <i class="bi bi-info-circle me-1"></i> New accounts require administrator approval before login is enabled.
             </div>
+
+            @if (!empty($turnstileEnabled) && !empty($turnstileSiteKey))
+              <div class="mb-3 d-flex flex-column align-items-center">
+                <div class="cf-turnstile" data-sitekey="{{ $turnstileSiteKey }}" data-theme="auto"></div>
+                @error('cf-turnstile-response')
+                  <div class="invalid-feedback d-block text-center mt-1">{{ $message }}</div>
+                @enderror
+              </div>
+            @endif
 
             <!-- Submit Button -->
             <div class="d-grid gap-2 mb-3">

@@ -28,6 +28,7 @@ Route::middleware('auth')->group(function () {
 
     // Activities Resource, Moderation & AI Assistant
     Route::post('activities/suggest-sdgs', [ActivityController::class, 'suggestSdgs'])->name('activities.suggest-sdgs');
+    Route::post('activities/ai-generate', [ActivityController::class, 'aiGenerate'])->name('activities.ai-generate');
     Route::post('activities/{activity}/moderate', [ActivityController::class, 'moderate'])->name('activities.moderate');
     Route::resource('activities', ActivityController::class);
     Route::get('activity', [ActivityController::class, 'index'])->name('activity');

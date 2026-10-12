@@ -3,7 +3,7 @@
   <!--begin::Head-->
   <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-    <title>AdminLTE 4 | Login Page</title>
+    <title>{{ config('app.name') }} | Login Page</title>
 
     <!--begin::Theme Init (prevents flash of incorrect theme on load, #6043)-->
     <script>
@@ -54,11 +54,11 @@
     <!--end::Accessibility Meta Tags-->
 
     <!--begin::Primary Meta Tags-->
-    <meta name="title" content="AdminLTE 4 | Login Page" />
+    <meta name="title" content="{{ config('app.name') }} | Login Page" />
     <meta name="author" content="ColorlibHQ" />
     <meta
       name="description"
-      content="AdminLTE is a free Bootstrap 5 admin dashboard template with almost 50 example pages, built with vanilla JS and designed with accessibility in mind."
+      content="{{ config('app.name') }} is a free Bootstrap 5 admin dashboard template with almost 50 example pages, built with vanilla JS and designed with accessibility in mind."
     />
     <meta
       name="keywords"
@@ -102,13 +102,18 @@
     <!--begin::Required Plugin(AdminLTE)-->
     <link rel="stylesheet" href="{{ asset('admin/css/adminlte.css') }}" />
     <!--end::Required Plugin(AdminLTE)-->
+
+    @if (!empty($turnstileEnabled) && !empty($turnstileSiteKey))
+      <!-- Cloudflare Turnstile -->
+      <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+    @endif
   </head>
   <!--end::Head-->
   <!--begin::Body-->
   <body class="login-page bg-body-secondary">
     <main class="login-box">
       <h1 class="login-logo">
-        <a href="{{ url('/') }}"><b>Admin</b>LTE</a>
+        <a href="{{ url('/') }}"><b>{{ config('app.name') }}</b></a>
       </h1>
       <!-- /.login-logo -->
       <div class="card">
@@ -164,6 +169,15 @@
               @enderror
             </div>
 
+            @if (!empty($turnstileEnabled) && !empty($turnstileSiteKey))
+              <div class="mb-3 d-flex flex-column align-items-center">
+                <div class="cf-turnstile" data-sitekey="{{ $turnstileSiteKey }}" data-theme="auto"></div>
+                @error('cf-turnstile-response')
+                  <div class="invalid-feedback d-block text-center mt-1">{{ $message }}</div>
+                @enderror
+              </div>
+            @endif
+
             <!--begin::Row-->
             <div class="row">
               <div class="col-8">
@@ -190,7 +204,7 @@
             <!--end::Row-->
           </form>
 
-          <div class="social-auth-links text-center mb-3 d-grid gap-2">
+          {{-- <div class="social-auth-links text-center mb-3 d-grid gap-2">
             <p>- OR -</p>
             <a href="#" class="btn btn-primary">
               <i class="bi bi-facebook me-2"></i> Sign in using Facebook
@@ -198,7 +212,7 @@
             <a href="#" class="btn btn-danger">
               <i class="bi bi-google me-2"></i> Sign in using Google
             </a>
-          </div>
+          </div> --}}
           <!-- /.social-auth-links -->
 
           <p class="mb-1">

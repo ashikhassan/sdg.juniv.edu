@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Models\AuditLog;
+use App\Services\TurnstileService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -17,7 +18,10 @@ class AuthenticatedSessionController extends Controller
      */
     public function create(): View
     {
-        return view('admin.login');
+        return view('admin.login', [
+            'turnstileSiteKey' => app(TurnstileService::class)->getSiteKey(),
+            'turnstileEnabled' => app(TurnstileService::class)->isEnabled(),
+        ]);
     }
 
     /**
