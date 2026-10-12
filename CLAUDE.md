@@ -293,10 +293,14 @@ sdg.juniv.edu/
 │   │   │   ├── SettingController.php             # AI provider configuration & API keys
 │   │   │   └── UserController.php                # Admin User CRUD, status & audit logging
 │   │   └── Requests/
+│   │       ├── Auth/
+│   │       │   └── LoginRequest.php                  # Authentication request with Cloudflare Turnstile
 │   │       ├── StoreActivityRequest.php          # Multi-attachment validation for store
 │   │       ├── UpdateActivityRequest.php         # Multi-attachment validation & deletion
 │   │       ├── StoreUserRequest.php              # User creation validation
 │   │       └── UpdateUserRequest.php             # User update validation
+│   ├── Rules/
+│   │   └── TurnstileRule.php                     # Cloudflare Turnstile CAPTCHA validator
 │   ├── Models/
 │   │   ├── Activity.php                          # Activity model (10-char short UUID, activity_types, sdg_goals JSON)
 │   │   ├── ActivityAttachment.php                # Separate attachments & evidence model
@@ -305,7 +309,9 @@ sdg.juniv.edu/
 │   │   ├── Setting.php                           # Application & AI Provider credential store
 │   │   └── User.php                              # User model with Spatie HasRoles & status helpers
 │   ├── Services/
-│   │   └── AiService.php                         # Multi-provider AI classification (Gemini, OpenAI, Claude, Local LLM)
+│   │   ├── AiService.php                         # Multi-provider AI classification & activity generation (Gemini, OpenAI, Claude, Local LLM)
+│   │   ├── DocumentContentExtractor.php          # Text & media extraction from PDF, Word (.docx/.doc), images & web URLs
+│   │   └── TurnstileService.php                  # Cloudflare Turnstile challenge verification
 │   └── Support/
 │       └── SdgGoals.php                          # 17 UN SDG Catalogue with Jahangirnagar links, colors, and heuristics
 ├── database/
