@@ -246,13 +246,43 @@
         titleInput.value = data.title;
       }
 
-      // 2. Populate Description
-      const descInput = document.getElementById('description');
-      if (descInput && data.description) {
-        descInput.value = data.description;
+      // 2. Populate Intro / Summary
+      const introInput = document.getElementById('intro');
+      if (introInput && data.intro) {
+        introInput.value = data.intro;
       }
 
-      // 3. Populate Evidence URL if present
+      // 3. Populate Description (Quill Editor & Hidden Textarea)
+      if (data.description) {
+        if (window.activityQuill) {
+          window.activityQuill.root.innerHTML = data.description;
+        }
+        const descInput = document.getElementById('description');
+        if (descInput) {
+          descInput.value = data.description;
+        }
+      }
+
+      // 4. Populate Tags (Predefined & Custom)
+      if (Array.isArray(data.tags) && data.tags.length > 0) {
+        data.tags.forEach(tag => {
+          let matched = false;
+          document.querySelectorAll('.tag-checkbox').forEach(cb => {
+            if (cb.value.toLowerCase() === tag.toLowerCase()) {
+              cb.checked = true;
+              if (typeof toggleTagPill === 'function') {
+                toggleTagPill(cb);
+              }
+              matched = true;
+            }
+          });
+          if (!matched && typeof addCustomTag === 'function') {
+            addCustomTag(tag);
+          }
+        });
+      }
+
+      // 5. Populate Evidence URL if present
       const evidenceUrlInput = document.getElementById('evidence_url');
       if (evidenceUrlInput && data.evidence_url) {
         evidenceUrlInput.value = data.evidence_url;

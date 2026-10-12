@@ -277,4 +277,84 @@ class ActivityCrudTest extends TestCase
         $response->assertSee('Special Bio-Diversity Symposium 2026');
         $response->assertDontSee('Annual Robotics Championship');
     }
+
+    public function test_user_can_create_activity_with_intro_and_tags(): void
+    {
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)->post(route('activities.store'), [
+            'title' => 'Biodiversity Conservation Forum',
+            'intro' => 'A cross-department forum highlighting campus botanical assets.',
+            'description' => '<p>Detailed discussion on ecosystem protection and wetlands management.</p>',
+            'activity_types' => ['conferences', 'research activities'],
+            'tags' => ['Biodiversity', 'Campus life', 'Research'],
+            'sdg_goals' => [14, 15],
+        ]);
+
+        $response->assertRedirect(route('activities.index'));
+
+        $this->assertDatabaseHas('activities', [
+            'title' => 'Biodiversity Conservation Forum',
+            'intro' => 'A cross-department forum highlighting campus botanical assets.',
+        ]);
+
+        $activity = Activity::where('title', 'Biodiversity Conservation Forum')->first();
+        $this->assertNotNull($activity);
+        $this->assertEquals(['Biodiversity', 'Campus life', 'Research'], $activity->tags);
+
+        // Verify show page renders intro and tags
+        $showResponse = $this->actingAs($user)->get(route('activities.show', $activity));
+        $showResponse->assertStatus(200);
+        $showResponse->assertSee('A cross-department forum highlighting campus botanical assets.');
+        $showResponse->assertSee('Biodiversity');
+        $showResponse->assertSee('Campus life');
+        $showResponse->assertSee('Research');
+    }
+
+    public function test_user_can_create_activity_with_dynamic_repeater_attachments(): void
+    {
+        Storage::fake('public');
+        $user = User::factory()->create();
+        $file = UploadedFile::fake()->create('custom_report.pdf', 500, 'application/pdf');
+
+        $response = $this->actingAs($user)->post(route('activities.store'), [
+            'title' => 'Community Clean Water Initiative',
+            'intro' => 'Clean water outreach in surrounding communities.',
+            'description' => '<p>Water sampling and community outreach results.</p>',
+            'activity_types' => ['community engagement'],
+            'tags' => ['Community', 'Education'],
+            'attachments' => [
+                [
+                    'type' => 'pdf',
+                    'title' => 'Official Water Quality Assessment',
+                    'file' => $file,
+                ],
+                [
+                    'type' => 'link',
+                    'title' => 'Public Online Dashboard',
+                    'url' => 'https://juniv.edu/clean-water-dashboard',
+                ],
+            ],
+        ]);
+
+        $response->assertRedirect(route('activities.index'));
+
+        $activity = Activity::where('title', 'Community Clean Water Initiative')->first();
+        $this->assertNotNull($activity);
+        $this->assertCount(2, $activity->attachments);
+
+        $this->assertDatabaseHas('activity_attachments', [
+            'activity_id' => $activity->id,
+            'type' => 'pdf',
+            'title' => 'Official Water Quality Assessment',
+            'file_name' => 'custom_report.pdf',
+        ]);
+
+        $this->assertDatabaseHas('activity_attachments', [
+            'activity_id' => $activity->id,
+            'type' => 'link',
+            'title' => 'Public Online Dashboard',
+            'url' => 'https://juniv.edu/clean-water-dashboard',
+        ]);
+    }
 }

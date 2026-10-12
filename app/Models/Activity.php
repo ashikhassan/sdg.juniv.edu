@@ -17,8 +17,10 @@ use Illuminate\Support\Str;
     'id',
     'user_id',
     'title',
+    'intro',
     'description',
     'activity_types',
+    'tags',
     'sdg_goals',
     'evidence_url',
     'evidence_file',
@@ -99,6 +101,20 @@ class Activity extends Model
     ];
 
     /**
+     * Pre-defined recommended tags for sustainability activities.
+     *
+     * @var list<string>
+     */
+    public const PREDEFINED_TAGS = [
+        'Biodiversity',
+        'Campus life',
+        'Community',
+        'Education',
+        'Partnerships',
+        'Research',
+    ];
+
+    /**
      * The "booted" method of the model.
      */
     protected static function booted(): void
@@ -151,6 +167,7 @@ class Activity extends Model
     {
         return [
             'activity_types' => 'array',
+            'tags' => 'array',
             'sdg_goals' => 'array',
             'reviewed_at' => 'datetime',
         ];

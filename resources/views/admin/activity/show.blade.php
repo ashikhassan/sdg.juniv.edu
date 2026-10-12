@@ -91,6 +91,15 @@
               <!-- Title -->
               <h2 class="fw-bold mb-3 text-body">{{ $activity->title }}</h2>
 
+              <!-- Intro / Executive Summary -->
+              @if (!empty($activity->intro))
+                <div class="mb-4">
+                  <p class="lead fs-5 text-secondary border-start border-4 border-primary ps-3 py-2 bg-light rounded-end mb-0">
+                    {{ $activity->intro }}
+                  </p>
+                </div>
+              @endif
+
               <!-- Activity Types Badges -->
               <div class="mb-4">
                 <h6 class="text-secondary text-uppercase fw-semibold small mb-2">Activity Classifications</h6>
@@ -98,12 +107,26 @@
                   @if (is_array($activity->activity_types))
                     @foreach ($activity->activity_types as $typeKey)
                       <span class="badge text-bg-primary px-3 py-2 fs-6 fw-medium rounded-pill">
-                        <i class="bi bi-tag-fill me-1"></i> {{ $activityTypes[$typeKey] ?? ucfirst($typeKey) }}
+                        <i class="bi bi-grid-fill me-1"></i> {{ $activityTypes[$typeKey] ?? ucfirst($typeKey) }}
                       </span>
                     @endforeach
                   @endif
                 </div>
               </div>
+
+              <!-- Tags Badges -->
+              @if (!empty($activity->tags) && count($activity->tags) > 0)
+                <div class="mb-4">
+                  <h6 class="text-secondary text-uppercase fw-semibold small mb-2">Tags</h6>
+                  <div class="d-flex flex-wrap gap-2">
+                    @foreach ($activity->tags as $tag)
+                      <span class="badge bg-secondary-subtle text-secondary-emphasis border px-3 py-2 fs-6 fw-medium rounded-pill">
+                        <i class="bi bi-tag-fill me-1 text-primary"></i> {{ $tag }}
+                      </span>
+                    @endforeach
+                  </div>
+                </div>
+              @endif
 
               <!-- SDG Goals Badges -->
               @if (!empty($activity->sdg_goals))
@@ -133,8 +156,8 @@
               <!-- Description -->
               <div class="mb-4">
                 <h6 class="text-secondary text-uppercase fw-semibold small mb-2">Description</h6>
-                <div class="p-3 bg-light rounded border text-body" style="white-space: pre-line; line-height: 1.7;">
-                  {{ $activity->description }}
+                <div class="p-3 p-md-4 bg-light rounded border text-body" style="line-height: 1.7;">
+                  {!! $activity->description !!}
                 </div>
               </div>
 

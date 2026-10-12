@@ -125,7 +125,9 @@ class AiService
                     'success' => true,
                     'provider' => $provider,
                     'title' => $result['title'],
+                    'intro' => $result['intro'] ?? null,
                     'description' => $result['description'],
+                    'tags' => $result['tags'] ?? [],
                     'sdg_ids' => $sdgIds,
                     'activity_types' => $result['activity_types'] ?? ['seminars'],
                     'reasons' => $result['reasons'] ?? [],
@@ -144,7 +146,9 @@ class AiService
             'success' => true,
             'provider' => $provider.' (Heuristic Fallback)',
             'title' => $heuristic['title'],
+            'intro' => $heuristic['intro'],
             'description' => $heuristic['description'],
+            'tags' => $heuristic['tags'],
             'sdg_ids' => $heuristic['sdg_ids'],
             'activity_types' => $heuristic['activity_types'],
             'reasons' => $heuristic['reasons'],
@@ -505,20 +509,27 @@ Source Information:
 Valid Activity Types (choose 1 to 3 that best match):
 [{$activityTypes}]
 
+Predefined Sustainability Tags (choose relevant ones, or suggest custom domain tags):
+[Biodiversity, Campus life, Community, Education, Partnerships, Research]
+
 Available UN Sustainable Development Goals:
 {$goalsList}
 
 Requirements:
 1. "title": Create a compelling, professional, and clear university activity title (between 40 and 100 characters). Avoid generic phrases like "Document Overview".
-2. "description": Write an articulate, comprehensive 2 to 3 paragraph description (150-300 words) summarizing the background, objectives, participants/organizers, core topics addressed, and societal/academic impact.
-3. "activity_types": Select 1 to 3 matching activity types strictly from the provided valid activity types list.
-4. "sdg_ids": Select 1 to 4 relevant UN SDG numbers (integers 1 to 17) directly supported by this activity.
-5. "reasons": Provide a concise 1-sentence justification for each selected SDG goal number key.
+2. "intro": Write a punchy 1 to 2 sentence introductory summary / lead (max 200 characters) capturing the essence of the activity.
+3. "description": Write an articulate, comprehensive 2 to 3 paragraph description (150-300 words) summarizing the background, objectives, participants/organizers, core topics addressed, and societal/academic impact.
+4. "tags": Choose 2 to 4 relevant tags from the Predefined Sustainability Tags list or domain-specific tags.
+5. "activity_types": Select 1 to 3 matching activity types strictly from the provided valid activity types list.
+6. "sdg_ids": Select 1 to 4 relevant UN SDG numbers (integers 1 to 17) directly supported by this activity.
+7. "reasons": Provide a concise 1-sentence justification for each selected SDG goal number key.
 
 Return strictly a valid JSON object in this exact structure:
 {
   "title": "Title here",
+  "intro": "Brief 1-2 sentence introduction summary...",
   "description": "Paragraph 1...\\n\\nParagraph 2...",
+  "tags": ["Research", "Education", "Biodiversity"],
   "activity_types": ["seminars", "research activities"],
   "sdg_ids": [3, 4],
   "reasons": {
@@ -532,7 +543,7 @@ PROMPT;
     /**
      * Parse and validate activity generation response from LLM.
      *
-     * @return array{title: ?string, description: ?string, sdg_ids: list<int>, activity_types: list<string>, reasons: array<int, string>}|null
+     * @return array{title: ?string, intro: ?string, description: ?string, tags: list<string>, sdg_ids: list<int>, activity_types: list<string>, reasons: array<int, string>}|null
      */
     protected function parseActivityGenerationResponse(?string $jsonText): ?array
     {
@@ -553,7 +564,18 @@ PROMPT;
         }
 
         $title = ! empty($data['title']) ? trim((string) $data['title']) : null;
+        $intro = ! empty($data['intro']) ? trim((string) $data['intro']) : null;
         $description = ! empty($data['description']) ? trim((string) $data['description']) : null;
+
+        $rawTags = (array) ($data['tags'] ?? []);
+        $cleanTags = [];
+        foreach ($rawTags as $tag) {
+            $tagStr = trim((string) $tag);
+            if (! empty($tagStr)) {
+                $cleanTags[] = $tagStr;
+            }
+        }
+        $tags = array_values(array_unique($cleanTags));
 
         $validIds = [];
         $rawSdgs = $data['sdg_ids'] ?? $data['suggested_sdgs'] ?? [];
@@ -596,7 +618,9 @@ PROMPT;
 
         return [
             'title' => $title,
+            'intro' => $intro,
             'description' => $description,
+            'tags' => $tags,
             'sdg_ids' => array_values(array_unique($validIds)),
             'activity_types' => $validTypes,
             'reasons' => $reasons,
@@ -873,9 +897,38 @@ PROMPT;
             $detectedTypes = ['seminars'];
         }
 
+        // Derive Intro
+        $intro = Str::limit($description, 180, '...');
+
+        // Derive Tags
+        $detectedTags = [];
+        if (str_contains($lower, 'bio') || str_contains($lower, 'tree') || str_contains($lower, 'environment') || str_contains($lower, 'nature')) {
+            $detectedTags[] = 'Biodiversity';
+        }
+        if (str_contains($lower, 'campus') || str_contains($lower, 'student') || str_contains($lower, 'faculty')) {
+            $detectedTags[] = 'Campus life';
+        }
+        if (str_contains($lower, 'community') || str_contains($lower, 'public') || str_contains($lower, 'society')) {
+            $detectedTags[] = 'Community';
+        }
+        if (str_contains($lower, 'educat') || str_contains($lower, 'learn') || str_contains($lower, 'academic') || str_contains($lower, 'curriculum')) {
+            $detectedTags[] = 'Education';
+        }
+        if (str_contains($lower, 'partner') || str_contains($lower, 'collaborat') || str_contains($lower, 'mou') || str_contains($lower, 'network')) {
+            $detectedTags[] = 'Partnerships';
+        }
+        if (str_contains($lower, 'research') || str_contains($lower, 'study') || str_contains($lower, 'scientific') || str_contains($lower, 'paper')) {
+            $detectedTags[] = 'Research';
+        }
+        if (empty($detectedTags)) {
+            $detectedTags = ['Education', 'Community'];
+        }
+
         return [
             'title' => $title,
+            'intro' => $intro,
             'description' => $description,
+            'tags' => array_values(array_unique($detectedTags)),
             'activity_types' => $detectedTypes,
             'sdg_ids' => $sdgIds,
             'reasons' => $heuristic,

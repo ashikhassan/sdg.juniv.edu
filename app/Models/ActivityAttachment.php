@@ -34,11 +34,17 @@ class ActivityAttachment extends Model
 
     public const TYPE_IMAGE = 'image';
 
+    public const TYPE_REPORT = 'report';
+
+    public const TYPE_OTHER = 'other';
+
     public const TYPES = [
         self::TYPE_PDF => 'PDF Document',
         self::TYPE_DOC => 'Word / Document',
-        self::TYPE_LINK => 'Web Link',
         self::TYPE_IMAGE => 'Image File',
+        self::TYPE_LINK => 'Web Link',
+        self::TYPE_REPORT => 'Report / Publication',
+        self::TYPE_OTHER => 'Other Evidence',
     ];
 
     /**

@@ -93,6 +93,7 @@ class ActivityController extends Controller
     {
         return view('admin.activity.create', [
             'activityTypes' => Activity::ACTIVITY_TYPES,
+            'predefinedTags' => Activity::PREDEFINED_TAGS,
             'statuses' => Activity::STATUSES,
             'allSdgs' => SdgGoals::all(),
         ]);
@@ -109,8 +110,10 @@ class ActivityController extends Controller
         $activity = new Activity;
         $activity->user_id = $user?->id;
         $activity->title = $validated['title'];
+        $activity->intro = $validated['intro'] ?? null;
         $activity->description = $validated['description'];
         $activity->activity_types = $validated['activity_types'];
+        $activity->tags = ! empty($validated['tags']) ? array_values(array_unique(array_filter($validated['tags']))) : null;
         $activity->sdg_goals = ! empty($validated['sdg_goals']) ? array_values(array_map('intval', $validated['sdg_goals'])) : null;
         $activity->evidence_url = $validated['evidence_url'] ?? null;
 
@@ -156,6 +159,22 @@ class ActivityController extends Controller
             foreach ((array) $request->input('attachment_urls') as $attachmentUrl) {
                 if ($attachmentUrl) {
                     $this->attachLink($activity, $attachmentUrl);
+                }
+            }
+        }
+
+        // Process dynamic attachments repeater
+        if ($request->has('attachments') && is_array($request->input('attachments'))) {
+            foreach ($request->input('attachments') as $index => $attData) {
+                $type = $attData['type'] ?? ActivityAttachment::TYPE_OTHER;
+                $title = ! empty($attData['title']) ? trim((string) $attData['title']) : null;
+                $url = ! empty($attData['url']) ? trim((string) $attData['url']) : null;
+                $file = $request->file("attachments.{$index}.file");
+
+                if ($file instanceof UploadedFile) {
+                    $this->attachUploadedFile($activity, $file, $title, $type);
+                } elseif (! empty($url)) {
+                    $this->attachLink($activity, $url, $title, $type === 'link' ? ActivityAttachment::TYPE_LINK : $type);
                 }
             }
         }
@@ -223,6 +242,7 @@ class ActivityController extends Controller
         return view('admin.activity.edit', [
             'activity' => $activity,
             'activityTypes' => Activity::ACTIVITY_TYPES,
+            'predefinedTags' => Activity::PREDEFINED_TAGS,
             'statuses' => Activity::STATUSES,
             'allSdgs' => SdgGoals::all(),
         ]);
@@ -243,8 +263,10 @@ class ActivityController extends Controller
         $originalStatus = $activity->status;
 
         $activity->title = $validated['title'];
+        $activity->intro = $validated['intro'] ?? null;
         $activity->description = $validated['description'];
         $activity->activity_types = $validated['activity_types'];
+        $activity->tags = ! empty($validated['tags']) ? array_values(array_unique(array_filter($validated['tags']))) : null;
         $activity->sdg_goals = ! empty($validated['sdg_goals']) ? array_values(array_map('intval', $validated['sdg_goals'])) : null;
         $activity->evidence_url = $validated['evidence_url'] ?? null;
 
@@ -311,6 +333,22 @@ class ActivityController extends Controller
             foreach ((array) $request->input('attachment_urls') as $attachmentUrl) {
                 if ($attachmentUrl) {
                     $this->attachLink($activity, $attachmentUrl);
+                }
+            }
+        }
+
+        // Process dynamic attachments repeater
+        if ($request->has('attachments') && is_array($request->input('attachments'))) {
+            foreach ($request->input('attachments') as $index => $attData) {
+                $type = $attData['type'] ?? ActivityAttachment::TYPE_OTHER;
+                $title = ! empty($attData['title']) ? trim((string) $attData['title']) : null;
+                $url = ! empty($attData['url']) ? trim((string) $attData['url']) : null;
+                $file = $request->file("attachments.{$index}.file");
+
+                if ($file instanceof UploadedFile) {
+                    $this->attachUploadedFile($activity, $file, $title, $type);
+                } elseif (! empty($url)) {
+                    $this->attachLink($activity, $url, $title, $type === 'link' ? ActivityAttachment::TYPE_LINK : $type);
                 }
             }
         }
@@ -436,16 +474,19 @@ class ActivityController extends Controller
     /**
      * Attach an uploaded file to the activity.
      */
-    protected function attachUploadedFile(Activity $activity, UploadedFile $file, ?string $title = null): ActivityAttachment
+    protected function attachUploadedFile(Activity $activity, UploadedFile $file, ?string $title = null, ?string $customType = null): ActivityAttachment
     {
         $mime = (string) $file->getMimeType();
         $extension = strtolower((string) $file->getClientOriginalExtension());
 
-        $type = ActivityAttachment::TYPE_DOC;
-        if (str_contains($mime, 'pdf') || $extension === 'pdf') {
-            $type = ActivityAttachment::TYPE_PDF;
-        } elseif (str_contains($mime, 'image') || in_array($extension, ['jpg', 'jpeg', 'png', 'webp', 'gif'])) {
-            $type = ActivityAttachment::TYPE_IMAGE;
+        $type = $customType;
+        if (empty($type)) {
+            $type = ActivityAttachment::TYPE_DOC;
+            if (str_contains($mime, 'pdf') || $extension === 'pdf') {
+                $type = ActivityAttachment::TYPE_PDF;
+            } elseif (str_contains($mime, 'image') || in_array($extension, ['jpg', 'jpeg', 'png', 'webp', 'gif'])) {
+                $type = ActivityAttachment::TYPE_IMAGE;
+            }
         }
 
         $path = $file->store('activities/attachments', 'public');
@@ -463,14 +504,14 @@ class ActivityController extends Controller
     /**
      * Attach a URL link to the activity.
      */
-    protected function attachLink(Activity $activity, string $url, ?string $title = null): ?ActivityAttachment
+    protected function attachLink(Activity $activity, string $url, ?string $title = null, ?string $customType = null): ?ActivityAttachment
     {
         if (blank($url)) {
             return null;
         }
 
         return $activity->attachments()->create([
-            'type' => ActivityAttachment::TYPE_LINK,
+            'type' => $customType ?: ActivityAttachment::TYPE_LINK,
             'title' => $title ?: parse_url($url, PHP_URL_HOST) ?: 'External Evidence Link',
             'url' => $url,
         ]);
