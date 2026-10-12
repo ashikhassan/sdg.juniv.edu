@@ -37,12 +37,12 @@
     </div>
 
     <!-- 17 SDG Grid -->
-    <div class="row g-2" id="sdgGridContainer">
+    <div class="row g-2 overflow-auto" id="sdgGridContainer" style="max-height: 480px; padding-right: 4px;">
       @foreach ($allSdgs as $sdg)
         @php
           $isSelected = is_array($selectedSdgs) && in_array($sdg['id'], $selectedSdgs);
         @endphp
-        <div class="col-sm-6 col-md-4 col-xl-3">
+        <div class="col-12 col-sm-6 col-lg-12 col-xl-6">
           <div
             class="card h-100 sdg-card border p-2 position-relative {{ $isSelected ? 'border-2 shadow-sm' : '' }}"
             id="sdg_card_{{ $sdg['id'] }}"

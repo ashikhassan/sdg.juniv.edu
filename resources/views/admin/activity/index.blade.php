@@ -7,13 +7,13 @@
     <div class="container-fluid">
       <div class="row align-items-center">
         <div class="col-sm-6">
-          <h1 class="mb-0 fs-3">Activities</h1>
+          <h1 class="mb-0 fs-3">Activities / Programs</h1>
         </div>
         <div class="col-sm-6">
           <nav aria-label="breadcrumb">
             <ol class="breadcrumb float-sm-end mb-0">
               <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Home</a></li>
-              <li class="breadcrumb-item active" aria-current="page">Activities</li>
+              <li class="breadcrumb-item active" aria-current="page">Activities / Programs</li>
             </ol>
           </nav>
         </div>
@@ -53,7 +53,7 @@
             <div class="card-body">
               <div class="d-flex align-items-center justify-content-between">
                 <div>
-                  <p class="text-secondary small text-uppercase fw-semibold mb-1">Total Activities</p>
+                  <p class="text-secondary small text-uppercase fw-semibold mb-1">Total Activities / Programs</p>
                   <h3 class="mb-0 fw-bold">{{ $summary['total'] }}</h3>
                 </div>
                 <div class="rounded-circle p-3 bg-primary-subtle text-primary">
@@ -116,7 +116,7 @@
           <div class="row g-2 align-items-center">
             <div class="col-md-3">
               <h3 class="card-title fw-bold mb-0">
-                <i class="bi bi-list-task me-2 text-primary"></i>Activities Directory
+                <i class="bi bi-list-task me-2 text-primary"></i>Activities / Programs Directory
               </h3>
             </div>
             <div class="col-md-9">
@@ -172,7 +172,7 @@
                 @endif
 
                 <a href="{{ route('activities.create') }}" class="btn btn-primary btn-sm">
-                  <i class="bi bi-plus-lg me-1"></i> Add Activity
+                  <i class="bi bi-plus-lg me-1"></i> Add Activity / Program
                 </a>
               </form>
             </div>

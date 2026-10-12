@@ -51,7 +51,7 @@
                 <a href="#" class="nav-link {{ request()->routeIs('activities.*') || request()->routeIs('activity') || request()->routeIs('events.*') ? 'active' : '' }}">
                   <i class="nav-icon bi bi-calendar-event"></i>
                   <p>
-                    Activities
+                    Activities / Programs
                     <i class="nav-arrow bi bi-chevron-right"></i>
                   </p>
                 </a>
@@ -59,13 +59,13 @@
                   <li class="nav-item">
                     <a href="{{ route('activities.index') }}" class="nav-link {{ request()->routeIs('activities.index') || request()->routeIs('activity') || request()->routeIs('events.index') ? 'active' : '' }}">
                       <i class="nav-icon bi bi-circle"></i>
-                      <p>All Activities</p>
+                      <p>All Activities / Programs</p>
                     </a>
                   </li>
                   <li class="nav-item">
                     <a href="{{ route('activities.create') }}" class="nav-link {{ request()->routeIs('activities.create') || request()->routeIs('events.create') ? 'active' : '' }}">
                       <i class="nav-icon bi bi-circle"></i>
-                      <p>Create Activity</p>
+                      <p>Add Activity / Program</p>
                     </a>
                   </li>
                 </ul>

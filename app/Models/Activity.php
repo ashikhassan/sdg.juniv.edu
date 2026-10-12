@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUniqueStringIds;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -20,7 +21,6 @@ use Illuminate\Support\Str;
     'intro',
     'description',
     'activity_types',
-    'tags',
     'sdg_goals',
     'evidence_url',
     'evidence_file',
@@ -167,10 +167,50 @@ class Activity extends Model
     {
         return [
             'activity_types' => 'array',
-            'tags' => 'array',
             'sdg_goals' => 'array',
             'reviewed_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Tags mapped through activity_tag pivot table.
+     */
+    public function tags(): BelongsToMany
+    {
+        return $this->belongsToMany(Tag::class);
+    }
+
+    /**
+     * Get array of tag names.
+     *
+     * @return list<string>
+     */
+    public function getTagNamesAttribute(): array
+    {
+        return $this->tags->pluck('name')->all();
+    }
+
+    /**
+     * Synchronize tags by names.
+     *
+     * @param  array<string>  $tagNames
+     */
+    public function syncTags(array $tagNames): void
+    {
+        $tagIds = [];
+        foreach ($tagNames as $name) {
+            $name = trim((string) $name);
+            if ($name === '') {
+                continue;
+            }
+            $tag = Tag::firstOrCreate(
+                ['name' => $name],
+                ['slug' => Str::slug($name)]
+            );
+            $tagIds[] = $tag->id;
+        }
+
+        $this->tags()->sync($tagIds);
     }
 
     /**

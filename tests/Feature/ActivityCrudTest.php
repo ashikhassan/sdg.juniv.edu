@@ -31,8 +31,8 @@ class ActivityCrudTest extends TestCase
         $response = $this->actingAs($user)->get(route('activities.index'));
 
         $response->assertStatus(200);
-        $response->assertSee('Activities');
-        $response->assertSee('Add Activity');
+        $response->assertSee('Activities / Programs');
+        $response->assertSee('Add Activity / Program');
         $response->assertSee('Climate Action Workshop 2026');
         $response->assertSee('Workshops');
         $response->assertSee('Seminars');
@@ -120,7 +120,7 @@ class ActivityCrudTest extends TestCase
         $response = $this->actingAs($user)->get(route('activities.show', $activity));
 
         $response->assertStatus(200);
-        $response->assertSee('Activity Details');
+        $response->assertSee('Activity / Program Details');
         $response->assertSee('Innovation Fair 2026');
         $response->assertSee('Fairs');
     }
@@ -300,7 +300,11 @@ class ActivityCrudTest extends TestCase
 
         $activity = Activity::where('title', 'Biodiversity Conservation Forum')->first();
         $this->assertNotNull($activity);
-        $this->assertEquals(['Biodiversity', 'Campus life', 'Research'], $activity->tags);
+        $this->assertEquals(['Biodiversity', 'Campus life', 'Research'], $activity->tags->pluck('name')->all());
+        $this->assertDatabaseHas('tags', ['name' => 'Biodiversity']);
+        $this->assertDatabaseHas('tags', ['name' => 'Campus life']);
+        $this->assertDatabaseHas('tags', ['name' => 'Research']);
+        $this->assertDatabaseCount('activity_tag', 3);
 
         // Verify show page renders intro and tags
         $showResponse = $this->actingAs($user)->get(route('activities.show', $activity));

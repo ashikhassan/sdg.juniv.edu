@@ -7,13 +7,13 @@
     <div class="container-fluid">
       <div class="row align-items-center">
         <div class="col-sm-6">
-          <h1 class="mb-0 fs-3">Activity Details</h1>
+          <h1 class="mb-0 fs-3">Activity / Program Details</h1>
         </div>
         <div class="col-sm-6">
           <nav aria-label="breadcrumb">
             <ol class="breadcrumb float-sm-end mb-0">
               <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Home</a></li>
-              <li class="breadcrumb-item"><a href="{{ route('activities.index') }}">Activities</a></li>
+              <li class="breadcrumb-item"><a href="{{ route('activities.index') }}">Activities / Programs</a></li>
               <li class="breadcrumb-item active" aria-current="page">{{ $activity->id }}</li>
             </ol>
           </nav>
@@ -115,13 +115,13 @@
               </div>
 
               <!-- Tags Badges -->
-              @if (!empty($activity->tags) && count($activity->tags) > 0)
+              @if ($activity->tags && $activity->tags->isNotEmpty())
                 <div class="mb-4">
-                  <h6 class="text-secondary text-uppercase fw-semibold small mb-2">Tags</h6>
+                  <h6 class="text-secondary text-uppercase fw-semibold small mb-2">Activity Tags</h6>
                   <div class="d-flex flex-wrap gap-2">
                     @foreach ($activity->tags as $tag)
                       <span class="badge bg-secondary-subtle text-secondary-emphasis border px-3 py-2 fs-6 fw-medium rounded-pill">
-                        <i class="bi bi-tag-fill me-1 text-primary"></i> {{ $tag }}
+                        <i class="bi bi-tag-fill me-1 text-primary"></i> {{ is_string($tag) ? $tag : $tag->name }}
                       </span>
                     @endforeach
                   </div>

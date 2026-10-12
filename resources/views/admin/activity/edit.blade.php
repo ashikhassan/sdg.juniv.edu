@@ -30,11 +30,12 @@
       font-size: 0.85rem;
       font-weight: 500;
     }
-    .attachment-row {
+    .attachment-card {
       transition: all 0.2s ease-in-out;
+      background-color: #ffffff;
     }
-    .attachment-row:hover {
-      background-color: #f8f9fa;
+    .attachment-card:hover {
+      border-color: #0d6efd !important;
     }
     .deleted-row {
       opacity: 0.5;
@@ -51,13 +52,13 @@
     <div class="container-fluid">
       <div class="row align-items-center">
         <div class="col-sm-6">
-          <h1 class="mb-0 fs-3">Edit Activity</h1>
+          <h1 class="mb-0 fs-3">Edit Activity / Program</h1>
         </div>
         <div class="col-sm-6">
           <nav aria-label="breadcrumb">
             <ol class="breadcrumb float-sm-end mb-0">
               <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Home</a></li>
-              <li class="breadcrumb-item"><a href="{{ route('activities.index') }}">Activities</a></li>
+              <li class="breadcrumb-item"><a href="{{ route('activities.index') }}">Activities / Programs</a></li>
               <li class="breadcrumb-item active" aria-current="page">Edit {{ $activity->id }}</li>
             </ol>
           </nav>
@@ -70,63 +71,68 @@
   <!--begin::App Content-->
   <div class="app-content">
     <div class="container-fluid">
-      <div class="row justify-content-center">
-        <div class="col-lg-10">
 
-          @if ($activity->moderation_comment)
-            <div class="alert alert-warning border-warning shadow-sm mb-4">
-              <div class="d-flex align-items-start">
-                <i class="bi bi-exclamation-triangle-fill fs-3 text-warning-emphasis me-3"></i>
-                <div>
-                  <h5 class="alert-heading fw-bold mb-1">Moderator Review Feedback (Status: {{ $statuses[$activity->status] ?? $activity->status }})</h5>
-                  <p class="mb-0" style="white-space: pre-line;">{{ $activity->moderation_comment }}</p>
-                  @if (! auth()->user()->canModerate())
-                    <div class="small text-secondary mt-2">
-                      <i class="bi bi-info-circle me-1"></i> Saving this form will submit your revisions back to the moderation queue as <strong>Pending</strong>.
-                    </div>
-                  @endif
+      @if ($activity->moderation_comment)
+        <div class="alert alert-warning border-warning shadow-sm mb-4">
+          <div class="d-flex align-items-start">
+            <i class="bi bi-exclamation-triangle-fill fs-3 text-warning-emphasis me-3"></i>
+            <div>
+              <h5 class="alert-heading fw-bold mb-1">Moderator Review Feedback (Status: {{ $statuses[$activity->status] ?? $activity->status }})</h5>
+              <p class="mb-0" style="white-space: pre-line;">{{ $activity->moderation_comment }}</p>
+              @if (! auth()->user()->canModerate())
+                <div class="small text-secondary mt-2">
+                  <i class="bi bi-info-circle me-1"></i> Saving this form will submit your revisions back to the moderation queue as <strong>Pending</strong>.
                 </div>
+              @endif
+            </div>
+          </div>
+        </div>
+      @endif
+
+      @if ($errors->any())
+        <div class="alert alert-danger alert-dismissible fade show shadow-sm mb-4" role="alert">
+          <i class="bi bi-exclamation-triangle-fill me-2"></i>
+          <strong>Please correct the following errors:</strong>
+          <ul class="mb-0 mt-2">
+            @foreach ($errors->all() as $error)
+              <li>{{ $error }}</li>
+            @endforeach
+          </ul>
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+      @endif
+
+      <!-- AI Activity Generator Card & Modal -->
+      @include('admin.activity.partials.ai-generator-modal')
+
+      <form id="activityEditForm" action="{{ route('activities.update', $activity) }}" method="POST" enctype="multipart/form-data">
+        @csrf
+        @method('PUT')
+
+        <div class="row g-4">
+
+          <!-- Left Column (Title, Intro / Summary, Description, Attachments) -->
+          <div class="col-lg-8">
+
+            <div class="card shadow-sm border-0 mb-4">
+              <div class="card-header bg-primary text-white py-3">
+                <h5 class="card-title mb-0 fw-bold">
+                  <i class="bi bi-pencil-square me-2"></i>Edit Activity / Program: {{ $activity->title }}
+                </h5>
               </div>
-            </div>
-          @endif
-
-          @if ($errors->any())
-            <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
-              <i class="bi bi-exclamation-triangle-fill me-2"></i>
-              <strong>Please correct the following errors:</strong>
-              <ul class="mb-0 mt-2">
-                @foreach ($errors->all() as $error)
-                  <li>{{ $error }}</li>
-                @endforeach
-              </ul>
-              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
-          @endif
-
-          <!-- AI Activity Generator Card & Modal -->
-          @include('admin.activity.partials.ai-generator-modal')
-
-          <div class="card shadow-sm border-0 mb-4">
-            <div class="card-header bg-primary text-white py-3">
-              <h4 class="card-title mb-0 fw-bold">
-                <i class="bi bi-pencil-square me-2"></i>Update Activity: {{ $activity->title }}
-              </h4>
-            </div>
-
-            <form id="activityEditForm" action="{{ route('activities.update', $activity) }}" method="POST" enctype="multipart/form-data">
-              @csrf
-              @method('PUT')
               <div class="card-body p-4">
 
-                <!-- Title -->
+                <!-- 1. Activity Title -->
                 <div class="mb-4">
-                  <label for="title" class="form-label fw-semibold">Activity Title <span class="text-danger">*</span></label>
+                  <label for="title" class="form-label fw-semibold">
+                    Activity / Program Title <span class="text-danger">*</span>
+                  </label>
                   <input
                     type="text"
                     id="title"
                     name="title"
                     class="form-control form-control-lg @error('title') is-invalid @enderror"
-                    placeholder="Enter descriptive activity title"
+                    placeholder="Enter descriptive title"
                     value="{{ old('title', $activity->title) }}"
                     required
                   />
@@ -135,17 +141,17 @@
                   @enderror
                 </div>
 
-                <!-- Intro Field -->
+                <!-- 2. Intro / Summary -->
                 <div class="mb-4">
                   <label for="intro" class="form-label fw-semibold">
-                    Introduction / Summary <span class="text-secondary small fw-normal">(Brief 1-2 sentence overview)</span>
+                    Intro / Summary <span class="text-secondary small fw-normal">(1-2 sentences overview)</span>
                   </label>
                   <textarea
                     id="intro"
                     name="intro"
                     rows="2"
                     class="form-control @error('intro') is-invalid @enderror"
-                    placeholder="Brief highlight or executive summary of this activity..."
+                    placeholder="Brief highlight or executive summary of the activity/program..."
                   >{{ old('intro', $activity->intro) }}</textarea>
                   <div class="form-text">A concise introduction displayed on highlights, overview cards, and search results.</div>
                   @error('intro')
@@ -153,75 +159,7 @@
                   @enderror
                 </div>
 
-                <!-- Tags (Pre-filled + Custom Tags) -->
-                <div class="mb-4">
-                  <label class="form-label fw-semibold d-block">
-                    <i class="bi bi-tags me-1 text-primary"></i> Activity Tags
-                  </label>
-                  <p class="text-secondary small mb-2">
-                    Click any pre-filled thematic tags below to select/unselect, or add your own custom tags.
-                  </p>
-                  @php
-                    $savedTags = (array) old('tags', $activity->tags ?? []);
-                  @endphp
-                  <!-- Predefined tags pills -->
-                  <div class="d-flex flex-wrap gap-2 align-items-center mb-2" id="predefinedTagsContainer">
-                    @foreach ($predefinedTags as $pTag)
-                      @php
-                        $isSelected = in_array($pTag, $savedTags);
-                      @endphp
-                      <label class="btn btn-sm rounded-pill tag-btn px-3 py-1 {{ $isSelected ? 'active btn-primary text-white border-primary' : 'btn-outline-secondary' }}" style="cursor: pointer; user-select: none;">
-                        <input
-                          type="checkbox"
-                          name="tags[]"
-                          value="{{ $pTag }}"
-                          class="d-none tag-checkbox"
-                          {{ $isSelected ? 'checked' : '' }}
-                          onchange="toggleTagPill(this)"
-                        />
-                        <i class="bi {{ $isSelected ? 'bi-check-lg' : 'bi-plus-lg' }} me-1 tag-icon"></i>
-                        <span>{{ $pTag }}</span>
-                      </label>
-                    @endforeach
-                  </div>
-
-                  <!-- Custom Tag Input -->
-                  <div class="row g-2 align-items-center mt-1">
-                    <div class="col-auto">
-                      <div class="input-group input-group-sm" style="max-width: 360px;">
-                        <span class="input-group-text bg-light"><i class="bi bi-plus-lg"></i> Custom Tag</span>
-                        <input
-                          type="text"
-                          id="customTagInput"
-                          class="form-control"
-                          placeholder="e.g. Climate, Youth..."
-                          onkeydown="if(event.key === 'Enter'){ event.preventDefault(); addCustomTag(); }"
-                        />
-                        <button type="button" class="btn btn-outline-primary" id="btnAddCustomTag" onclick="addCustomTag()">
-                          Add
-                        </button>
-                      </div>
-                    </div>
-                    <div class="col-12">
-                      <div id="customTagsList" class="d-flex flex-wrap gap-2 mt-1">
-                        @foreach ($savedTags as $tagItem)
-                          @if (! in_array($tagItem, $predefinedTags))
-                            <span class="badge bg-secondary-subtle text-secondary-emphasis border px-3 py-2 rounded-pill d-inline-flex align-items-center gap-2 custom-tag-badge">
-                              <input type="hidden" name="tags[]" value="{{ $tagItem }}" />
-                              <span>{{ $tagItem }}</span>
-                              <button type="button" class="btn-close btn-close-xs" aria-label="Remove" onclick="this.closest('.custom-tag-badge').remove()"></button>
-                            </span>
-                          @endif
-                        @endforeach
-                      </div>
-                    </div>
-                  </div>
-                  @error('tags')
-                    <div class="text-danger small mt-1">{{ $message }}</div>
-                  @enderror
-                </div>
-
-                <!-- Description with Rich Text Editor -->
+                <!-- 3. Description (Rich Text Editor) -->
                 <div class="mb-4">
                   <label for="description" class="form-label fw-semibold">
                     Description <span class="text-danger">*</span>
@@ -240,83 +178,15 @@
                   @enderror
                 </div>
 
-                <!-- Activity Types (Multiple Checkbox) -->
-                @php
-                  $selectedTypes = old('activity_types', $activity->activity_types ?? []);
-                @endphp
-                <div class="mb-4">
-                  <label class="form-label fw-semibold d-block">
-                    Activity Types (Select Multiple) <span class="text-danger">*</span>
-                  </label>
-                  <p class="text-secondary small mb-2">Check all relevant classifications that apply to this activity.</p>
-                  <div class="row g-2 p-3 bg-light rounded border">
-                    @foreach ($activityTypes as $key => $label)
-                      <div class="col-sm-6 col-md-3">
-                        <div class="form-check">
-                          <input
-                            class="form-check-input"
-                            type="checkbox"
-                            name="activity_types[]"
-                            value="{{ $key }}"
-                            id="type_{{ Str::slug($key) }}"
-                            {{ is_array($selectedTypes) && in_array($key, $selectedTypes) ? 'checked' : '' }}
-                          />
-                          <label class="form-check-label" for="type_{{ Str::slug($key) }}">
-                            {{ $label }}
-                          </label>
-                        </div>
-                      </div>
-                    @endforeach
-                  </div>
-                  @error('activity_types')
-                    <div class="text-danger small mt-1">{{ $message }}</div>
-                  @enderror
-                </div>
-
-                <!-- Sustainable Development Goals (SDG) -->
-                @include('admin.activity.partials.sdg-selector', [
-                  'allSdgs' => $allSdgs,
-                  'selectedSdgs' => old('sdg_goals', $activity->sdg_goals ?? [])
-                ])
-
-                @if (auth()->user()->canModerate())
-                  <!-- Moderator Status Override Panel -->
-                  <div class="card border-warning-subtle bg-warning-subtle mb-4">
-                    <div class="card-body">
-                      <h6 class="fw-bold text-warning-emphasis mb-3">
-                        <i class="bi bi-shield-shaded me-1"></i>Moderation Status & Notes
-                      </h6>
-                      <div class="row g-3">
-                        <div class="col-md-5">
-                          <label class="form-label fw-semibold">Status</label>
-                          <select name="status" class="form-select">
-                            @foreach ($statuses as $statusCode => $statusLabel)
-                              <option value="{{ $statusCode }}" {{ old('status', $activity->status) === $statusCode ? 'selected' : '' }}>
-                                {{ $statusLabel }}
-                              </option>
-                            @endforeach
-                          </select>
-                        </div>
-                        <div class="col-md-7">
-                          <label class="form-label fw-semibold">Moderation Comment</label>
-                          <input
-                            type="text"
-                            name="moderation_comment"
-                            class="form-control"
-                            placeholder="Feedback for user (optional)..."
-                            value="{{ old('moderation_comment', $activity->moderation_comment) }}"
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                @endif
-
-                <!-- Evidence & Attachments Management -->
-                <div class="card border-info-subtle mb-3 shadow-none">
-                  <div class="card-header bg-info-subtle text-info-emphasis py-2 d-flex justify-content-between align-items-center">
+                <!-- 4. Evidence & Attachments (Single Compiled Section with Detailed Attachments) -->
+                <div class="card border shadow-none bg-light-subtle">
+                  <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
                     <div>
-                      <i class="bi bi-shield-check me-2"></i><strong>Evidence & Attachments Management</strong>
+                      <h6 class="fw-bold mb-0 text-dark d-flex align-items-center gap-2">
+                        <i class="bi bi-shield-check text-primary fs-5"></i>
+                        <span>Evidence & Attachments</span>
+                      </h6>
+                      <small class="text-secondary">Manage existing attachments and add new supporting evidence with type & title.</small>
                     </div>
                     <button
                       type="button"
@@ -324,25 +194,25 @@
                       id="btnAddAttachmentRow"
                       onclick="addDynamicAttachmentRow()"
                     >
-                      <i class="bi bi-plus-circle me-1"></i> Add More Attachment
+                      <i class="bi bi-plus-circle me-1"></i> Add Attachment
                     </button>
                   </div>
-                  <div class="card-body">
+                  <div class="card-body p-3">
 
-                    <!-- Existing Attachments List with Instant Removal Flag -->
+                    <!-- Existing Attachments Table -->
                     @if ($activity->attachments->isNotEmpty())
-                      <h6 class="fw-semibold mb-2 d-flex align-items-center justify-content-between">
-                        <span>Existing Attachments ({{ $activity->attachments->count() }})</span>
-                        <small class="text-secondary fw-normal">Select "Remove" on any attachment to delete it on update.</small>
+                      <h6 class="fw-semibold mb-2 d-flex align-items-center justify-content-between small text-secondary text-uppercase">
+                        <span>Current Attachments ({{ $activity->attachments->count() }})</span>
+                        <small class="text-muted fw-normal text-none">Click "Remove" to delete any item upon save.</small>
                       </h6>
                       <div class="table-responsive mb-4">
                         <table class="table table-sm table-bordered align-middle mb-0 bg-white">
                           <thead class="table-light">
                             <tr>
                               <th>Type</th>
-                              <th>Name / Title</th>
-                              <th>File / Target</th>
-                              <th class="text-center" style="width: 140px;">Action</th>
+                              <th>Title / Caption</th>
+                              <th>Target / File</th>
+                              <th class="text-center" style="width: 130px;">Action</th>
                             </tr>
                           </thead>
                           <tbody>
@@ -359,7 +229,7 @@
                                 <td>
                                   @if ($att->isLink())
                                     <a href="{{ $att->url }}" target="_blank" class="small text-decoration-none">
-                                      {{ Str::limit($att->url, 40) }} <i class="bi bi-box-arrow-up-right ms-1"></i>
+                                      {{ Str::limit($att->url, 35) }} <i class="bi bi-box-arrow-up-right ms-1"></i>
                                     </a>
                                   @else
                                     <a href="{{ $att->targetUrl() }}" target="_blank" class="small text-decoration-none">
@@ -395,84 +265,196 @@
                       </div>
                     @endif
 
-                    <!-- Quick Web URL & Multi-file Upload -->
-                    <div class="row g-3 mb-3 pb-3 border-bottom">
-                      <!-- New Web URL -->
-                      <div class="col-md-6">
-                        <label for="evidence_url" class="form-label fw-semibold small">
-                          <i class="bi bi-link-45deg me-1"></i>Add Web Link (Quick Add)
-                        </label>
-                        <input
-                          type="url"
-                          id="evidence_url"
-                          name="evidence_url"
-                          class="form-control form-control-sm @error('evidence_url') is-invalid @enderror"
-                          placeholder="https://example.com/coverage-link"
-                          value="{{ old('evidence_url', $activity->evidence_url) }}"
-                        />
-                        <div class="form-text small">External article, report link, or official publication.</div>
-                        @error('evidence_url')
-                          <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                      </div>
-
-                      <!-- New Multiple Files -->
-                      <div class="col-md-6">
-                        <label for="attachment_files" class="form-label fw-semibold small">
-                          <i class="bi bi-files me-1"></i>Upload New Files (Multiple)
-                        </label>
-                        <input
-                          type="file"
-                          id="attachment_files"
-                          name="attachment_files[]"
-                          class="form-control form-control-sm @error('attachment_files') is-invalid @enderror @error('attachment_files.*') is-invalid @enderror"
-                          accept=".pdf,.doc,.docx,image/png,image/jpeg,image/webp,image/gif"
-                          multiple
-                        />
-                        <div class="form-text small">Upload new <strong>PDF, Word (.doc, .docx)</strong>, or <strong>Images</strong> (Max 15MB each).</div>
-                        @error('attachment_files')
-                          <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                        @error('attachment_files.*')
-                          <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                      </div>
-                    </div>
-
-                    <!-- Dynamic Attachments Repeater Section -->
+                    <!-- Add New Detailed Attachments -->
                     <div class="d-flex justify-content-between align-items-center mb-2">
                       <span class="fw-semibold text-secondary small text-uppercase">
-                        <i class="bi bi-paperclip me-1"></i> Add More Attachments with Specific Types
+                        <i class="bi bi-plus-circle me-1"></i> Add New Attachments
                       </span>
-                      <small class="text-muted">Specify individual attachment title, type, and file or link.</small>
                     </div>
 
-                    <div id="dynamicAttachmentsContainer" class="d-flex flex-column gap-2">
+                    <div id="dynamicAttachmentsContainer" class="d-flex flex-column gap-3">
                       <!-- Dynamic rows will be injected here -->
                     </div>
 
-                    <div id="noAttachmentsNotice" class="text-center py-3 bg-light rounded border border-dashed text-secondary small">
-                      <i class="bi bi-plus-circle-dotted fs-4 d-block mb-1 text-primary"></i>
-                      Click <strong>"Add More Attachment"</strong> to attach additional documents, images, reports, or links with specific types.
+                    <div id="noAttachmentsNotice" class="text-center py-4 bg-white rounded border border-dashed text-secondary small" style="display: none;">
+                      <i class="bi bi-paperclip fs-3 d-block mb-1 text-primary"></i>
+                      No new attachments added. Click <strong>"Add Attachment"</strong> to attach more files or links with specific types.
                     </div>
 
                   </div>
                 </div>
 
               </div>
-              <div class="card-footer bg-light py-3 d-flex justify-content-between align-items-center">
-                <a href="{{ route('activities.index') }}" class="btn btn-outline-secondary">
-                  <i class="bi bi-arrow-left me-1"></i> Back to Activities
-                </a>
-                <button type="submit" class="btn btn-primary px-4">
-                  <i class="bi bi-check-lg me-1"></i> Update Activity
-                </button>
+            </div>
+
+          </div>
+
+          <!-- Right Column (Action / Moderation, Activity Tags, Activity Types, SDG Goals) -->
+          <div class="col-lg-4">
+
+            <!-- Sticky Action & Moderation Panel -->
+            <div class="card shadow-sm border-0 mb-4 sticky-top" style="top: 20px; z-index: 10;">
+              <div class="card-header bg-white py-3 fw-bold text-dark d-flex align-items-center gap-2">
+                <i class="bi bi-send-check text-success"></i>
+                <span>Publishing & Actions</span>
               </div>
-            </form>
+              <div class="card-body p-3">
+
+                @if (auth()->user()->canModerate())
+                  <!-- Moderator Status Override Panel -->
+                  <div class="mb-3 p-2 rounded bg-warning-subtle border border-warning-subtle">
+                    <label class="form-label fw-bold text-warning-emphasis small mb-1">
+                      <i class="bi bi-shield-shaded me-1"></i>Moderation Status
+                    </label>
+                    <select name="status" class="form-select form-select-sm mb-2">
+                      @foreach ($statuses as $statusCode => $statusLabel)
+                        <option value="{{ $statusCode }}" {{ old('status', $activity->status) === $statusCode ? 'selected' : '' }}>
+                          {{ $statusLabel }}
+                        </option>
+                      @endforeach
+                    </select>
+
+                    <label class="form-label fw-semibold text-secondary small mb-1">Moderator Feedback</label>
+                    <input
+                      type="text"
+                      name="moderation_comment"
+                      class="form-control form-control-sm"
+                      placeholder="Comment for user (optional)..."
+                      value="{{ old('moderation_comment', $activity->moderation_comment) }}"
+                    />
+                  </div>
+                @endif
+
+                <div class="d-grid gap-2">
+                  <button type="submit" class="btn btn-primary py-2 fw-semibold">
+                    <i class="bi bi-check-lg me-1"></i> Update Activity / Program
+                  </button>
+                  <a href="{{ route('activities.index') }}" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-arrow-left me-1"></i> Back to All Activities
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <!-- 5. Activity Tags Card (Mapped to Tags Table) -->
+            <div class="card shadow-sm border-0 mb-4">
+              <div class="card-header bg-white py-3">
+                <h6 class="card-title mb-0 fw-bold d-flex align-items-center gap-2">
+                  <i class="bi bi-tags text-primary"></i>
+                  <span>Activity Tags</span>
+                </h6>
+              </div>
+              <div class="card-body p-3">
+                <p class="text-secondary small mb-2">
+                  Click pre-filled thematic tags or add custom keywords.
+                </p>
+
+                @php
+                  $existingTagNames = $activity->tags->pluck('name')->all();
+                  $activeTagNames = (array) old('tags', $existingTagNames);
+                @endphp
+
+                <!-- Predefined Tags Pills -->
+                <div class="d-flex flex-wrap gap-2 align-items-center mb-3" id="predefinedTagsContainer">
+                  @foreach ($predefinedTags as $pTag)
+                    @php
+                      $isSelected = in_array($pTag, $activeTagNames);
+                    @endphp
+                    <label class="btn btn-sm rounded-pill tag-btn px-3 py-1 {{ $isSelected ? 'active btn-primary text-white border-primary' : 'btn-outline-secondary' }}" style="cursor: pointer; user-select: none;">
+                      <input
+                        type="checkbox"
+                        name="tags[]"
+                        value="{{ $pTag }}"
+                        class="d-none tag-checkbox"
+                        {{ $isSelected ? 'checked' : '' }}
+                        onchange="toggleTagPill(this)"
+                      />
+                      <i class="bi {{ $isSelected ? 'bi-check-lg' : 'bi-plus-lg' }} me-1 tag-icon"></i>
+                      <span>{{ $pTag }}</span>
+                    </label>
+                  @endforeach
+                </div>
+
+                <!-- Custom Tag Input -->
+                <label class="form-label small fw-semibold text-secondary mb-1">Add Custom Tag</label>
+                <div class="input-group input-group-sm mb-2">
+                  <input
+                    type="text"
+                    id="customTagInput"
+                    class="form-control"
+                    placeholder="Type tag & press Add..."
+                    onkeydown="if(event.key === 'Enter'){ event.preventDefault(); addCustomTag(); }"
+                  />
+                  <button type="button" class="btn btn-outline-primary" id="btnAddCustomTag" onclick="addCustomTag()">
+                    Add
+                  </button>
+                </div>
+
+                <div id="customTagsList" class="d-flex flex-wrap gap-2">
+                  @foreach ($activeTagNames as $tagItem)
+                    @if (! in_array($tagItem, $predefinedTags))
+                      <span class="badge bg-secondary-subtle text-secondary-emphasis border px-3 py-2 rounded-pill d-inline-flex align-items-center gap-2 custom-tag-badge">
+                        <input type="hidden" name="tags[]" value="{{ $tagItem }}" />
+                        <span>{{ $tagItem }}</span>
+                        <button type="button" class="btn-close btn-close-xs" aria-label="Remove" onclick="this.closest('.custom-tag-badge').remove()"></button>
+                      </span>
+                    @endif
+                  @endforeach
+                </div>
+                @error('tags')
+                  <div class="text-danger small mt-1">{{ $message }}</div>
+                @enderror
+              </div>
+            </div>
+
+            <!-- 6. Activity Types Card -->
+            <div class="card shadow-sm border-0 mb-4">
+              <div class="card-header bg-white py-3">
+                <h6 class="card-title mb-0 fw-bold d-flex align-items-center gap-2">
+                  <i class="bi bi-grid text-primary"></i>
+                  <span>Activity Types <span class="text-danger">*</span></span>
+                </h6>
+              </div>
+              <div class="card-body p-3">
+                @php
+                  $selectedTypes = old('activity_types', $activity->activity_types ?? []);
+                @endphp
+                <p class="text-secondary small mb-2">Select all classifications that apply:</p>
+                <div class="d-flex flex-column gap-2">
+                  @foreach ($activityTypes as $key => $label)
+                    <div class="form-check">
+                      <input
+                        class="form-check-input"
+                        type="checkbox"
+                        name="activity_types[]"
+                        value="{{ $key }}"
+                        id="type_{{ Str::slug($key) }}"
+                        {{ is_array($selectedTypes) && in_array($key, $selectedTypes) ? 'checked' : '' }}
+                      />
+                      <label class="form-check-label small" for="type_{{ Str::slug($key) }}">
+                        {{ $label }}
+                      </label>
+                    </div>
+                  @endforeach
+                </div>
+                @error('activity_types')
+                  <div class="text-danger small mt-2">{{ $message }}</div>
+                @enderror
+              </div>
+            </div>
+
+            <!-- 7. SDG Goals Card -->
+            @include('admin.activity.partials.sdg-selector', [
+              'allSdgs' => $allSdgs,
+              'selectedSdgs' => old('sdg_goals', $activity->sdg_goals ?? [])
+            ])
+
           </div>
 
         </div>
-      </div>
+
+      </form>
+
     </div>
   </div>
   <!--end::App Content-->
@@ -631,17 +613,17 @@
       const title = defaults.title || '';
       const url = defaults.url || '';
 
-      const row = document.createElement('div');
-      row.className = 'card border attachment-row p-3 mb-2 shadow-none bg-white';
-      row.id = `attachment_row_${idx}`;
-      row.innerHTML = `
+      const card = document.createElement('div');
+      card.className = 'card border attachment-card p-3 shadow-none';
+      card.id = `attachment_row_${idx}`;
+      card.innerHTML = `
         <div class="row g-2 align-items-center">
-          <div class="col-md-2">
-            <label class="form-label small fw-semibold text-secondary mb-1">Type</label>
-            <select name="attachments[${idx}][type]" class="form-select form-select-sm attachment-type-select" onchange="handleAttachmentTypeChange(${idx}, this.value)">
-              <option value="pdf" ${type === 'pdf' ? 'selected' : ''}>PDF (.pdf)</option>
-              <option value="doc" ${type === 'doc' ? 'selected' : ''}>Word (.doc, .docx)</option>
-              <option value="image" ${type === 'image' ? 'selected' : ''}>Image (JPG, PNG)</option>
+          <div class="col-md-3">
+            <label class="form-label small fw-semibold text-secondary mb-1">Attachment Type</label>
+            <select name="attachments[${idx}][type]" class="form-select form-select-sm" onchange="handleAttachmentTypeChange(${idx}, this.value)">
+              <option value="pdf" ${type === 'pdf' ? 'selected' : ''}>PDF Document (.pdf)</option>
+              <option value="doc" ${type === 'doc' ? 'selected' : ''}>Word Document (.doc, .docx)</option>
+              <option value="image" ${type === 'image' ? 'selected' : ''}>Image (JPG, PNG, WebP)</option>
               <option value="link" ${type === 'link' ? 'selected' : ''}>Web Link / URL</option>
               <option value="report" ${type === 'report' ? 'selected' : ''}>Report / Publication</option>
               <option value="other" ${type === 'other' ? 'selected' : ''}>Other</option>
@@ -649,9 +631,9 @@
           </div>
           <div class="col-md-4">
             <label class="form-label small fw-semibold text-secondary mb-1">Title / Caption</label>
-            <input type="text" name="attachments[${idx}][title]" class="form-control form-control-sm" placeholder="e.g. Activity Report, Photos..." value="${escapeHtml(title)}" />
+            <input type="text" name="attachments[${idx}][title]" class="form-control form-control-sm" placeholder="e.g. Assessment Report, Photos, Notice" value="${escapeHtml(title)}" />
           </div>
-          <div class="col-md-5" id="attachment_source_${idx}">
+          <div class="col-md-4" id="attachment_source_${idx}">
             ${renderAttachmentSourceInput(idx, type, url)}
           </div>
           <div class="col-md-1 text-end pt-md-3">
@@ -662,7 +644,7 @@
         </div>
       `;
 
-      container.appendChild(row);
+      container.appendChild(card);
     }
 
     function renderAttachmentSourceInput(idx, type, url = '') {
@@ -671,7 +653,7 @@
           <label class="form-label small fw-semibold text-secondary mb-1">Web Link / URL</label>
           <div class="input-group input-group-sm">
             <span class="input-group-text"><i class="bi bi-globe"></i></span>
-            <input type="url" name="attachments[${idx}][url]" class="form-control form-control-sm" placeholder="https://example.com/doc" value="${escapeHtml(url)}" />
+            <input type="url" name="attachments[${idx}][url]" class="form-control form-control-sm" placeholder="https://example.com/coverage" value="${escapeHtml(url)}" />
           </div>
         `;
       }
@@ -682,7 +664,7 @@
       else if (type === 'image') accept = 'image/png,image/jpeg,image/webp,image/gif';
 
       return `
-        <label class="form-label small fw-semibold text-secondary mb-1">Choose File</label>
+        <label class="form-label small fw-semibold text-secondary mb-1">Select File</label>
         <div class="input-group input-group-sm">
           <input type="file" name="attachments[${idx}][file]" class="form-control form-control-sm" accept="${accept}" />
           <button type="button" class="btn btn-outline-secondary btn-sm" title="Clear chosen file" onclick="clearAttachmentFile(this)">

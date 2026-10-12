@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Activity;
 use App\Models\ActivityAttachment;
+use App\Models\Tag;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 
@@ -14,6 +15,7 @@ class ActivitySeeder extends Seeder
      */
     public function run(): void
     {
+        Tag::ensurePredefined();
         $user = User::where('email', 'admin@juniv.edu')->first() ?? User::first() ?? User::factory()->create([
             'name' => 'Admin User',
             'email' => 'admin@juniv.edu',
@@ -89,6 +91,8 @@ class ActivitySeeder extends Seeder
                     $att
                 );
             }
+
+            $activity->syncTags(['Biodiversity', 'Research', 'Campus life']);
         }
     }
 }

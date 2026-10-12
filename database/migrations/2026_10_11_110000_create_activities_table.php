@@ -18,7 +18,6 @@ return new class extends Migration
             $table->text('intro')->nullable();
             $table->text('description');
             $table->json('activity_types');
-            $table->json('tags')->nullable();
             $table->json('sdg_goals')->nullable();
             $table->string('evidence_url', 2048)->nullable();
             $table->string('evidence_file')->nullable();

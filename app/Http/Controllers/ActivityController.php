@@ -7,6 +7,7 @@ use App\Http\Requests\UpdateActivityRequest;
 use App\Models\Activity;
 use App\Models\ActivityAttachment;
 use App\Models\AuditLog;
+use App\Models\Tag;
 use App\Services\AiService;
 use App\Services\DocumentContentExtractor;
 use App\Support\SdgGoals;
@@ -91,9 +92,12 @@ class ActivityController extends Controller
      */
     public function create(): View
     {
+        Tag::ensurePredefined();
+
         return view('admin.activity.create', [
             'activityTypes' => Activity::ACTIVITY_TYPES,
-            'predefinedTags' => Activity::PREDEFINED_TAGS,
+            'predefinedTags' => Tag::PREDEFINED_TAGS,
+            'allTags' => Tag::pluck('name')->all(),
             'statuses' => Activity::STATUSES,
             'allSdgs' => SdgGoals::all(),
         ]);
@@ -113,7 +117,6 @@ class ActivityController extends Controller
         $activity->intro = $validated['intro'] ?? null;
         $activity->description = $validated['description'];
         $activity->activity_types = $validated['activity_types'];
-        $activity->tags = ! empty($validated['tags']) ? array_values(array_unique(array_filter($validated['tags']))) : null;
         $activity->sdg_goals = ! empty($validated['sdg_goals']) ? array_values(array_map('intval', $validated['sdg_goals'])) : null;
         $activity->evidence_url = $validated['evidence_url'] ?? null;
 
@@ -137,6 +140,11 @@ class ActivityController extends Controller
         }
 
         $activity->save();
+
+        // Sync tags with separate tags table
+        if (! empty($validated['tags'])) {
+            $activity->syncTags($validated['tags']);
+        }
 
         // Create attachments in activity_attachments table
         if ($request->hasFile('evidence_file')) {
@@ -216,7 +224,7 @@ class ActivityController extends Controller
      */
     public function show(Activity $activity): View
     {
-        $activity->load(['user', 'reviewer', 'attachments', 'moderationHistories.user']);
+        $activity->load(['user', 'reviewer', 'attachments', 'tags', 'moderationHistories.user']);
 
         return view('admin.activity.show', [
             'activity' => $activity,
@@ -237,12 +245,14 @@ class ActivityController extends Controller
             abort(403, 'Unauthorized access to edit this activity.');
         }
 
-        $activity->load('attachments');
+        Tag::ensurePredefined();
+        $activity->load(['attachments', 'tags']);
 
         return view('admin.activity.edit', [
             'activity' => $activity,
             'activityTypes' => Activity::ACTIVITY_TYPES,
-            'predefinedTags' => Activity::PREDEFINED_TAGS,
+            'predefinedTags' => Tag::PREDEFINED_TAGS,
+            'allTags' => Tag::pluck('name')->all(),
             'statuses' => Activity::STATUSES,
             'allSdgs' => SdgGoals::all(),
         ]);
@@ -266,7 +276,6 @@ class ActivityController extends Controller
         $activity->intro = $validated['intro'] ?? null;
         $activity->description = $validated['description'];
         $activity->activity_types = $validated['activity_types'];
-        $activity->tags = ! empty($validated['tags']) ? array_values(array_unique(array_filter($validated['tags']))) : null;
         $activity->sdg_goals = ! empty($validated['sdg_goals']) ? array_values(array_map('intval', $validated['sdg_goals'])) : null;
         $activity->evidence_url = $validated['evidence_url'] ?? null;
 
@@ -308,6 +317,13 @@ class ActivityController extends Controller
         }
 
         $activity->save();
+
+        // Sync tags with separate tags table
+        if (isset($validated['tags'])) {
+            $activity->syncTags($validated['tags']);
+        } else {
+            $activity->tags()->detach();
+        }
 
         // Handle deleting specific attachments if requested
         if ($request->filled('delete_attachment_ids')) {
