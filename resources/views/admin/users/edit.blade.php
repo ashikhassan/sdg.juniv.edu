@@ -6,147 +6,80 @@
 <main class="app-main">
   <div class="app-content-header">
     <div class="container-fluid">
-      <div class="row align-items-center">
-        <div class="col-sm-6">
-          <h1 class="mb-0 fs-3">Edit User</h1>
+      <div class="form-shell d-flex flex-wrap justify-content-between align-items-end gap-2">
+        <div class="d-flex align-items-center gap-3">
+          <span class="avatar-initials" style="width: 48px; height: 48px; font-size: 1rem;">{{ $user->initials() }}</span>
+          <div>
+            <h1 class="mb-0 fs-3">{{ $user->name }}</h1>
+            <p class="page-subtitle">{{ $user->email }} · joined {{ $user->created_at->format('M d, Y') }}</p>
+          </div>
         </div>
-        <div class="col-sm-6">
-          <nav aria-label="breadcrumb">
-            <ol class="breadcrumb float-sm-end mb-0">
-              <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Home</a></li>
-              <li class="breadcrumb-item"><a href="{{ route('users.index') }}">Users</a></li>
-              <li class="breadcrumb-item active" aria-current="page">Edit #{{ $user->id }}</li>
-            </ol>
-          </nav>
-        </div>
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{{ route('users.index') }}">Users</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Edit</li>
+          </ol>
+        </nav>
       </div>
     </div>
   </div>
 
   <div class="app-content">
     <div class="container-fluid">
-      <div class="row justify-content-center">
-        <div class="col-lg-8">
-
-          @if ($errors->any())
-            <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
-              <i class="bi bi-exclamation-triangle-fill me-2"></i>
-              <strong>Please check the errors below:</strong>
-              <ul class="mb-0 mt-2">
-                @foreach ($errors->all() as $error)
-                  <li>{{ $error }}</li>
-                @endforeach
-              </ul>
-              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
-          @endif
-
-          <div class="card card-soft mb-4">
-            <div class="card-header bg-primary text-white py-3">
-              <h4 class="card-title mb-0 fw-bold">
-                <i class="bi bi-pencil-square me-2"></i>Edit User: {{ $user->name }}
-              </h4>
-            </div>
-
-            <form action="{{ route('users.update', $user) }}" method="POST">
-              @csrf
-              @method('PUT')
-              <div class="card-body p-4">
-
-                <!-- Name -->
-                <div class="mb-3">
-                  <label for="name" class="form-label fw-semibold">Full Name <span class="text-danger">*</span></label>
-                  <input
-                    type="text"
-                    id="name"
-                    name="name"
-                    class="form-control @error('name') is-invalid @enderror"
-                    placeholder="Enter user's name"
-                    value="{{ old('name', $user->name) }}"
-                    required
-                  />
-                  @error('name')
-                    <div class="invalid-feedback">{{ $message }}</div>
-                  @enderror
-                </div>
-
-                <!-- Email -->
-                <div class="mb-3">
-                  <label for="email" class="form-label fw-semibold">Email Address <span class="text-danger">*</span></label>
-                  <input
-                    type="email"
-                    id="email"
-                    name="email"
-                    class="form-control @error('email') is-invalid @enderror"
-                    placeholder="user@juniv.edu"
-                    value="{{ old('email', $user->email) }}"
-                    required
-                  />
-                  @error('email')
-                    <div class="invalid-feedback">{{ $message }}</div>
-                  @enderror
-                </div>
-
-                <!-- Optional Password -->
-                <div class="mb-4">
-                  <label for="password" class="form-label fw-semibold">Password</label>
-                  <input
-                    type="password"
-                    id="password"
-                    name="password"
-                    class="form-control @error('password') is-invalid @enderror"
-                    placeholder="Leave blank to keep current password"
-                  />
-                  <div class="form-text">Only fill this field if you want to reset the user's password.</div>
-                  @error('password')
-                    <div class="invalid-feedback">{{ $message }}</div>
-                  @enderror
-                </div>
-
-                <div class="row g-3">
-                  <!-- Role -->
-                  <div class="col-md-6">
-                    <label for="role" class="form-label fw-semibold">Role <span class="text-danger">*</span></label>
-                    <select id="role" name="role" class="form-select @error('role') is-invalid @enderror" required>
-                      @foreach ($roles as $roleName)
-                        <option value="{{ $roleName }}" {{ old('role', $userRole) === $roleName ? 'selected' : '' }}>
-                          {{ ucfirst($roleName) }}
-                        </option>
-                      @endforeach
-                    </select>
-                    @error('role')
-                      <div class="invalid-feedback">{{ $message }}</div>
-                    @enderror
-                  </div>
-
-                  <!-- Status -->
-                  <div class="col-md-6">
-                    <label for="status" class="form-label fw-semibold">Account Status <span class="text-danger">*</span></label>
-                    <select id="status" name="status" class="form-select @error('status') is-invalid @enderror" required>
-                      @foreach ($statuses as $statusCode => $statusLabel)
-                        <option value="{{ $statusCode }}" {{ old('status', $user->status) === $statusCode ? 'selected' : '' }}>
-                          {{ $statusLabel }}
-                        </option>
-                      @endforeach
-                    </select>
-                    @error('status')
-                      <div class="invalid-feedback">{{ $message }}</div>
-                    @enderror
-                  </div>
-                </div>
-
-              </div>
-              <div class="card-footer bg-body-tertiary py-3 d-flex justify-content-between align-items-center">
-                <a href="{{ route('users.index') }}" class="btn btn-outline-secondary">
-                  <i class="bi bi-arrow-left me-1"></i> Back to Users
-                </a>
-                <button type="submit" class="btn btn-primary px-4">
-                  <i class="bi bi-check-lg me-1"></i> Update User
-                </button>
-              </div>
-            </form>
+      <div class="form-shell">
+        <div class="row g-4">
+          <div class="col-lg-8">
+            @include('admin.users.partials.form')
           </div>
 
+          <div class="col-lg-4">
+            <div class="card card-soft mb-4">
+              <div class="card-header">
+                <h5 class="card-title">Account overview</h5>
+              </div>
+              <div class="card-body">
+                <dl class="row small mb-0">
+                  <dt class="col-6 text-secondary fw-normal">Status</dt>
+                  <dd class="col-6 text-end"><span class="status-pill {{ $user->statusPillClass() }}">{{ $statuses[$user->status] ?? $user->status }}</span></dd>
+                  <dt class="col-6 text-secondary fw-normal">Last sign-in</dt>
+                  <dd class="col-6 text-end">{{ $lastLogin?->created_at->diffForHumans() ?? 'Never' }}</dd>
+                  <dt class="col-6 text-secondary fw-normal">Activities</dt>
+                  <dd class="col-6 text-end fw-semibold">
+                    @if ($user->activities_count > 0)
+                      <a href="{{ route('activities.index', ['search' => $user->name]) }}" class="text-decoration-none">{{ $user->activities_count }}</a>
+                    @else
+                      0
+                    @endif
+                  </dd>
+                </dl>
+                @if ($activityStatusCounts->isNotEmpty())
+                  <div class="d-flex flex-wrap gap-1 mt-2">
+                    @foreach ($activityStatusCounts as $status => $count)
+                      <span class="status-pill status-{{ Str::slug($status) }}">{{ \App\Models\Activity::STATUSES[$status] ?? $status }} · {{ $count }}</span>
+                    @endforeach
+                  </div>
+                @endif
+              </div>
+            </div>
+
+            <div class="card card-soft">
+              <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title">Recent actions</h5>
+                <a href="{{ route('audit-logs.index', ['user_id' => $user->id]) }}" class="small text-decoration-none">All</a>
+              </div>
+              <ul class="mini-timeline mt-2">
+                @forelse ($recentLogs as $log)
+                  <li>
+                    <div class="small">{{ Str::limit($log->description, 80) }}</div>
+                    <div class="media-meta">{{ $log->created_at->diffForHumans() }}</div>
+                  </li>
+                @empty
+                  <li class="small text-secondary">No recorded actions yet.</li>
+                @endforelse
+              </ul>
+            </div>
+          </div>
         </div>
       </div>
     </div>

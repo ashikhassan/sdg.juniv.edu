@@ -36,8 +36,8 @@ return [
     ],
 
     'turnstile' => [
-        'key' => env('TURNSTILE_SITE_KEY', '0x4AAAAAAFUTGnqdijNRxhcD'),
-        'secret' => env('TURNSTILE_SECRET_KEY', '0x4AAAAAAFUTGhEO2mf6LgZqa2C-hMzXzR0'),
+        'key' => env('TURNSTILE_SITE_KEY'),
+        'secret' => env('TURNSTILE_SECRET_KEY'),
         'enabled' => env('TURNSTILE_ENABLED', false),
     ],
 

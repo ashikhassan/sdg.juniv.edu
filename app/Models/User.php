@@ -102,4 +102,26 @@ class User extends Authenticatable
             ->map(fn (string $part): string => mb_strtoupper(mb_substr($part, 0, 1)))
             ->implode('') ?: '?';
     }
+
+    /**
+     * Whether this user is the only active admin, so losing admin rights would lock the system.
+     */
+    public function isLastActiveAdmin(): bool
+    {
+        return $this->isAdmin()
+            && $this->isActive()
+            && static::role('admin')->where('status', self::STATUS_ACTIVE)->count() === 1;
+    }
+
+    /**
+     * Soft badge classes for the account status.
+     */
+    public function statusPillClass(): string
+    {
+        return match ($this->status) {
+            self::STATUS_ACTIVE => 'status-publish',
+            self::STATUS_PENDING => 'status-need-connection',
+            default => 'status-reject',
+        };
+    }
 }

@@ -4,6 +4,8 @@ namespace App\Providers;
 
 use App\Models\Activity;
 use App\Models\User;
+use App\Services\TurnstileService;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -22,6 +24,24 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        View::composer(['admin.login', 'admin.register', 'admin.auth.*'], function (\Illuminate\View\View $view): void {
+            $turnstile = app(TurnstileService::class);
+
+            $view->with([
+                'turnstileEnabled' => $turnstile->isEnabled() && filled($turnstile->getSiteKey()),
+                'turnstileSiteKey' => $turnstile->getSiteKey(),
+                'authStats' => Cache::remember('auth-page-stats', now()->addMinutes(10), fn (): array => [
+                    'published' => Activity::where('status', Activity::STATUS_PUBLISH)->count(),
+                    'goals' => Activity::where('status', Activity::STATUS_PUBLISH)
+                        ->pluck('sdg_goals')
+                        ->flatten()
+                        ->filter()
+                        ->unique()
+                        ->count(),
+                ]),
+            ]);
+        });
+
         View::composer('admin.aside', function (\Illuminate\View\View $view): void {
             $user = auth()->user();
 

@@ -23,6 +23,16 @@ class LoginRequest extends FormRequest
     }
 
     /**
+     * Normalise the email so case and stray spaces don't cause failed sign-ins.
+     */
+    protected function prepareForValidation(): void
+    {
+        if (is_string($this->input('email'))) {
+            $this->merge(['email' => mb_strtolower(trim($this->input('email')))]);
+        }
+    }
+
+    /**
      * Get the validation rules that apply to the request.
      *
      * @return array<string, ValidationRule|array<mixed>|string>
@@ -49,7 +59,19 @@ class LoginRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'cf-turnstile-response' => 'Cloudflare Turnstile verification',
+            'cf-turnstile-response' => 'security check',
+        ];
+    }
+
+    /**
+     * Custom validation messages.
+     *
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'cf-turnstile-response.required' => 'Please complete the security check.',
         ];
     }
 

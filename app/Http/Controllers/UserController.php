@@ -2,12 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreUserRequest;
+use App\Http\Requests\UpdateUserRequest;
 use App\Models\AuditLog;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
-use Illuminate\Validation\Rules\Password;
+use Illuminate\Support\Arr;
 use Illuminate\View\View;
 use Spatie\Permission\Models\Role;
 
@@ -18,13 +19,15 @@ class UserController extends Controller
      */
     public function index(Request $request): View
     {
-        abort_unless($request->user()->can('manage users') || $request->user()->isAdmin(), 403);
+        $this->authorizeManage($request);
 
         $search = $request->string('search')->trim()->value();
         $selectedRole = $request->string('role')->trim()->value();
         $selectedStatus = $request->string('status')->trim()->value();
 
-        $query = User::query()->with('roles')->withCount('activities')->latest();
+        $query = User::query()->with('roles')->withCount('activities')
+            ->orderByRaw('CASE WHEN status = ? THEN 0 ELSE 1 END', [User::STATUS_PENDING])
+            ->latest();
 
         if ($search !== '') {
             $query->where(function ($q) use ($search) {
@@ -41,7 +44,7 @@ class UserController extends Controller
             $query->where('status', $selectedStatus);
         }
 
-        $users = $query->paginate(10)->withQueryString();
+        $users = $query->paginate(15)->withQueryString();
         $roles = Role::pluck('name', 'name')->all();
 
         $summary = [
@@ -68,36 +71,24 @@ class UserController extends Controller
      */
     public function create(Request $request): View
     {
-        abort_unless($request->user()->can('manage users') || $request->user()->isAdmin(), 403);
+        $this->authorizeManage($request);
 
         return view('admin.users.create', [
+            'user' => new User(['status' => User::STATUS_ACTIVE]),
             'roles' => Role::pluck('name', 'name')->all(),
             'statuses' => User::STATUSES,
+            'userRole' => 'user',
         ]);
     }
 
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request): RedirectResponse
+    public function store(StoreUserRequest $request): RedirectResponse
     {
-        abort_unless($request->user()->can('manage users') || $request->user()->isAdmin(), 403);
+        $validated = $request->validated();
 
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
-            'password' => ['required', Password::defaults()],
-            'role' => ['required', 'string', 'exists:roles,name'],
-            'status' => ['required', 'string', Rule::in([User::STATUS_PENDING, User::STATUS_ACTIVE, User::STATUS_SUSPENDED])],
-        ]);
-
-        $user = User::create([
-            'name' => $validated['name'],
-            'email' => $validated['email'],
-            'password' => $validated['password'],
-            'status' => $validated['status'],
-        ]);
-
+        $user = User::create(Arr::only($validated, ['name', 'email', 'password', 'status']));
         $user->syncRoles([$validated['role']]);
 
         AuditLog::record(
@@ -123,40 +114,45 @@ class UserController extends Controller
      */
     public function edit(Request $request, User $user): View
     {
-        abort_unless($request->user()->can('manage users') || $request->user()->isAdmin(), 403);
+        $this->authorizeManage($request);
+
+        $user->loadCount('activities');
 
         return view('admin.users.edit', [
             'user' => $user,
             'roles' => Role::pluck('name', 'name')->all(),
             'statuses' => User::STATUSES,
-            'userRole' => $user->roles->first()?->name ?? 'user',
+            'userRole' => $user->getRoleNames()->first() ?? 'user',
+            'activityStatusCounts' => $user->activities()
+                ->selectRaw('status, COUNT(*) as aggregate')
+                ->groupBy('status')
+                ->pluck('aggregate', 'status'),
+            'recentLogs' => AuditLog::query()
+                ->where('user_id', $user->id)
+                ->latest('id')
+                ->take(6)
+                ->get(),
+            'lastLogin' => AuditLog::query()
+                ->where('user_id', $user->id)
+                ->where('action', 'login')
+                ->latest('id')
+                ->first(),
         ]);
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, User $user): RedirectResponse
+    public function update(UpdateUserRequest $request, User $user): RedirectResponse
     {
-        abort_unless($request->user()->can('manage users') || $request->user()->isAdmin(), 403);
-
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', Rule::unique(User::class)->ignore($user->id)],
-            'password' => ['nullable', Password::defaults()],
-            'role' => ['required', 'string', 'exists:roles,name'],
-            'status' => ['required', 'string', Rule::in([User::STATUS_PENDING, User::STATUS_ACTIVE, User::STATUS_SUSPENDED])],
-        ]);
-
+        $validated = $request->validated();
         $oldStatus = $user->status;
-        $user->name = $validated['name'];
-        $user->email = $validated['email'];
-        $user->status = $validated['status'];
+        $oldRole = $user->getRoleNames()->first();
 
-        if (! empty($validated['password'])) {
+        $user->fill(Arr::only($validated, ['name', 'email', 'status']));
+        if (filled($validated['password'] ?? null)) {
             $user->password = $validated['password'];
         }
-
         $user->save();
         $user->syncRoles([$validated['role']]);
 
@@ -168,9 +164,11 @@ class UserController extends Controller
             properties: [
                 'name' => $user->name,
                 'email' => $user->email,
+                'old_role' => $oldRole,
                 'role' => $validated['role'],
                 'old_status' => $oldStatus,
                 'new_status' => $user->status,
+                'password_reset' => filled($validated['password'] ?? null),
             ],
             user: $request->user(),
         );
@@ -181,36 +179,65 @@ class UserController extends Controller
     }
 
     /**
+     * Activate a pending registration in one click.
+     */
+    public function approve(Request $request, User $user): RedirectResponse
+    {
+        $this->authorizeManage($request);
+
+        if (! $user->isPending()) {
+            return back()->with('error', "{$user->name} is not awaiting approval.");
+        }
+
+        $user->update(['status' => User::STATUS_ACTIVE]);
+
+        AuditLog::record(
+            action: 'user_status_changed',
+            description: "Approved registration for '{$user->name}' (status: pending -> active)",
+            subject: $user,
+            properties: ['old_status' => User::STATUS_PENDING, 'new_status' => User::STATUS_ACTIVE],
+            user: $request->user(),
+        );
+
+        return back()->with('success', "{$user->name} can now sign in.");
+    }
+
+    /**
      * Remove the specified resource from storage.
      */
     public function destroy(Request $request, User $user): RedirectResponse
     {
-        abort_unless($request->user()->can('manage users') || $request->user()->isAdmin(), 403);
+        $this->authorizeManage($request);
 
-        if ($request->user()->id === $user->id) {
-            return redirect()
-                ->route('users.index')
-                ->with('error', 'You cannot delete your own account.');
+        if ($request->user()->is($user)) {
+            return redirect()->route('users.index')->with('error', 'You cannot delete your own account.');
         }
 
-        $userName = $user->name;
-        $userEmail = $user->email;
+        if ($user->isLastActiveAdmin()) {
+            return redirect()->route('users.index')->with('error', 'You cannot delete the only active admin.');
+        }
 
         AuditLog::record(
             action: 'user_deleted',
-            description: "Deleted user '{$userName}' ({$userEmail})",
+            description: "Deleted user '{$user->name}' ({$user->email})",
             subject: $user,
-            properties: [
-                'name' => $userName,
-                'email' => $userEmail,
-            ],
+            properties: ['name' => $user->name, 'email' => $user->email],
             user: $request->user(),
         );
 
+        $userName = $user->name;
         $user->delete();
 
         return redirect()
             ->route('users.index')
-            ->with('success', "User '{$userName}' deleted successfully.");
+            ->with('success', "User '{$userName}' deleted. Their activities were kept without an author.");
+    }
+
+    /**
+     * Only admins (or holders of the "manage users" permission) may manage accounts.
+     */
+    protected function authorizeManage(Request $request): void
+    {
+        abort_unless($request->user()->isAdmin() || $request->user()->can('manage users'), 403);
     }
 }

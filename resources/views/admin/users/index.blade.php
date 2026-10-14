@@ -2,299 +2,209 @@
 
 @section('title', 'Users')
 
+@php
+  $roleTone = ['admin' => 'danger', 'moderator' => 'info', 'user' => 'secondary'];
+  $hasFilters = $search !== '' || $selectedRole !== '' || $selectedStatus !== '';
+@endphp
+
 @section('main')
 <main class="app-main">
-  <!--begin::App Content Header-->
   <div class="app-content-header">
     <div class="container-fluid">
-      <div class="row align-items-center">
-        <div class="col-sm-6">
+      <div class="row align-items-center g-2">
+        <div class="col-sm-7">
           <h1 class="mb-0 fs-3">User Management</h1>
+          <p class="page-subtitle">Approve registrations, assign roles and manage access.</p>
         </div>
-        <div class="col-sm-6">
-          <nav aria-label="breadcrumb">
-            <ol class="breadcrumb float-sm-end mb-0">
-              <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Home</a></li>
-              <li class="breadcrumb-item active" aria-current="page">Users</li>
-            </ol>
-          </nav>
+        <div class="col-sm-5 text-sm-end">
+          <a href="{{ route('users.create') }}" class="btn btn-primary shadow-sm"><i class="bi bi-person-plus me-1"></i> Add User</a>
         </div>
       </div>
     </div>
   </div>
-  <!--end::App Content Header-->
 
-  <!--begin::App Content-->
   <div class="app-content">
     <div class="container-fluid">
 
-      @if (session('success'))
-        <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
-          <i class="bi bi-check-circle-fill me-2"></i> {{ session('success') }}
-          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-      @endif
+      @foreach (['success' => 'check-circle-fill', 'error' => 'exclamation-triangle-fill'] as $flash => $icon)
+        @if (session($flash))
+          <div class="alert alert-{{ $flash === 'error' ? 'danger' : 'success' }} alert-dismissible fade show border-0 shadow-sm" role="alert">
+            <i class="bi bi-{{ $icon }} me-2"></i>{{ session($flash) }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        @endif
+      @endforeach
 
-      @if (session('error'))
-        <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
-          <i class="bi bi-exclamation-triangle-fill me-2"></i> {{ session('error') }}
-          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-      @endif
-
-      <!-- Summary KPI Cards -->
+      {{-- KPIs --}}
       <div class="row g-3 mb-4">
-        <div class="col-md-3 col-sm-6">
-          <div class="card h-100 border-start border-primary border-4 shadow-sm">
-            <div class="card-body">
-              <div class="d-flex align-items-center justify-content-between">
+        @foreach ([
+          ['Total users', $summary['total'], 'people', 'primary', route('users.index')],
+          ['Awaiting approval', $summary['pending'], 'hourglass-split', 'warning', route('users.index', ['status' => 'pending'])],
+          ['Active', $summary['active'], 'person-check', 'success', route('users.index', ['status' => 'active'])],
+          ['Admins / Moderators', $summary['admins'].' / '.$summary['moderators'], 'shield-lock', 'info', route('users.index', ['role' => 'admin'])],
+        ] as [$label, $value, $icon, $tone, $link])
+          <div class="col-xl-3 col-sm-6">
+            <a href="{{ $link }}" class="stat-card">
+              <div class="d-flex justify-content-between align-items-start">
                 <div>
-                  <p class="text-secondary small text-uppercase fw-semibold mb-1">Total Users</p>
-                  <h3 class="mb-0 fw-bold">{{ $summary['total'] }}</h3>
+                  <div class="stat-label">{{ $label }}</div>
+                  <div class="stat-value">{{ $value }}</div>
                 </div>
-                <div class="rounded-circle p-3 bg-primary-subtle text-primary">
-                  <i class="bi bi-people fs-4"></i>
-                </div>
+                <span class="stat-icon bg-{{ $tone }}-subtle text-{{ $tone }}-emphasis"><i class="bi bi-{{ $icon }}"></i></span>
               </div>
-            </div>
+            </a>
           </div>
-        </div>
-
-        <div class="col-md-3 col-sm-6">
-          <div class="card h-100 border-start border-warning border-4 shadow-sm">
-            <div class="card-body">
-              <div class="d-flex align-items-center justify-content-between">
-                <div>
-                  <p class="text-secondary small text-uppercase fw-semibold mb-1">Pending Approvals</p>
-                  <h3 class="mb-0 fw-bold text-warning">{{ $summary['pending'] }}</h3>
-                </div>
-                <div class="rounded-circle p-3 bg-warning-subtle text-warning">
-                  <i class="bi bi-hourglass-split fs-4"></i>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="col-md-3 col-sm-6">
-          <div class="card h-100 border-start border-success border-4 shadow-sm">
-            <div class="card-body">
-              <div class="d-flex align-items-center justify-content-between">
-                <div>
-                  <p class="text-secondary small text-uppercase fw-semibold mb-1">Active Accounts</p>
-                  <h3 class="mb-0 fw-bold text-success">{{ $summary['active'] }}</h3>
-                </div>
-                <div class="rounded-circle p-3 bg-success-subtle text-success">
-                  <i class="bi bi-person-check fs-4"></i>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="col-md-3 col-sm-6">
-          <div class="card h-100 border-start border-info border-4 shadow-sm">
-            <div class="card-body">
-              <div class="d-flex align-items-center justify-content-between">
-                <div>
-                  <p class="text-secondary small text-uppercase fw-semibold mb-1">Admins / Mods</p>
-                  <h3 class="mb-0 fw-bold text-info">{{ $summary['admins'] }} / {{ $summary['moderators'] }}</h3>
-                </div>
-                <div class="rounded-circle p-3 bg-info-subtle text-info">
-                  <i class="bi bi-shield-lock fs-4"></i>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+        @endforeach
       </div>
 
-      <!-- Users Table Card -->
-      <div class="card shadow-sm mb-4">
-        <div class="card-header bg-body py-3">
-          <div class="row g-2 align-items-center">
-            <div class="col-md-4">
-              <h3 class="card-title fw-bold mb-0">
-                <i class="bi bi-people-fill me-2 text-primary"></i>All Users
-              </h3>
-            </div>
-            <div class="col-md-8">
-              <form method="GET" action="{{ route('users.index') }}" class="d-flex flex-wrap gap-2 justify-content-md-end align-items-center">
-                <!-- Search -->
-                <div class="input-group input-group-sm" style="max-width: 200px;">
-                  <span class="input-group-text"><i class="bi bi-search"></i></span>
-                  <input
-                    type="search"
-                    name="search"
-                    class="form-control"
-                    placeholder="Search name/email..."
-                    value="{{ $search }}"
-                  />
-                </div>
-
-                <!-- Role Filter -->
-                <select name="role" class="form-select form-select-sm" style="max-width: 140px;" onchange="this.form.submit()">
-                  <option value="">All Roles</option>
-                  @foreach ($roles as $roleName)
-                    <option value="{{ $roleName }}" {{ $selectedRole === $roleName ? 'selected' : '' }}>
-                      {{ ucfirst($roleName) }}
-                    </option>
-                  @endforeach
-                </select>
-
-                <!-- Status Filter -->
-                <select name="status" class="form-select form-select-sm" style="max-width: 150px;" onchange="this.form.submit()">
-                  <option value="">All Statuses</option>
-                  @foreach ($statuses as $statusCode => $statusLabel)
-                    <option value="{{ $statusCode }}" {{ $selectedStatus === $statusCode ? 'selected' : '' }}>
-                      {{ $statusLabel }}
-                    </option>
-                  @endforeach
-                </select>
-
-                <button class="btn btn-outline-secondary btn-sm" type="submit">Filter</button>
-
-                @if ($search !== '' || $selectedRole !== '' || $selectedStatus !== '')
-                  <a href="{{ route('users.index') }}" class="btn btn-outline-danger btn-sm" title="Clear Filters">
-                    <i class="bi bi-x-circle"></i> Clear
-                  </a>
-                @endif
-
-                <a href="{{ route('users.create') }}" class="btn btn-primary btn-sm">
-                  <i class="bi bi-person-plus-fill me-1"></i> Add User
-                </a>
-              </form>
+      {{-- Filters --}}
+      <form method="GET" action="{{ route('users.index') }}" class="filter-bar mb-4">
+        <div class="row g-2 align-items-center">
+          <div class="col-lg-5">
+            <div class="input-group">
+              <span class="input-group-text bg-transparent"><i class="bi bi-search"></i></span>
+              <input type="search" name="search" class="form-control" placeholder="Search name or email…" value="{{ $search }}" aria-label="Search users">
             </div>
           </div>
+          <div class="col-sm-6 col-lg-2">
+            <select name="role" class="form-select" onchange="this.form.submit()" aria-label="Filter by role">
+              <option value="">All roles</option>
+              @foreach ($roles as $roleName)
+                <option value="{{ $roleName }}" @selected($selectedRole === $roleName)>{{ ucfirst($roleName) }}</option>
+              @endforeach
+            </select>
+          </div>
+          <div class="col-sm-6 col-lg-3">
+            <select name="status" class="form-select" onchange="this.form.submit()" aria-label="Filter by status">
+              <option value="">All statuses</option>
+              @foreach ($statuses as $statusCode => $statusLabel)
+                <option value="{{ $statusCode }}" @selected($selectedStatus === $statusCode)>{{ $statusLabel }}</option>
+              @endforeach
+            </select>
+          </div>
+          <div class="col-lg-2 d-flex gap-2">
+            <button class="btn btn-primary flex-grow-1" type="submit">Apply</button>
+            @if ($hasFilters)
+              <a href="{{ route('users.index') }}" class="btn btn-light" title="Clear filters"><i class="bi bi-x-lg"></i></a>
+            @endif
+          </div>
         </div>
+      </form>
 
-        <div class="card-body p-0">
-          <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-              <thead>
-                <tr>
-                  <th>User Details</th>
-                  <th>Assigned Role</th>
-                  <th>Account Status</th>
-                  <th>Authored Activities</th>
-                  <th>Joined Date</th>
-                  <th class="text-end" style="min-width: 120px;">Actions</th>
+      {{-- Users table --}}
+      <div class="card card-soft">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead>
+              <tr>
+                <th class="ps-4">User</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th class="text-center">Activities</th>
+                <th>Joined</th>
+                <th class="text-end pe-4">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @forelse ($users as $userItem)
+                @php($role = $userItem->roles->first()?->name ?? 'user')
+                <tr @class(['table-warning' => $userItem->isPending()])>
+                  <td class="ps-4">
+                    <div class="d-flex align-items-center gap-3">
+                      <span class="avatar-initials avatar-lg">{{ $userItem->initials() }}</span>
+                      <div style="min-width: 0;">
+                        <div class="fw-semibold text-body-emphasis">
+                          {{ $userItem->name }}
+                          @if (auth()->user()->is($userItem))
+                            <span class="badge rounded-pill bg-primary-subtle text-primary-emphasis ms-1">You</span>
+                          @endif
+                        </div>
+                        <div class="media-meta text-truncate">{{ $userItem->email }}</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="badge rounded-pill bg-{{ $roleTone[$role] ?? 'secondary' }}-subtle text-{{ $roleTone[$role] ?? 'secondary' }}-emphasis text-capitalize px-3 py-2">{{ $role }}</span>
+                  </td>
+                  <td>
+                    <span class="status-pill {{ $userItem->statusPillClass() }}">{{ $statuses[$userItem->status] ?? ucfirst($userItem->status) }}</span>
+                  </td>
+                  <td class="text-center">
+                    @if ($userItem->activities_count > 0)
+                      <a href="{{ route('activities.index', ['search' => $userItem->name]) }}" class="fw-semibold text-decoration-none">{{ $userItem->activities_count }}</a>
+                    @else
+                      <span class="text-secondary">0</span>
+                    @endif
+                  </td>
+                  <td class="media-meta text-nowrap">{{ $userItem->created_at->format('M d, Y') }}<br>{{ $userItem->created_at->diffForHumans() }}</td>
+                  <td class="text-end pe-4 text-nowrap">
+                    @if ($userItem->isPending())
+                      <form action="{{ route('users.approve', $userItem) }}" method="POST" class="d-inline">
+                        @csrf
+                        @method('PATCH')
+                        <button type="submit" class="btn btn-sm btn-success rounded-pill px-3"><i class="bi bi-check2 me-1"></i>Approve</button>
+                      </form>
+                    @endif
+                    <a href="{{ route('users.edit', $userItem) }}" class="btn btn-sm btn-outline-primary" title="Edit user"><i class="bi bi-pencil"></i></a>
+                    @unless (auth()->user()->is($userItem))
+                      <button type="button" class="btn btn-sm btn-outline-danger" title="Delete user" data-bs-toggle="modal" data-bs-target="#deleteUserModal{{ $userItem->id }}">
+                        <i class="bi bi-trash"></i>
+                      </button>
+                    @endunless
+                  </td>
                 </tr>
-              </thead>
-              <tbody>
-                @forelse ($users as $userItem)
-                  <tr>
-                    <td>
-                      <div class="d-flex align-items-center">
-                        <div class="rounded-circle bg-primary-subtle text-primary fw-bold d-flex align-items-center justify-content-center me-3" style="width: 38px; height: 38px;">
-                          {{ strtoupper(substr($userItem->name, 0, 2)) }}
-                        </div>
-                        <div>
-                          <div class="fw-semibold text-body">{{ $userItem->name }}</div>
-                          <div class="text-secondary small">{{ $userItem->email }}</div>
-                        </div>
-                      </div>
-                    </td>
-                    <td>
-                      @foreach ($userItem->roles as $role)
-                        <span class="badge {{ $role->name === 'admin' ? 'text-bg-danger' : ($role->name === 'moderator' ? 'text-bg-info' : 'text-bg-secondary') }} text-uppercase fw-semibold px-2 py-1">
-                          {{ $role->name }}
-                        </span>
-                      @endforeach
-                    </td>
-                    <td>
-                      @if ($userItem->status === 'active')
-                        <span class="badge text-bg-success"><i class="bi bi-check-circle-fill me-1"></i> Active</span>
-                      @elseif ($userItem->status === 'pending')
-                        <span class="badge text-bg-warning text-body-emphasis"><i class="bi bi-hourglass-split me-1"></i> Pending Approval</span>
-                      @else
-                        <span class="badge text-bg-secondary"><i class="bi bi-slash-circle me-1"></i> Suspended</span>
-                      @endif
-                    </td>
-                    <td>
-                      <span class="badge bg-body-tertiary text-body-emphasis border">
-                        <i class="bi bi-calendar-check me-1 text-primary"></i> {{ $userItem->activities_count }} activities
-                      </span>
-                    </td>
-                    <td class="small text-secondary text-nowrap">
-                      {{ $userItem->created_at->format('M d, Y') }}
-                    </td>
-                    <td class="text-end text-nowrap">
-                      <div class="btn-group btn-group-sm">
-                        <a href="{{ route('users.edit', $userItem) }}" class="btn btn-outline-primary" title="Edit User">
-                          <i class="bi bi-pencil"></i>
-                        </a>
-
-                        @if (auth()->id() !== $userItem->id)
-                          <button
-                            type="button"
-                            class="btn btn-outline-danger"
-                            title="Delete User"
-                            data-bs-toggle="modal"
-                            data-bs-target="#deleteUserModal{{ $userItem->id }}"
-                          >
-                            <i class="bi bi-trash"></i>
-                          </button>
-                        @endif
-                      </div>
-
-                      @if (auth()->id() !== $userItem->id)
-                        <!-- Delete User Modal -->
-                        <div class="modal fade" id="deleteUserModal{{ $userItem->id }}" tabindex="-1" aria-hidden="true">
-                          <div class="modal-dialog modal-dialog-centered">
-                            <div class="modal-content text-start">
-                              <div class="modal-header">
-                                <h5 class="modal-title text-danger">
-                                  <i class="bi bi-exclamation-triangle-fill me-2"></i>Confirm Delete User
-                                </h5>
-                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                              </div>
-                              <div class="modal-body">
-                                <p>Are you sure you want to permanently delete user <strong>"{{ $userItem->name }}"</strong> ({{ $userItem->email }})?</p>
-                                <p class="text-secondary small mb-0">This will remove their permissions and system access.</p>
-                              </div>
-                              <div class="modal-footer">
-                                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
-                                <form action="{{ route('users.destroy', $userItem) }}" method="POST" class="d-inline">
-                                  @csrf
-                                  @method('DELETE')
-                                  <button type="submit" class="btn btn-danger btn-sm">Yes, Delete</button>
-                                </form>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      @endif
-                    </td>
-                  </tr>
-                @empty
-                  <tr>
-                    <td colspan="6" class="text-center py-5 text-secondary">
-                      <i class="bi bi-person-x fs-1 d-block mb-2 text-muted"></i>
-                      <h5>No users found</h5>
-                      <p class="small mb-3">Try adjusting your filters or search terms.</p>
-                    </td>
-                  </tr>
-                @endforelse
-              </tbody>
-            </table>
-          </div>
+              @empty
+                <tr>
+                  <td colspan="6">
+                    <div class="empty-state">
+                      <i class="bi bi-people d-block mb-2"></i>
+                      {{ $hasFilters ? 'No users match these filters.' : 'No users yet.' }}
+                    </div>
+                  </td>
+                </tr>
+              @endforelse
+            </tbody>
+          </table>
         </div>
-
         @if ($users->hasPages())
-          <div class="card-footer bg-body d-flex justify-content-between align-items-center py-3">
-            <small class="text-secondary">
-              Showing {{ $users->firstItem() }} to {{ $users->lastItem() }} of {{ $users->total() }} users
-            </small>
-            <div>
-              {{ $users->links('pagination::bootstrap-5') }}
-            </div>
+          <div class="card-footer d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <small class="text-secondary">Showing {{ $users->firstItem() }}–{{ $users->lastItem() }} of {{ $users->total() }}</small>
+            {{ $users->links('pagination::bootstrap-5') }}
           </div>
         @endif
       </div>
 
+      @foreach ($users as $userItem)
+        @unless (auth()->user()->is($userItem))
+          <div class="modal fade" id="deleteUserModal{{ $userItem->id }}" tabindex="-1" aria-labelledby="deleteUserLabel{{ $userItem->id }}" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+              <div class="modal-content border-0 shadow">
+                <div class="modal-body p-4 text-center">
+                  <span class="stat-icon bg-danger-subtle text-danger mx-auto mb-3" style="width: 56px; height: 56px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 1.5rem;"><i class="bi bi-person-x"></i></span>
+                  <h5 class="fw-bold mb-2" id="deleteUserLabel{{ $userItem->id }}">Delete {{ $userItem->name }}?</h5>
+                  <p class="text-secondary mb-0">
+                    {{ $userItem->email }} will lose access immediately.
+                    @if ($userItem->activities_count > 0)
+                      Their {{ $userItem->activities_count }} {{ Str::plural('activity', $userItem->activities_count) }} will be kept without an author.
+                    @endif
+                    Consider <strong>suspending</strong> instead if they may return.
+                  </p>
+                </div>
+                <div class="modal-footer border-0 justify-content-center pb-4">
+                  <button type="button" class="btn btn-light px-4" data-bs-dismiss="modal">Cancel</button>
+                  <form action="{{ route('users.destroy', $userItem) }}" method="POST">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="btn btn-danger px-4">Delete user</button>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+        @endunless
+      @endforeach
+
     </div>
   </div>
-  <!--end::App Content-->
 </main>
 @endsection

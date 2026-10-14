@@ -3,6 +3,8 @@
 use App\Http\Controllers\ActivityController;
 use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Auth\NewPasswordController;
+use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FrontendController;
@@ -24,7 +26,12 @@ Route::middleware('guest')->group(function () {
     Route::get('/admin/login', [AuthenticatedSessionController::class, 'create']);
 
     Route::get('/register', [RegisteredUserController::class, 'create'])->name('register');
-    Route::post('/register', [RegisteredUserController::class, 'store']);
+    Route::post('/register', [RegisteredUserController::class, 'store'])->middleware('throttle:5,60');
+
+    Route::get('/forgot-password', [PasswordResetLinkController::class, 'create'])->name('password.request');
+    Route::post('/forgot-password', [PasswordResetLinkController::class, 'store'])->middleware('throttle:5,15')->name('password.email');
+    Route::get('/reset-password/{token}', [NewPasswordController::class, 'create'])->name('password.reset');
+    Route::post('/reset-password', [NewPasswordController::class, 'store'])->middleware('throttle:10,15')->name('password.store');
     Route::get('/admin/register', [RegisteredUserController::class, 'create']);
 });
 
@@ -39,7 +46,8 @@ Route::middleware('auth')->group(function () {
     Route::get('activity', [ActivityController::class, 'index'])->name('activity');
 
     // User Management (Admin CRUD)
-    Route::resource('users', UserController::class);
+    Route::patch('users/{user}/approve', [UserController::class, 'approve'])->name('users.approve');
+    Route::resource('users', UserController::class)->except('show');
 
     // Monthly PDF Newsletters (Admin)
     Route::get('newsletters/{newsletter}/pdf', [NewsletterController::class, 'pdf'])->name('newsletters.pdf');
@@ -47,6 +55,7 @@ Route::middleware('auth')->group(function () {
 
     // Audit Trail
     Route::get('audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
+    Route::get('audit-logs/export', [AuditLogController::class, 'export'])->name('audit-logs.export');
 
     // System & AI Settings (Admin)
     Route::get('settings', [SettingController::class, 'index'])->name('settings.index');

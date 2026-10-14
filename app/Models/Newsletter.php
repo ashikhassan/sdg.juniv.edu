@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Database\Factories\NewsletterFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -11,7 +12,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
 
 #[Fillable([
     'title',
@@ -70,20 +70,26 @@ class Newsletter extends Model
     }
 
     /**
+     * Query for published activities of the issue month that are not featured.
+     */
+    public function otherActivitiesQuery(): Builder
+    {
+        return Activity::query()
+            ->publishedInMonth($this->month)
+            ->whereNotIn('activities.id', fn ($sub) => $sub->select('activity_id')
+                ->from('newsletter_featured_activities')
+                ->where('newsletter_id', $this->id));
+    }
+
+    /**
      * Published activities of the issue month that are not featured, listed as links.
      *
      * @return Collection<int, Activity>
      */
     public function otherActivities(): Collection
     {
-        return Activity::query()
-            ->where('status', Activity::STATUS_PUBLISH)
-            ->whereBetween(DB::raw('COALESCE(reviewed_at, created_at)'), [
-                $this->month->copy()->startOfMonth(),
-                $this->month->copy()->endOfMonth(),
-            ])
-            ->whereNotIn('id', $this->featuredActivities()->pluck('activities.id'))
-            ->orderByDesc(DB::raw('COALESCE(reviewed_at, created_at)'))
+        return $this->otherActivitiesQuery()
+            ->orderByRaw(Activity::PUBLISHED_AT_SQL.' DESC')
             ->get();
     }
 

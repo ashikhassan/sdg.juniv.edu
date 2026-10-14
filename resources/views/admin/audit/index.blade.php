@@ -2,301 +2,207 @@
 
 @section('title', 'Audit Trail')
 
+@php
+  $formatValue = fn ($value) => is_array($value) ? json_encode($value, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) : (is_bool($value) ? ($value ? 'yes' : 'no') : (string) ($value ?? '—'));
+@endphp
+
 @section('main')
 <main class="app-main">
-  <!--begin::App Content Header-->
   <div class="app-content-header">
     <div class="container-fluid">
-      <div class="row align-items-center">
-        <div class="col-sm-6">
+      <div class="row align-items-center g-2">
+        <div class="col-sm-7">
           <h1 class="mb-0 fs-3">System Audit Trail</h1>
+          <p class="page-subtitle">Every sign-in, change and moderation decision, newest first.</p>
         </div>
-        <div class="col-sm-6">
-          <nav aria-label="breadcrumb">
-            <ol class="breadcrumb float-sm-end mb-0">
-              <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Home</a></li>
-              <li class="breadcrumb-item active" aria-current="page">Audit Trail</li>
-            </ol>
-          </nav>
+        <div class="col-sm-5 text-sm-end">
+          <a href="{{ route('audit-logs.export', array_filter($filters)) }}" class="btn btn-outline-secondary shadow-sm">
+            <i class="bi bi-download me-1"></i> Export CSV
+          </a>
         </div>
       </div>
     </div>
   </div>
-  <!--end::App Content Header-->
 
-  <!--begin::App Content-->
   <div class="app-content">
     <div class="container-fluid">
 
-      <!-- Summary Metric Cards -->
+      {{-- KPIs --}}
       <div class="row g-3 mb-4">
-        <div class="col-md-3 col-sm-6">
-          <div class="card h-100 border-start border-primary border-4 shadow-sm">
-            <div class="card-body">
-              <div class="d-flex align-items-center justify-content-between">
+        @foreach ([
+          ['Total events', $summary['total'], 'journal-text', 'primary'],
+          ['Today', $summary['today'], 'calendar-day', 'success'],
+          ['Last 7 days', $summary['week'], 'calendar-week', 'info'],
+          ['Active people (7 days)', $summary['actors'], 'people', 'warning'],
+        ] as [$label, $value, $icon, $tone])
+          <div class="col-xl-3 col-sm-6">
+            <div class="stat-card">
+              <div class="d-flex justify-content-between align-items-start">
                 <div>
-                  <p class="text-secondary small text-uppercase fw-semibold mb-1">Total Activities</p>
-                  <h3 class="mb-0 fw-bold">{{ $summary['total'] }}</h3>
+                  <div class="stat-label">{{ $label }}</div>
+                  <div class="stat-value">{{ number_format($value) }}</div>
                 </div>
-                <div class="rounded-circle p-3 bg-primary-subtle text-primary">
-                  <i class="bi bi-clock-history fs-4"></i>
-                </div>
+                <span class="stat-icon bg-{{ $tone }}-subtle text-{{ $tone }}-emphasis"><i class="bi bi-{{ $icon }}"></i></span>
               </div>
             </div>
           </div>
-        </div>
-        <div class="col-md-3 col-sm-6">
-          <div class="card h-100 border-start border-success border-4 shadow-sm">
-            <div class="card-body">
-              <div class="d-flex align-items-center justify-content-between">
-                <div>
-                  <p class="text-secondary small text-uppercase fw-semibold mb-1">Activity Operations</p>
-                  <h3 class="mb-0 fw-bold text-success">{{ $summary['activities'] ?? $summary['events'] }}</h3>
-                </div>
-                <div class="rounded-circle p-3 bg-success-subtle text-success">
-                  <i class="bi bi-calendar-check fs-4"></i>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="col-md-3 col-sm-6">
-          <div class="card h-100 border-start border-info border-4 shadow-sm">
-            <div class="card-body">
-              <div class="d-flex align-items-center justify-content-between">
-                <div>
-                  <p class="text-secondary small text-uppercase fw-semibold mb-1">User Changes</p>
-                  <h3 class="mb-0 fw-bold text-info">{{ $summary['users'] }}</h3>
-                </div>
-                <div class="rounded-circle p-3 bg-info-subtle text-info">
-                  <i class="bi bi-people-fill fs-4"></i>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="col-md-3 col-sm-6">
-          <div class="card h-100 border-start border-secondary border-4 shadow-sm">
-            <div class="card-body">
-              <div class="d-flex align-items-center justify-content-between">
-                <div>
-                  <p class="text-secondary small text-uppercase fw-semibold mb-1">Logins & Sessions</p>
-                  <h3 class="mb-0 fw-bold text-secondary">{{ $summary['logins'] }}</h3>
-                </div>
-                <div class="rounded-circle p-3 bg-secondary-subtle text-secondary">
-                  <i class="bi bi-key-fill fs-4"></i>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+        @endforeach
       </div>
 
-      <!-- Filters Form -->
-      <div class="card shadow-sm mb-4">
-        <div class="card-body">
-          <form method="GET" action="{{ route('audit-logs.index') }}" class="row g-3">
-            <div class="col-md-5">
-              <label for="search" class="form-label small fw-semibold">Search Keywords</label>
-              <div class="input-group">
-                <span class="input-group-text bg-body-tertiary"><i class="bi bi-search"></i></span>
-                <input
-                  type="text"
-                  class="form-control"
-                  id="search"
-                  name="search"
-                  value="{{ $search }}"
-                  placeholder="Search description, user name/email, IP..."
-                />
-              </div>
-            </div>
-
-            <div class="col-md-3">
-              <label for="action" class="form-label small fw-semibold">Action Type</label>
-              <select name="action" id="action" class="form-select">
-                <option value="">All Actions</option>
-                @foreach ($actions as $action)
-                  <option value="{{ $action }}" {{ $selectedAction === $action ? 'selected' : '' }}>
-                    {{ str_replace('_', ' ', ucfirst($action)) }}
-                  </option>
-                @endforeach
-              </select>
-            </div>
-
-            <div class="col-md-3">
-              <label for="user_id" class="form-label small fw-semibold">User</label>
-              <select name="user_id" id="user_id" class="form-select">
-                <option value="">All Users</option>
-                @foreach ($users as $u)
-                  <option value="{{ $u->id }}" {{ $selectedUser == $u->id ? 'selected' : '' }}>
-                    {{ $u->name }} ({{ $u->email }})
-                  </option>
-                @endforeach
-              </select>
-            </div>
-
-            <div class="col-md-1 d-flex align-items-end">
-              <div class="d-flex gap-2 w-100">
-                <button type="submit" class="btn btn-primary w-100" title="Apply filters">
-                  <i class="bi bi-funnel"></i>
-                </button>
-                @if ($search || $selectedAction || $selectedUser)
-                  <a href="{{ route('audit-logs.index') }}" class="btn btn-outline-secondary" title="Reset filters">
-                    <i class="bi bi-arrow-counterclockwise"></i>
-                  </a>
-                @endif
-              </div>
-            </div>
-          </form>
+      {{-- Filters --}}
+      <form method="GET" action="{{ route('audit-logs.index') }}" class="filter-bar mb-3">
+        @if ($filters['category'])
+          <input type="hidden" name="category" value="{{ $filters['category'] }}">
+        @endif
+        <div class="row g-2 align-items-end">
+          <div class="col-lg-3">
+            <label class="form-label small fw-semibold mb-1" for="search">Search</label>
+            <input type="search" name="search" id="search" class="form-control" placeholder="Description, IP, name, email or record ID" value="{{ $filters['search'] }}">
+          </div>
+          <div class="col-sm-6 col-lg-2">
+            <label class="form-label small fw-semibold mb-1" for="action">Action</label>
+            <select name="action" id="action" class="form-select">
+              <option value="">Any action</option>
+              @foreach ($actions as $action)
+                <option value="{{ $action }}" @selected($filters['action'] === $action)>{{ (new \App\Models\AuditLog(['action' => $action]))->actionLabel() }}</option>
+              @endforeach
+            </select>
+          </div>
+          <div class="col-sm-6 col-lg-2">
+            <label class="form-label small fw-semibold mb-1" for="user_id">Person</label>
+            <select name="user_id" id="user_id" class="form-select">
+              <option value="">Anyone</option>
+              @foreach ($users as $u)
+                <option value="{{ $u->id }}" @selected((string) $filters['user_id'] === (string) $u->id)>{{ $u->name }}</option>
+              @endforeach
+            </select>
+          </div>
+          <div class="col-sm-6 col-lg-2">
+            <label class="form-label small fw-semibold mb-1" for="from">From</label>
+            <input type="date" name="from" id="from" class="form-control" value="{{ $filters['from'] }}" max="{{ now()->toDateString() }}">
+          </div>
+          <div class="col-sm-6 col-lg-2">
+            <label class="form-label small fw-semibold mb-1" for="to">To</label>
+            <input type="date" name="to" id="to" class="form-control" value="{{ $filters['to'] }}" max="{{ now()->toDateString() }}">
+          </div>
+          <div class="col-lg-1 d-flex gap-2">
+            <button type="submit" class="btn btn-primary flex-grow-1" title="Apply filters"><i class="bi bi-funnel"></i></button>
+            @if ($hasFilters)
+              <a href="{{ route('audit-logs.index') }}" class="btn btn-light" title="Clear filters"><i class="bi bi-x-lg"></i></a>
+            @endif
+          </div>
         </div>
+      </form>
+
+      {{-- Category chips --}}
+      <div class="d-flex flex-wrap gap-2 mb-4">
+        <a href="{{ route('audit-logs.index', array_filter([...$filters, 'category' => null])) }}" class="filter-chip {{ $filters['category'] === '' ? 'active' : '' }}">All</a>
+        @foreach ($categories as $key => $category)
+          <a href="{{ route('audit-logs.index', array_filter([...$filters, 'category' => $key])) }}" class="filter-chip {{ $filters['category'] === $key ? 'active' : '' }}">{{ $category['label'] }}</a>
+        @endforeach
+        <span class="ms-auto small text-secondary align-self-center">{{ number_format($logs->total()) }} {{ Str::plural('event', $logs->total()) }}</span>
       </div>
 
-      <!-- Activity Logs Table Card -->
-      <div class="card shadow-sm mb-4">
-        <div class="card-header bg-transparent py-3 d-flex align-items-center justify-content-between">
-          <h5 class="card-title mb-0 fw-semibold text-secondary">
-            <i class="bi bi-shield-check me-2 text-primary"></i>Activity Audit Trail Records
-          </h5>
-          <span class="badge bg-body-tertiary text-body-secondary border text-muted">
-            Showing {{ $logs->firstItem() ?? 0 }} - {{ $logs->lastItem() ?? 0 }} of {{ $logs->total() }} entries
-          </span>
-        </div>
-
-        <div class="table-responsive">
-          <table class="table table-hover align-middle mb-0">
-            <thead>
-              <tr>
-                <th scope="col" style="width: 170px;">Date & Time</th>
-                <th scope="col" style="width: 220px;">Actor (User)</th>
-                <th scope="col" style="width: 150px;">Action</th>
-                <th scope="col">Description</th>
-                <th scope="col" style="width: 140px;">IP / Client</th>
-                <th scope="col" class="text-end" style="width: 90px;">Details</th>
-              </tr>
-            </thead>
-            <tbody>
-              @forelse ($logs as $log)
-                <tr>
-                  <td>
-                    <div class="fw-semibold text-body-emphasis">{{ $log->created_at->format('M d, Y') }}</div>
-                    <div class="text-muted small">
-                      <i class="bi bi-clock me-1"></i>{{ $log->created_at->format('h:i:s A') }}
-                      <span class="text-secondary opacity-75">({{ $log->created_at->diffForHumans() }})</span>
-                    </div>
-                  </td>
-                  <td>
-                    @if ($log->user)
-                      <div class="d-flex align-items-center gap-2">
-                        <div class="rounded-circle bg-primary-subtle text-primary p-2 d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
-                          <i class="bi bi-person fw-bold"></i>
-                        </div>
-                        <div>
-                          <div class="fw-semibold text-body-emphasis">{{ $log->user->name }}</div>
-                          <div class="text-muted small">{{ $log->user->email }}</div>
-                        </div>
-                      </div>
-                    @else
-                      <span class="badge text-bg-secondary opacity-75">System / Guest</span>
+      {{-- Log list grouped by day --}}
+      <div class="card card-soft">
+        @forelse ($logs->getCollection()->groupBy(fn ($log) => $log->created_at->toDateString()) as $day => $dayLogs)
+          <div class="px-4 py-2 bg-body-tertiary small fw-semibold text-secondary text-uppercase border-bottom" style="letter-spacing: 0.05em;">
+            {{ \Illuminate\Support\Carbon::parse($day)->isToday() ? 'Today' : (\Illuminate\Support\Carbon::parse($day)->isYesterday() ? 'Yesterday' : \Illuminate\Support\Carbon::parse($day)->format('l, M d, Y')) }}
+          </div>
+          <ul class="media-list">
+            @foreach ($dayLogs as $log)
+              @php
+                [$tone, $icon] = $log->actionTone();
+                $subjectUrl = $log->subjectUrl($existingSubjects);
+              @endphp
+              <li class="align-items-start">
+                <span class="stat-icon bg-{{ $tone }}-subtle text-{{ $tone }}-emphasis flex-shrink-0" style="width: 36px; height: 36px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center;">
+                  <i class="bi {{ $icon }}"></i>
+                </span>
+                <div class="flex-grow-1" style="min-width: 0;">
+                  <div class="d-flex flex-wrap align-items-center gap-2">
+                    <span class="fw-semibold text-body-emphasis">{{ $log->user?->name ?? 'System / guest' }}</span>
+                    <span class="badge rounded-pill bg-{{ $tone }}-subtle text-{{ $tone }}-emphasis">{{ $log->actionLabel() }}</span>
+                  </div>
+                  <div class="small text-body mt-1">{{ $log->description }}</div>
+                  <div class="media-meta mt-1 d-flex flex-wrap gap-3">
+                    <span title="{{ $log->created_at->toDayDateTimeString() }}"><i class="bi bi-clock me-1"></i>{{ $log->created_at->format('h:i A') }}</span>
+                    @if ($log->ip_address)
+                      <span class="font-monospace"><i class="bi bi-hdd-network me-1"></i>{{ $log->ip_address }}</span>
                     @endif
-                  </td>
-                  <td>
-                    <span class="badge {{ $log->actionBadgeClass() }} px-2 py-1 fw-semibold text-uppercase" style="font-size: 0.72rem;">
-                      {{ $log->actionLabel() }}
-                    </span>
-                  </td>
-                  <td>
-                    <div class="text-body-emphasis">{{ $log->description }}</div>
                     @if ($log->subject_type)
-                      <div class="text-secondary small">
-                        Target: <span class="badge bg-body-tertiary text-body-secondary border text-muted">{{ class_basename($log->subject_type) }} #{{ $log->subject_id }}</span>
-                      </div>
+                      @if ($subjectUrl)
+                        <a href="{{ $subjectUrl }}" class="text-decoration-none"><i class="bi bi-link-45deg me-1"></i>{{ class_basename($log->subject_type) }} {{ $log->subject_id }}</a>
+                      @else
+                        <span><i class="bi bi-link-45deg me-1"></i>{{ class_basename($log->subject_type) }} {{ $log->subject_id }} <span class="opacity-75">(removed)</span></span>
+                      @endif
                     @endif
-                  </td>
-                  <td>
-                    <div class="text-body-emphasis small font-monospace">
-                      <i class="bi bi-hdd-network me-1 text-secondary"></i>{{ $log->ip_address ?? 'N/A' }}
-                    </div>
-                  </td>
-                  <td class="text-end">
-                    @if ($log->properties)
-                      <button
-                        type="button"
-                        class="btn btn-sm btn-outline-info"
-                        title="View payload details"
-                        data-bs-toggle="modal"
-                        data-bs-target="#logModal{{ $log->id }}"
-                      >
-                        <i class="bi bi-info-circle"></i>
-                      </button>
-
-                      <!-- Modal for Payload Details -->
-                      <div class="modal fade" id="logModal{{ $log->id }}" tabindex="-1" aria-hidden="true">
-                        <div class="modal-dialog modal-dialog-centered text-start">
-                          <div class="modal-content">
-                            <div class="modal-header bg-body-tertiary">
-                              <h5 class="modal-title fs-6">
-                                <i class="bi bi-journal-code me-2 text-primary"></i>Audit Log Record #{{ $log->id }}
-                              </h5>
-                              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                            </div>
-                            <div class="modal-body p-3">
-                              <div class="mb-2">
-                                <strong>Action:</strong> <span class="badge {{ $log->actionBadgeClass() }}">{{ $log->actionLabel() }}</span>
-                              </div>
-                              <div class="mb-2">
-                                <strong>Description:</strong> {{ $log->description }}
-                              </div>
-                              <div class="mb-2">
-                                <strong>User:</strong> {{ $log->user?->name ?? 'System' }} ({{ $log->user?->email ?? 'N/A' }})
-                              </div>
-                              <div class="mb-2">
-                                <strong>Timestamp:</strong> {{ $log->created_at->format('Y-m-d H:i:s') }}
-                              </div>
-                              <div class="mb-2">
-                                <strong>IP Address:</strong> {{ $log->ip_address ?? 'N/A' }}
-                              </div>
-                              <div class="mb-3">
-                                <strong>User Agent:</strong> <small class="text-muted d-block text-break">{{ $log->user_agent ?? 'N/A' }}</small>
-                              </div>
-                              <div>
-                                <label class="form-label fw-bold mb-1">Properties & Payload:</label>
-                                <pre class="bg-dark text-light p-3 rounded small mb-0" style="max-height: 250px; overflow-y: auto;"><code>{{ json_encode($log->properties, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) }}</code></pre>
-                              </div>
-                            </div>
-                            <div class="modal-footer py-2">
-                              <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    @else
-                      <span class="text-muted small">-</span>
-                    @endif
-                  </td>
-                </tr>
-              @empty
-                <tr>
-                  <td colspan="6" class="text-center py-5 text-secondary">
-                    <i class="bi bi-shield-slash fs-1 d-block mb-2 text-muted"></i>
-                    No audit records match the selected filters.
-                  </td>
-                </tr>
-              @endforelse
-            </tbody>
-          </table>
-        </div>
+                  </div>
+                </div>
+                @if ($log->properties)
+                  <button type="button" class="btn btn-sm btn-light rounded-pill" data-bs-toggle="modal" data-bs-target="#logModal{{ $log->id }}" title="View details">
+                    <i class="bi bi-code-square me-1"></i>Details
+                  </button>
+                @endif
+              </li>
+            @endforeach
+          </ul>
+        @empty
+          <div class="empty-state">
+            <i class="bi bi-journal-x d-block mb-2"></i>
+            {{ $hasFilters ? 'No events match these filters.' : 'No events recorded yet.' }}
+          </div>
+        @endforelse
 
         @if ($logs->hasPages())
-          <div class="card-footer bg-transparent py-3">
-            <div class="d-flex justify-content-center">
-              {{ $logs->links() }}
-            </div>
+          <div class="card-footer d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <small class="text-secondary">Showing {{ $logs->firstItem() }}–{{ $logs->lastItem() }} of {{ number_format($logs->total()) }}</small>
+            {{ $logs->links('pagination::bootstrap-5') }}
           </div>
         @endif
       </div>
 
+      {{-- Detail modals --}}
+      @foreach ($logs as $log)
+        @continue(! $log->properties)
+        <div class="modal fade" id="logModal{{ $log->id }}" tabindex="-1" aria-labelledby="logModalLabel{{ $log->id }}" aria-hidden="true">
+          <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content border-0 shadow">
+              <div class="modal-header border-0">
+                <h5 class="modal-title fs-6" id="logModalLabel{{ $log->id }}">
+                  <i class="bi bi-journal-code me-2 text-primary"></i>{{ $log->actionLabel() }} · event #{{ $log->id }}
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+              </div>
+              <div class="modal-body pt-0">
+                <dl class="row small mb-3">
+                  <dt class="col-sm-3 text-secondary fw-normal">When</dt>
+                  <dd class="col-sm-9">{{ $log->created_at->toDayDateTimeString() }}</dd>
+                  <dt class="col-sm-3 text-secondary fw-normal">Who</dt>
+                  <dd class="col-sm-9">{{ $log->user?->name ?? 'System / guest' }} {{ $log->user ? '· '.$log->user->email : '' }}</dd>
+                  <dt class="col-sm-3 text-secondary fw-normal">Client</dt>
+                  <dd class="col-sm-9 text-break">{{ $log->ip_address ?? '—' }} · {{ Str::limit($log->user_agent, 140) ?: '—' }}</dd>
+                </dl>
+                <table class="table table-sm align-middle small mb-0">
+                  <thead>
+                    <tr><th style="width: 30%;">Field</th><th>Value</th></tr>
+                  </thead>
+                  <tbody>
+                    @foreach ($log->properties as $key => $value)
+                      <tr>
+                        <td class="text-secondary">{{ Str::headline($key) }}</td>
+                        <td class="font-monospace text-break">{{ $formatValue($value) }}</td>
+                      </tr>
+                    @endforeach
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      @endforeach
+
     </div>
   </div>
-  <!--end::App Content-->
 </main>
 @endsection

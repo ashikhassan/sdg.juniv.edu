@@ -4,28 +4,24 @@
 
 @section('main')
 <main class="app-main">
-  <!--begin::App Content Header-->
   <div class="app-content-header">
     <div class="container-fluid">
-      <div class="row align-items-center">
-        <div class="col-sm-6">
-          <h1 class="mb-0 fs-3">Edit Newsletter</h1>
+      <div class="form-shell d-flex flex-wrap justify-content-between align-items-end gap-2">
+        <div>
+          <h1 class="mb-0 fs-3">Edit {{ $newsletter->month->format('F Y') }} Issue</h1>
+          <p class="page-subtitle">Last updated {{ $newsletter->updated_at->diffForHumans() }}. <a href="{{ route('newsletters.pdf', $newsletter) }}" target="_blank" rel="noopener">Preview current PDF</a></p>
         </div>
-        <div class="col-sm-6">
-          <nav aria-label="breadcrumb">
-            <ol class="breadcrumb float-sm-end mb-0">
-              <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Home</a></li>
-              <li class="breadcrumb-item"><a href="{{ route('newsletters.index') }}">Newsletters</a></li>
-              <li class="breadcrumb-item active" aria-current="page">Edit</li>
-            </ol>
-          </nav>
-        </div>
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{{ route('newsletters.index') }}">Newsletters</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Edit</li>
+          </ol>
+        </nav>
       </div>
     </div>
   </div>
-  <!--end::App Content Header-->
 
-  <!--begin::App Content-->
   <div class="app-content">
     <div class="container-fluid">
       <form action="{{ route('newsletters.update', $newsletter) }}" method="POST">
@@ -34,11 +30,10 @@
 
         @include('admin.newsletter.partials.form', [
           'reloadUrl' => route('newsletters.edit', $newsletter),
-          'submitLabel' => 'Update Newsletter',
+          'submitLabel' => 'Save changes',
         ])
       </form>
     </div>
   </div>
-  <!--end::App Content-->
 </main>
 @endsection

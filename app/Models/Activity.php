@@ -6,6 +6,7 @@ use App\Support\HtmlSanitizer;
 use App\Support\SdgGoals;
 use Database\Factories\ActivityFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Concerns\HasUniqueStringIds;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -13,6 +14,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -172,6 +174,24 @@ class Activity extends Model
             'sdg_goals' => 'array',
             'reviewed_at' => 'datetime',
         ];
+    }
+
+    /**
+     * SQL expression for the publication date (approval time, falling back to creation).
+     */
+    public const PUBLISHED_AT_SQL = 'COALESCE(activities.reviewed_at, activities.created_at)';
+
+    /**
+     * Published activities whose publication date falls within the given month.
+     */
+    public function scopePublishedInMonth(Builder $query, Carbon $month): Builder
+    {
+        return $query
+            ->where('activities.status', self::STATUS_PUBLISH)
+            ->whereRaw(self::PUBLISHED_AT_SQL.' BETWEEN ? AND ?', [
+                $month->copy()->startOfMonth(),
+                $month->copy()->endOfMonth(),
+            ]);
     }
 
     /**

@@ -28,12 +28,18 @@ class NewsletterController extends Controller
 
         $newsletters = Newsletter::query()
             ->withCount('featuredActivities')
-            ->with('creator')
+            ->with(['creator', 'featuredActivities.attachments'])
             ->latest('month')
             ->paginate(12);
 
+        $currentMonth = now()->startOfMonth();
+
         return view('admin.newsletter.index', [
             'newsletters' => $newsletters,
+            'otherCounts' => $newsletters->getCollection()
+                ->mapWithKeys(fn (Newsletter $newsletter): array => [$newsletter->id => $newsletter->otherActivitiesQuery()->count()]),
+            'currentMonthIssue' => Newsletter::whereDate('month', $currentMonth->toDateString())->first(),
+            'currentMonthPublished' => Activity::query()->publishedInMonth($currentMonth)->count(),
         ]);
     }
 
@@ -191,18 +197,16 @@ class NewsletterController extends Controller
      */
     protected function candidateActivities(Carbon $month): Collection
     {
-        $publishedAt = DB::raw('COALESCE(reviewed_at, created_at)');
-
         return Activity::query()
             ->where('status', Activity::STATUS_PUBLISH)
             ->select('activities.*')
             ->selectRaw(
-                'CASE WHEN COALESCE(reviewed_at, created_at) BETWEEN ? AND ? THEN 1 ELSE 0 END AS in_month',
+                'CASE WHEN '.Activity::PUBLISHED_AT_SQL.' BETWEEN ? AND ? THEN 1 ELSE 0 END AS in_month',
                 [$month->copy()->startOfMonth(), $month->copy()->endOfMonth()]
             )
-            ->with('tags')
+            ->with(['tags', 'attachments'])
             ->orderByDesc('in_month')
-            ->orderByDesc($publishedAt)
+            ->orderByRaw(Activity::PUBLISHED_AT_SQL.' DESC')
             ->get();
     }
 

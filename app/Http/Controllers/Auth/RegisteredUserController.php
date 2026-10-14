@@ -3,13 +3,10 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Auth\RegisterRequest;
 use App\Models\AuditLog;
 use App\Models\User;
-use App\Rules\TurnstileRule;
-use App\Services\TurnstileService;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 
 class RegisteredUserController extends Controller
@@ -19,30 +16,15 @@ class RegisteredUserController extends Controller
      */
     public function create(): View
     {
-        return view('admin.register', [
-            'turnstileSiteKey' => app(TurnstileService::class)->getSiteKey(),
-            'turnstileEnabled' => app(TurnstileService::class)->isEnabled(),
-        ]);
+        return view('admin.register');
     }
 
     /**
      * Handle an incoming registration request.
      */
-    public function store(Request $request): RedirectResponse
+    public function store(RegisterRequest $request): RedirectResponse
     {
-        $rules = [
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
-            'password' => ['required', 'confirmed', Password::defaults()],
-        ];
-
-        if (app(TurnstileService::class)->isEnabled()) {
-            $rules['cf-turnstile-response'] = ['required', new TurnstileRule];
-        }
-
-        $validated = $request->validate($rules, [], [
-            'cf-turnstile-response' => 'Cloudflare Turnstile verification',
-        ]);
+        $validated = $request->validated();
 
         $user = User::create([
             'name' => $validated['name'],
@@ -63,6 +45,6 @@ class RegisteredUserController extends Controller
 
         return redirect()
             ->route('login')
-            ->with('status', 'Registration successful! Your account is currently pending administrator approval. You will be able to log in once approved.');
+            ->with('status', 'Thanks! Your request was received. You can sign in once an administrator approves your account.');
     }
 }
