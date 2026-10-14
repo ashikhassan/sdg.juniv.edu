@@ -3,111 +3,94 @@
 namespace App\Http\Controllers;
 
 use App\Models\Activity;
+use App\Models\ActivityAttachment;
 use App\Models\Tag;
 use App\Support\SdgGoals;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\View\View;
 
 class FrontendController extends Controller
 {
     /**
-     * Display the public Jahangirnagar University SDG Portal Homepage.
+     * Activity types grouped into the public sections shown on goal pages.
+     *
+     * @var array<string, list<string>>
+     */
+    protected const SECTIONS = [
+        'programs' => ['community engagement', 'training programs', 'workshops'],
+        'research' => ['research activities'],
+        'events' => ['symposiums', 'seminars', 'conferences', 'fairs'],
+    ];
+
+    /**
+     * Sort options for the activity explorer.
+     *
+     * @var array<string, string>
+     */
+    protected const SORTS = [
+        'newest' => 'Newest first',
+        'oldest' => 'Oldest first',
+        'title' => 'Title A–Z',
+    ];
+
+    /**
+     * Public homepage.
      */
     public function index(): View
     {
-        $allSdgs = SdgGoals::all();
-
-        // Get count of published activities per SDG
-        $publishedActivities = Activity::where('status', Activity::STATUS_PUBLISH)
-            ->with(['attachments', 'tags'])
-            ->latest()
-            ->get();
-
-        $sdgCounts = [];
-        foreach ($allSdgs as $id => $sdg) {
-            $count = $publishedActivities->filter(function (Activity $activity) use ($id) {
-                return is_array($activity->sdg_goals) && in_array((int) $id, $activity->sdg_goals);
-            })->count();
-
-            // Default baseline count for demo display if database has few
-            $sdgCounts[$id] = max($count, [
-                1 => 11, 2 => 7, 3 => 24, 4 => 28, 5 => 14, 6 => 19,
-                7 => 11, 8 => 14, 9 => 14, 10 => 9, 11 => 13, 12 => 15,
-                13 => 27, 14 => 19, 15 => 23, 16 => 11, 17 => 11,
-            ][$id] ?? 8);
-        }
-
-        // Summary Matrix counts
-        $totalActivities = $publishedActivities->count();
-        $researchCount = $publishedActivities->filter(fn ($a) => is_array($a->activity_types) && in_array('research activities', $a->activity_types))->count();
-        $communityCount = $publishedActivities->filter(fn ($a) => is_array($a->activity_types) && in_array('community engagement', $a->activity_types))->count();
-
-        $matrix = [
-            'active_goals' => 17,
-            'research_projects' => max(140, $researchCount * 12),
-            'community_initiatives' => max(85, $communityCount * 9),
-            'lives_impacted' => '25,000+',
-        ];
-
-        // Featured strategic university initiatives
-        $featuredInitiatives = $publishedActivities->take(6);
-
-        // Recent peer-reviewed research & evidence
-        $researchActivities = $publishedActivities->filter(function ($a) {
-            return is_array($a->activity_types) && in_array('research activities', $a->activity_types)
-                || $a->attachments->whereIn('type', ['pdf', 'doc', 'report'])->isNotEmpty();
-        })->take(3);
-
-        $tags = Tag::all();
+        $rows = $this->publishedRows();
 
         return view('frontend.index', [
-            'allSdgs' => $allSdgs,
-            'sdgCounts' => $sdgCounts,
-            'matrix' => $matrix,
-            'featuredInitiatives' => $featuredInitiatives,
-            'researchActivities' => $researchActivities,
+            'allSdgs' => SdgGoals::all(),
             'pillars' => SdgGoals::PILLARS,
-            'tags' => $tags,
+            'sdgCounts' => $this->countBySdg($rows),
+            'stats' => [
+                'published' => $rows->count(),
+                'goals' => collect($this->countBySdg($rows))->filter()->count(),
+                'research' => $this->countByType($rows)['research activities'] ?? 0,
+                'community' => $this->countByType($rows)['community engagement'] ?? 0,
+                'evidence' => ActivityAttachment::whereIn('activity_id', $rows->pluck('id'))->count(),
+                'contributors' => $rows->pluck('user_id')->filter()->unique()->count(),
+            ],
+            'featured' => Activity::query()->published()->with(['attachments', 'tags'])->latest()->take(6)->get(),
+            'research' => Activity::query()->published()
+                ->whereJsonContains('activity_types', 'research activities')
+                ->with(['attachments', 'tags'])
+                ->latest()
+                ->take(3)
+                ->get(),
+            'popularTags' => $this->popularTags(10),
             'activityTypes' => Activity::ACTIVITY_TYPES,
         ]);
     }
 
     /**
-     * Display a specific SDG Goal Representation subpage (e.g. SDG 4: Quality Education).
+     * Public page for one SDG goal.
      */
     public function goal(int $id): View
     {
-        $goal = SdgGoals::find($id);
+        $goal = SdgGoals::find($id) ?? abort(404, 'SDG Goal not found.');
 
-        if (! $goal) {
-            abort(404, 'SDG Goal not found.');
-        }
-
-        // Fetch all published activities aligned with this SDG
-        $goalActivities = Activity::where('status', Activity::STATUS_PUBLISH)
-            ->whereJsonContains('sdg_goals', (int) $id)
+        $goalActivities = Activity::query()
+            ->published()
+            ->whereJsonContains('sdg_goals', $id)
             ->with(['attachments', 'tags'])
             ->latest()
             ->get();
 
-        // Categorize into sections
-        $programs = $goalActivities->filter(function ($a) {
-            $types = (array) ($a->activity_types ?? []);
+        $inSection = fn (string $section) => $goalActivities->filter(
+            fn (Activity $activity): bool => array_intersect((array) $activity->activity_types, self::SECTIONS[$section]) !== []
+        );
 
-            return in_array('community engagement', $types) || in_array('training programs', $types) || in_array('workshops', $types);
-        });
-
-        $papers = $goalActivities->filter(function ($a) {
-            $types = (array) ($a->activity_types ?? []);
-
-            return in_array('research activities', $types) || $a->attachments->whereIn('type', ['pdf', 'doc', 'report'])->isNotEmpty();
-        });
-
-        $events = $goalActivities->filter(function ($a) {
-            $types = (array) ($a->activity_types ?? []);
-
-            return in_array('symposiums', $types) || in_array('seminars', $types) || in_array('conferences', $types) || in_array('fairs', $types);
-        });
+        // Goals that most often appear on the same activities as this one.
+        $pairedGoals = $goalActivities
+            ->flatMap(fn (Activity $activity) => (array) $activity->sdg_goals)
+            ->reject(fn ($goalId): bool => (int) $goalId === $id)
+            ->countBy()
+            ->sortDesc()
+            ->take(5);
 
         $allSdgs = SdgGoals::all();
 
@@ -115,108 +98,187 @@ class FrontendController extends Controller
             'goal' => $goal,
             'allSdgs' => $allSdgs,
             'goalActivities' => $goalActivities,
-            'programs' => $programs,
-            'papers' => $papers,
-            'events' => $events,
+            'programs' => $inSection('programs'),
+            'papers' => $inSection('research'),
+            'events' => $inSection('events'),
+            'pairedGoals' => $pairedGoals,
+            'evidenceCount' => $goalActivities->sum(fn (Activity $activity): int => $activity->attachments->count()),
+            'previousGoal' => $allSdgs[$id - 1] ?? null,
+            'nextGoal' => $allSdgs[$id + 1] ?? null,
             'activityTypes' => Activity::ACTIVITY_TYPES,
         ]);
     }
 
     /**
-     * Display the dynamic activities & programs explorer (SDGs-wise, Tag-wise, Event Type-wise).
+     * Activity explorer with SDG, tag, type and keyword filters.
      */
     public function activities(Request $request): View
     {
-        $query = Activity::where('status', Activity::STATUS_PUBLISH)
-            ->with(['attachments', 'tags']);
-
-        $selectedSdg = $request->filled('sdg') ? (int) $request->input('sdg') : null;
-        $selectedTag = $request->filled('tag') ? trim($request->string('tag')->value()) : null;
-        $selectedType = $request->filled('type') ? trim($request->string('type')->value()) : null;
-        $search = $request->filled('search') ? trim($request->string('search')->value()) : null;
-
-        // SDG Filter
-        if ($selectedSdg !== null && $selectedSdg >= 1 && $selectedSdg <= 17) {
-            $query->whereJsonContains('sdg_goals', $selectedSdg);
-        }
-
-        // Tag Filter
-        if (! empty($selectedTag)) {
-            $query->whereHas('tags', function ($q) use ($selectedTag) {
-                $q->where('name', $selectedTag)->orWhere('slug', $selectedTag);
-            });
-        }
-
-        // Activity Type Filter
-        if (! empty($selectedType)) {
-            $query->whereJsonContains('activity_types', $selectedType);
-        }
-
-        // Keyword Search Filter
-        if (! empty($search)) {
-            $query->where(function ($q) use ($search) {
-                $q->where('title', 'like', "%{$search}%")
-                    ->orWhere('intro', 'like', "%{$search}%")
-                    ->orWhere('description', 'like', "%{$search}%");
-            });
-        }
-
-        $activities = $query->latest()->paginate(9)->withQueryString();
-
         $allSdgs = SdgGoals::all();
-        $allTags = Tag::withCount('activities')->get();
         $activityTypes = Activity::ACTIVITY_TYPES;
 
-        // Dynamic counts for each filter category
-        $publishedAll = Activity::where('status', Activity::STATUS_PUBLISH)->with('tags')->get();
+        $selectedSdg = isset($allSdgs[$request->integer('sdg')]) ? $request->integer('sdg') : null;
+        $selectedType = array_key_exists($request->string('type')->value(), $activityTypes) ? $request->string('type')->value() : null;
+        $selectedTag = $request->string('tag')->trim()->limit(50, '')->value() ?: null;
+        $search = $request->string('search')->trim()->limit(100, '')->value() ?: null;
+        $sort = array_key_exists($request->string('sort')->value(), self::SORTS) ? $request->string('sort')->value() : 'newest';
 
-        $sdgCounts = [];
-        foreach ($allSdgs as $id => $sdg) {
-            $sdgCounts[$id] = $publishedAll->filter(fn ($a) => is_array($a->sdg_goals) && in_array((int) $id, $a->sdg_goals))->count();
-        }
+        $activities = Activity::query()
+            ->published()
+            ->with(['attachments', 'tags'])
+            ->when($selectedSdg, fn (Builder $q) => $q->whereJsonContains('sdg_goals', $selectedSdg))
+            ->when($selectedType, fn (Builder $q) => $q->whereJsonContains('activity_types', $selectedType))
+            ->when($selectedTag, fn (Builder $q) => $q->whereHas('tags', fn (Builder $tq) => $tq->where('name', $selectedTag)->orWhere('slug', $selectedTag)))
+            ->when($search, fn (Builder $q) => $q->where(function (Builder $inner) use ($search): void {
+                $inner->where('title', 'like', "%{$search}%")
+                    ->orWhere('intro', 'like', "%{$search}%")
+                    ->orWhere('description', 'like', "%{$search}%")
+                    ->orWhereHas('tags', fn (Builder $tq) => $tq->where('name', 'like', "%{$search}%"));
+            }))
+            ->when($sort === 'newest', fn (Builder $q) => $q->orderByRaw(Activity::PUBLISHED_AT_SQL.' DESC'))
+            ->when($sort === 'oldest', fn (Builder $q) => $q->orderByRaw(Activity::PUBLISHED_AT_SQL.' ASC'))
+            ->when($sort === 'title', fn (Builder $q) => $q->orderBy('title'))
+            ->paginate(12)
+            ->withQueryString();
 
-        $typeCounts = [];
-        foreach ($activityTypes as $typeKey => $label) {
-            $typeCounts[$typeKey] = $publishedAll->filter(fn ($a) => is_array($a->activity_types) && in_array($typeKey, $a->activity_types))->count();
-        }
+        $rows = $this->publishedRows();
 
         return view('frontend.activities', [
             'activities' => $activities,
             'allSdgs' => $allSdgs,
-            'allTags' => $allTags,
+            'allTags' => $this->popularTags(),
             'activityTypes' => $activityTypes,
+            'sorts' => self::SORTS,
             'selectedSdg' => $selectedSdg,
             'selectedTag' => $selectedTag,
             'selectedType' => $selectedType,
             'search' => $search,
-            'sdgCounts' => $sdgCounts,
-            'typeCounts' => $typeCounts,
-            'totalCount' => $publishedAll->count(),
+            'sort' => $sort,
+            'hasFilters' => (bool) ($selectedSdg || $selectedTag || $selectedType || $search),
+            'sdgCounts' => $this->countBySdg($rows),
+            'typeCounts' => $this->countByType($rows),
+            'totalCount' => $rows->count(),
         ]);
     }
 
     /**
-     * Display single public activity / program details.
+     * Public page for a single published activity.
      */
     public function activityShow(Activity $activity): View
     {
-        if ($activity->status !== Activity::STATUS_PUBLISH) {
-            abort(404, 'Activity is not publicly published.');
-        }
+        abort_unless($activity->isPublished(), 404, 'Activity is not publicly published.');
 
         $activity->load(['attachments', 'tags', 'user']);
 
-        $relatedActivities = Activity::where('status', Activity::STATUS_PUBLISH)
-            ->where('id', '!=', $activity->id)
-            ->with(['attachments', 'tags'])
-            ->latest()
-            ->take(3)
-            ->get();
-
         return view('frontend.activity-show', [
             'activity' => $activity,
-            'relatedActivities' => $relatedActivities,
+            'cover' => $activity->coverImage(),
+            'relatedActivities' => $this->relatedTo($activity),
             'activityTypes' => Activity::ACTIVITY_TYPES,
         ]);
+    }
+
+    /**
+     * Lightweight columns of every published activity, used for counters.
+     *
+     * @return Collection<int, Activity>
+     */
+    protected function publishedRows(): Collection
+    {
+        return Activity::query()->published()->get(['id', 'user_id', 'sdg_goals', 'activity_types']);
+    }
+
+    /**
+     * Published activity count per SDG id (1–17).
+     *
+     * @param  Collection<int, Activity>  $rows
+     * @return array<int, int>
+     */
+    protected function countBySdg(Collection $rows): array
+    {
+        $counts = array_fill_keys(array_keys(SdgGoals::all()), 0);
+
+        foreach ($rows as $row) {
+            foreach (array_unique((array) $row->sdg_goals) as $goalId) {
+                if (isset($counts[$goalId])) {
+                    $counts[$goalId]++;
+                }
+            }
+        }
+
+        return $counts;
+    }
+
+    /**
+     * Published activity count per activity type key.
+     *
+     * @param  Collection<int, Activity>  $rows
+     * @return array<string, int>
+     */
+    protected function countByType(Collection $rows): array
+    {
+        return $rows->flatMap(fn (Activity $row) => array_unique((array) $row->activity_types))->countBy()->all();
+    }
+
+    /**
+     * Tags used on published activities, most used first.
+     *
+     * @return \Illuminate\Database\Eloquent\Collection<int, Tag>
+     */
+    protected function popularTags(?int $limit = null): \Illuminate\Database\Eloquent\Collection
+    {
+        return Tag::query()
+            ->withCount(['activities' => fn (Builder $q) => $q->published()])
+            ->get()
+            ->where('activities_count', '>', 0)
+            ->sortByDesc('activities_count')
+            ->when($limit, fn ($tags) => $tags->take($limit))
+            ->values();
+    }
+
+    /**
+     * Up to three published activities sharing the most goals and tags with the given one.
+     *
+     * @return Collection<int, Activity>
+     */
+    protected function relatedTo(Activity $activity): Collection
+    {
+        $goals = array_map('intval', (array) $activity->sdg_goals);
+        $tagIds = $activity->tags->pluck('id')->all();
+
+        $candidates = Activity::query()
+            ->published()
+            ->whereKeyNot($activity->getKey())
+            ->where(function (Builder $q) use ($goals, $tagIds): void {
+                foreach ($goals as $goalId) {
+                    $q->orWhereJsonContains('sdg_goals', $goalId);
+                }
+                if ($tagIds) {
+                    $q->orWhereHas('tags', fn (Builder $tq) => $tq->whereKey($tagIds));
+                }
+            })
+            ->with(['attachments', 'tags'])
+            ->latest()
+            ->take(30)
+            ->get();
+
+        $related = $candidates
+            ->sortByDesc(fn (Activity $candidate): int => count(array_intersect($goals, array_map('intval', (array) $candidate->sdg_goals))) * 2
+                + $candidate->tags->pluck('id')->intersect($tagIds)->count())
+            ->take(3)
+            ->values();
+
+        if ($related->count() < 3) {
+            $related = $related->concat(
+                Activity::query()->published()
+                    ->whereKeyNot([$activity->getKey(), ...$related->modelKeys()])
+                    ->with(['attachments', 'tags'])
+                    ->latest()
+                    ->take(3 - $related->count())
+                    ->get()
+            );
+        }
+
+        return $related;
     }
 }

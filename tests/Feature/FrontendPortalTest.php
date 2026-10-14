@@ -28,16 +28,17 @@ class FrontendPortalTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('Commitment to a');
         $response->assertSee('Sustainable Future');
-        $response->assertSee('JU Sustainability Matrix');
+        $response->assertSee('Published activities');
         $response->assertSee('The 17 Sustainable Development Goals');
         $response->assertSee('No Poverty');
         $response->assertSee('Quality Education');
         $response->assertSee('Peace, Justice and Strong Institutions');
-        $response->assertSee('Campus Wetland & Migratory Birds Sanctuary Protection', false);
+        $response->assertSee('Campus Wetland Protection Initiative');
+        $response->assertDontSee('25,000+');
         $response->assertSee('Submit Your SDG-Aligned Research or Community Project');
     }
 
-    public function test_goal_subpage_renders_targets_and_compliance(): void
+    public function test_goal_subpage_renders_statement_and_aligned_activities(): void
     {
         $activity = Activity::factory()->create([
             'title' => 'Rural High School Digital Literacy Program',
@@ -52,10 +53,9 @@ class FrontendPortalTest extends TestCase
         $response->assertSee('SDG 4');
         $response->assertSee('Quality Education');
         $response->assertSee('Ensure inclusive and equitable quality education');
-        $response->assertSee('Institutional Targets & Compliance Grid', false);
-        $response->assertSee('Target 4.1');
-        $response->assertSee('Target 4.7');
         $response->assertSee('Rural High School Digital Literacy Program');
+        $response->assertSee('Programmes &amp; outreach', false);
+        $response->assertDontSee('Compliance Grid');
     }
 
     public function test_goal_subpage_alias_sdg_route_works(): void
@@ -170,5 +170,53 @@ class FrontendPortalTest extends TestCase
         $response = $this->get(route('frontend.activities.show', $pendingActivity));
 
         $response->assertStatus(404);
+    }
+
+    public function test_homepage_shows_real_counts_without_padding(): void
+    {
+        Activity::factory()->create(['status' => Activity::STATUS_PUBLISH, 'sdg_goals' => [13]]);
+        Activity::factory()->pending()->create(['sdg_goals' => [13]]);
+
+        $response = $this->get(route('home'));
+
+        $response->assertViewHas('sdgCounts', fn (array $counts) => $counts[13] === 1 && $counts[1] === 0);
+        $response->assertViewHas('stats', fn (array $stats) => $stats['published'] === 1 && $stats['goals'] === 1);
+    }
+
+    public function test_activities_explorer_sorts_and_ignores_invalid_filters(): void
+    {
+        Activity::factory()->create(['title' => 'Alpha Workshop', 'status' => Activity::STATUS_PUBLISH]);
+        Activity::factory()->create(['title' => 'Zeta Seminar', 'status' => Activity::STATUS_PUBLISH]);
+
+        $response = $this->get(route('frontend.activities', ['sort' => 'title', 'sdg' => 99, 'type' => 'not-a-type']));
+
+        $response->assertOk();
+        $response->assertSeeInOrder(['Alpha Workshop', 'Zeta Seminar']);
+        $response->assertViewHas('selectedSdg', null);
+        $response->assertViewHas('selectedType', null);
+    }
+
+    public function test_related_activities_prefer_shared_goals(): void
+    {
+        $activity = Activity::factory()->create(['status' => Activity::STATUS_PUBLISH, 'sdg_goals' => [14, 15]]);
+        $sharesBoth = Activity::factory()->create(['title' => 'Shares Both Goals', 'status' => Activity::STATUS_PUBLISH, 'sdg_goals' => [14, 15]]);
+        Activity::factory()->create(['title' => 'Unrelated Newer', 'status' => Activity::STATUS_PUBLISH, 'sdg_goals' => [1]]);
+
+        $response = $this->get(route('frontend.activities.show', $activity));
+
+        $response->assertViewHas('relatedActivities', fn ($related) => $related->first()->is($sharesBoth));
+    }
+
+    public function test_activity_page_exposes_open_graph_metadata(): void
+    {
+        $activity = Activity::factory()->create([
+            'title' => 'Wetland Survey & Bird Count',
+            'intro' => 'Counting migratory birds on campus lakes.',
+            'status' => Activity::STATUS_PUBLISH,
+        ]);
+
+        $this->get(route('frontend.activities.show', $activity))
+            ->assertSee('<meta property="og:title" content="Wetland Survey &amp; Bird Count | Jahangirnagar University SDG Portal">', false)
+            ->assertSee('<meta name="description" content="Counting migratory birds on campus lakes.">', false);
     }
 }

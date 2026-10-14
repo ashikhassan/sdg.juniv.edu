@@ -1,437 +1,198 @@
 @extends('frontend.layouts.app')
 
 @section('title', 'Jahangirnagar University SDG Portal | Commitment to a Sustainable Future')
+@section('meta_description', "Jahangirnagar University's published work toward the 17 UN Sustainable Development Goals: {$stats['published']} ".Str::plural('activity', $stats['published'])." across {$stats['goals']} ".Str::plural('goal', $stats['goals']).'.')
 
 @section('content')
-<!-- Hero Section -->
-<section class="py-5 bg-white border-bottom position-relative overflow-hidden">
-  <div class="container px-lg-5">
+{{-- Hero --}}
+<section class="hero">
+  <span class="sdg-ring hero-wheel d-none d-lg-block" aria-hidden="true"></span>
+  <div class="container position-relative">
     <div class="row align-items-center g-5">
-
-      <!-- Hero Left Column -->
       <div class="col-lg-7">
-        <div class="hero-badge-pill mb-3">
-          <i class="bi bi-shield-check"></i>
-          <span>UN 2030 Agenda Partner &bull; Savar, Dhaka</span>
-        </div>
-
-        <h1 class="display-4 fw-bold mb-3 text-dark font-serif" style="line-height: 1.15;">
-          Commitment to a<br>
-          <span style="color: var(--ju-maroon);">Sustainable Future</span>
-        </h1>
-
-        <p class="lead text-secondary mb-4 fs-6" style="max-width: 580px; line-height: 1.7;">
-          Jahangirnagar University aligns cutting-edge research, campus biodiversity, and academic excellence with the United Nations Sustainable Development Goals 2030 — fostering regenerative scholarship across our <strong>697-acre lush eco-campus</strong>.
+        <span class="eyebrow">Jahangirnagar University · SDG Portal</span>
+        <h1 class="mb-3">Commitment to a <span class="hero-accent">Sustainable Future</span></h1>
+        <p class="fs-5 text-secondary mb-4" style="max-width: 600px;">
+          A public record of the seminars, research, campus initiatives and community work through which Jahangirnagar University contributes to the UN Sustainable Development Goals.
         </p>
-
-        <div class="d-flex flex-wrap gap-3 mb-4">
-          <a href="#sdg-matrix" class="btn btn-ju-primary shadow-sm d-inline-flex align-items-center gap-2">
-            <span>Explore SDG Matrix</span>
-            <i class="bi bi-arrow-down-short fs-5"></i>
-          </a>
-          <a href="{{ route('frontend.activities', ['type' => 'research activities']) }}" class="btn btn-ju-secondary shadow-sm d-inline-flex align-items-center gap-2">
-            <i class="bi bi-journal-text text-secondary"></i>
-            <span>Research Publications</span>
-          </a>
-        </div>
-
-        <div class="d-flex flex-wrap align-items-center gap-4 pt-2 border-top text-secondary small">
-          <div class="d-flex align-items-center gap-2">
-            <i class="bi bi-tree text-success fs-5"></i>
-            <span>297 Protected Campus Wetland Habitat</span>
-          </div>
-          <div class="d-flex align-items-center gap-2">
-            <i class="bi bi-patch-check text-primary fs-5"></i>
-            <span>UGC Declared Center of Excellence</span>
-          </div>
+        <div class="d-flex flex-wrap gap-2">
+          <a href="#goals" class="btn btn-ju"><i class="bi bi-bullseye me-1"></i> Explore the 17 goals</a>
+          <a href="{{ route('frontend.activities') }}" class="btn btn-ju-outline"><i class="bi bi-collection me-1"></i> Browse activities</a>
         </div>
       </div>
 
-      <!-- Hero Right Column: Live Sustainability Matrix Card -->
       <div class="col-lg-5">
-        <div class="matrix-card p-4">
-          <div class="d-flex justify-content-between align-items-center mb-3">
-            <div>
-              <span class="text-uppercase fw-bold text-secondary" style="font-size: 0.72rem; letter-spacing: 0.05em;">Institutional Metrics</span>
-              <h5 class="fw-bold mb-0 text-dark font-serif">JU Sustainability Matrix</h5>
-            </div>
-            <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 small fw-semibold">
-              <i class="bi bi-broadcast me-1"></i>Live Audit {{ date('Y') }}
-            </span>
-          </div>
-
-          <!-- 4 Key Numbers Grid -->
-          <div class="row g-3 py-2">
+        <div class="row g-3">
+          @foreach ([
+            ['Published activities', $stats['published'], 'bi-collection', route('frontend.activities')],
+            ['Goals with activity', $stats['goals'].' / 17', 'bi-bullseye', '#goals'],
+            ['Research activities', $stats['research'], 'bi-journal-text', route('frontend.activities', ['type' => 'research activities'])],
+            ['Evidence files & links', $stats['evidence'], 'bi-paperclip', route('frontend.activities')],
+          ] as [$label, $value, $icon, $link])
             <div class="col-6">
-              <div class="p-3 rounded bg-light border">
-                <div class="d-flex justify-content-between align-items-center text-secondary small mb-1">
-                  <span>TARGETS</span>
-                  <i class="bi bi-flag-fill text-danger"></i>
-                </div>
-                <div class="fs-3 fw-bold text-dark font-serif">{{ $matrix['active_goals'] }} / 17</div>
-                <small class="text-secondary">Goals Active</small>
-              </div>
+              <a href="{{ $link }}" class="stat-tile d-block text-decoration-none text-reset">
+                <i class="bi {{ $icon }} text-secondary"></i>
+                <div class="value mt-1">{{ is_int($value) ? number_format($value) : $value }}</div>
+                <div class="label">{{ $label }}</div>
+              </a>
             </div>
-
-            <div class="col-6">
-              <div class="p-3 rounded bg-light border">
-                <div class="d-flex justify-content-between align-items-center text-secondary small mb-1">
-                  <span>INDEXED</span>
-                  <i class="bi bi-journal-richtext text-warning"></i>
-                </div>
-                <div class="fs-3 fw-bold text-dark font-serif">{{ $matrix['research_projects'] }}</div>
-                <small class="text-secondary">Research Projects</small>
-              </div>
-            </div>
-
-            <div class="col-6">
-              <div class="p-3 rounded bg-light border">
-                <div class="d-flex justify-content-between align-items-center text-secondary small mb-1">
-                  <span>COMMUNITY</span>
-                  <i class="bi bi-people-fill text-success"></i>
-                </div>
-                <div class="fs-3 fw-bold text-dark font-serif">{{ $matrix['community_initiatives'] }}</div>
-                <small class="text-secondary">Community Initiatives</small>
-              </div>
-            </div>
-
-            <div class="col-6">
-              <div class="p-3 rounded bg-light border">
-                <div class="d-flex justify-content-between align-items-center text-secondary small mb-1">
-                  <span>OUTREACH</span>
-                  <i class="bi bi-heart-pulse-fill text-danger"></i>
-                </div>
-                <div class="fs-3 fw-bold text-dark font-serif">{{ $matrix['lives_impacted'] }}</div>
-                <small class="text-secondary">Lives Impacted</small>
-              </div>
-            </div>
-          </div>
-
-          <!-- Wetland Sanctuary Highlight -->
-          <div class="mt-3 p-3 rounded bg-success-subtle border border-success-subtle text-success-emphasis">
-            <div class="d-flex align-items-start gap-2">
-              <i class="bi bi-shield-shaded fs-5 text-success"></i>
-              <div>
-                <strong class="small d-block mb-1">Campus Wetland Sanctuary Status</strong>
-                <p class="mb-0 small text-secondary" style="font-size: 0.78rem;">
-                  Home to over 206 migratory bird species and vital freshwater microbial research micro-regions.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div class="d-flex justify-content-between align-items-center pt-3 mt-3 border-top small text-secondary">
-            <span>Verified by IQAC Academic Council</span>
-            <a href="#audit-section" class="text-decoration-none fw-semibold" style="color: var(--ju-maroon);">
-              Download Annual Audit <i class="bi bi-download ms-1"></i>
-            </a>
-          </div>
+          @endforeach
         </div>
+        <p class="small text-secondary mt-3 mb-0">
+          <i class="bi bi-info-circle me-1"></i>Live counts of activities approved by the portal's moderators{{ $stats['contributors'] ? ', submitted by '.$stats['contributors'].' '.Str::plural('contributor', $stats['contributors']) : '' }}.
+        </p>
       </div>
-
     </div>
   </div>
 </section>
 
-<!-- SDG Matrix Section -->
-<section id="sdg-matrix" class="py-5 bg-light border-bottom">
-  <div class="container px-lg-5">
-
-    <!-- Section Header -->
-    <div class="mb-4">
-      <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
-        <div>
-          <span class="text-uppercase fw-bold text-secondary small d-block mb-1" style="letter-spacing: 0.05em;">
-            Global Framework Integration
-          </span>
-          <h2 class="display-6 fw-bold text-dark mb-1 font-serif">
-            The 17 Sustainable Development Goals
-          </h2>
-          <p class="text-secondary mb-0 small">
-            Select any SDG block to review Jahangirnagar University's faculty research output, student initiatives, and community impact.
-          </p>
-        </div>
-        <div class="text-secondary small">
-          Color system: Official UN SDG Guidelines
-        </div>
+{{-- The 17 goals --}}
+<section id="goals" class="section" style="scroll-margin-top: 80px;">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+      <div>
+        <span class="eyebrow">Global framework</span>
+        <h2 class="section-title">The 17 Sustainable Development Goals</h2>
+        <p class="section-lead mb-0">Choose a goal to see the university activities aligned with it.</p>
       </div>
-
-      <!-- Filter Pills Bar (People, Planet, Prosperity, Peace) -->
-      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 p-2 bg-white rounded border shadow-sm">
-        <div class="d-flex flex-wrap gap-2 align-items-center" id="sdgPillFilters">
-          <button type="button" class="pill-filter-btn active" data-pillar="all" onclick="filterSdgGrid('all', this)">
-            All 17 Goals (100%)
+      <div class="d-flex flex-wrap gap-2" role="group" aria-label="Filter goals by theme" id="pillarFilters">
+        @foreach ($pillars as $key => $label)
+          <button type="button" class="pill-filter {{ $key === 'all' ? 'active' : '' }}" data-pillar="{{ $key }}" aria-pressed="{{ $key === 'all' ? 'true' : 'false' }}">
+            {{ $key === 'all' ? 'All goals' : $label }}
           </button>
-          <button type="button" class="pill-filter-btn" data-pillar="people" onclick="filterSdgGrid('people', this)">
-            Social (People)
-          </button>
-          <button type="button" class="pill-filter-btn" data-pillar="planet" onclick="filterSdgGrid('planet', this)">
-            Environment (Planet)
-          </button>
-          <button type="button" class="pill-filter-btn" data-pillar="prosperity" onclick="filterSdgGrid('prosperity', this)">
-            Economic (Prosperity)
-          </button>
-          <button type="button" class="pill-filter-btn" data-pillar="peace" onclick="filterSdgGrid('peace', this)">
-            Peace & Partnerships
-          </button>
-        </div>
-
-        <div class="d-none d-md-block">
-          <a href="{{ route('frontend.activities') }}" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
-            <i class="bi bi-funnel me-1"></i> Advanced Activity Filters
-          </a>
-        </div>
+        @endforeach
       </div>
     </div>
 
-    <!-- 17 SDG Grid -->
-    <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-6 g-3" id="sdgMatrixGrid">
+    <div class="goal-grid" id="goalGrid">
       @foreach ($allSdgs as $id => $sdg)
-        @php
-          $formattedNumber = str_pad($id, 2, '0', STR_PAD_LEFT);
-          $projectCount = $sdgCounts[$id] ?? 8;
-        @endphp
-        <div class="col sdg-grid-item" data-pillar="{{ $sdg['pillar'] ?? 'people' }}">
-          <a href="{{ route('goals.show', $id) }}" class="sdg-grid-card" style="border-top: 4px solid {{ $sdg['color'] }};">
-            <div>
-              <div class="d-flex justify-content-between align-items-center">
-                <span class="sdg-card-number" style="color: {{ $sdg['color'] }};">
-                  {{ $formattedNumber }}
-                </span>
-                <i class="bi {{ $sdg['icon'] }} fs-5" style="color: {{ $sdg['color'] }};"></i>
-              </div>
-              <h3 class="sdg-card-title">{{ $sdg['title'] }}</h3>
-              <div class="sdg-card-count">{{ $projectCount }} Active Projects</div>
-            </div>
-
-            <div class="sdg-card-footer">
-              <span class="text-truncate me-1" title="{{ $sdg['lead_dept'] }}">{{ $sdg['lead_dept'] }}</span>
-              <i class="bi bi-arrow-right" style="color: {{ $sdg['color'] }};"></i>
-            </div>
-          </a>
-        </div>
+        @php($count = $sdgCounts[$id] ?? 0)
+        <a href="{{ route('goals.show', $id) }}" class="goal-tile {{ $count === 0 ? 'is-empty' : '' }}" style="--goal: {{ $sdg['color'] }};" data-pillar="{{ $sdg['pillar'] }}">
+          <span class="goal-number">{{ $id }}</span>
+          <span>
+            <span class="goal-name d-block">{{ $sdg['title'] }}</span>
+            <span class="goal-count d-block mt-1">{{ $count ? $count.' '.Str::plural('activity', $count) : 'No activities yet' }}</span>
+          </span>
+          <i class="bi {{ $sdg['icon'] }}" aria-hidden="true"></i>
+        </a>
       @endforeach
     </div>
-
   </div>
 </section>
 
-<!-- Strategic University Initiatives / Featured Programs -->
-<section class="py-5 bg-white border-bottom">
-  <div class="container px-lg-5">
-    <div class="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-2">
+{{-- Latest activities --}}
+<section class="section bg-white border-top border-bottom">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
       <div>
-        <span class="text-uppercase fw-bold text-secondary small d-block mb-1" style="letter-spacing: 0.05em;">
-          Campus Impact in Action
-        </span>
-        <h2 class="display-6 fw-bold text-dark mb-1 font-serif">Strategic University Initiatives</h2>
-        <p class="text-secondary small mb-0">Transforming academic inquiry into tangible socio-ecological impact across Savar and the greater delta region.</p>
+        <span class="eyebrow">Latest from campus</span>
+        <h2 class="section-title">Recent activities</h2>
+        <p class="section-lead mb-0">Newly published work from across Jahangirnagar University's faculties and offices.</p>
       </div>
-      <div>
-        <a href="{{ route('frontend.activities') }}" class="btn btn-outline-dark btn-sm rounded-pill px-3 fw-semibold">
-          Browse All 85+ Initiatives <i class="bi bi-arrow-right ms-1"></i>
-        </a>
-      </div>
+      <a href="{{ route('frontend.activities') }}" class="btn btn-ju-outline">See all {{ number_format($stats['published']) }} <i class="bi bi-arrow-right ms-1"></i></a>
     </div>
 
-    <div class="row g-4">
-      <!-- Card 1: Wetland Protection -->
-      <div class="col-md-4">
-        <div class="card h-100 border shadow-sm rounded-3 overflow-hidden">
-          <div class="position-relative bg-dark" style="height: 200px; overflow: hidden;">
-            <img src="https://images.unsplash.com/photo-1511497584788-87676104235f?auto=format&fit=crop&w=700&q=80" class="card-img-top w-100 h-100" style="object-fit: cover; opacity: 0.9;" alt="Campus Wetland">
-            <div class="position-absolute top-0 start-0 m-3 d-flex gap-1">
-              <span class="badge text-white fw-bold" style="background-color: #0A97D9;">SDG 14 & 15</span>
-              <span class="badge bg-dark bg-opacity-75 text-white">Eco-Campus</span>
-            </div>
-          </div>
-          <div class="card-body p-4 d-flex flex-column justify-content-between">
-            <div>
-              <span class="text-uppercase small fw-bold text-secondary d-block mb-1">Dept. of Zoology & Botany</span>
-              <h5 class="fw-bold font-serif mb-2 text-dark">Campus Wetland & Migratory Birds Sanctuary Protection</h5>
-              <p class="text-secondary small mb-3">
-                Protecting 22 perennial water bodies and seasonal lakes across Jahangirnagar University's 697-acre lush eco-campus. Bi-annual census monitoring over 206 migratory bird species and micro-algae biological balances.
-              </p>
-            </div>
-            <div class="d-flex justify-content-between align-items-center pt-3 border-top small">
-              <span class="badge bg-light text-dark border">297 Acres Protected Habitat</span>
-              <a href="{{ route('goals.show', 15) }}" class="fw-semibold text-decoration-none" style="color: var(--ju-maroon);">
-                Read Dossier <i class="bi bi-arrow-right ms-1"></i>
-              </a>
-            </div>
-          </div>
-        </div>
+    @if ($featured->isEmpty())
+      <div class="empty-panel">
+        <i class="bi bi-hourglass d-block mb-2"></i>
+        The first activities are being reviewed and will appear here soon.
       </div>
-
-      <!-- Card 2: Rural Health & Pathology -->
-      <div class="col-md-4">
-        <div class="card h-100 border shadow-sm rounded-3 overflow-hidden">
-          <div class="position-relative bg-dark" style="height: 200px; overflow: hidden;">
-            <img src="https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=700&q=80" class="card-img-top w-100 h-100" style="object-fit: cover; opacity: 0.9;" alt="Medical Camps">
-            <div class="position-absolute top-0 start-0 m-3 d-flex gap-1">
-              <span class="badge text-white fw-bold" style="background-color: #4C9F38;">SDG 03</span>
-              <span class="badge bg-dark bg-opacity-75 text-white">Public Health</span>
-            </div>
+    @else
+      <div class="row g-4">
+        @foreach ($featured as $activity)
+          <div class="col-md-6 col-lg-4">
+            @include('frontend.partials.story-card', ['activity' => $activity])
           </div>
-          <div class="card-body p-4 d-flex flex-column justify-content-between">
-            <div>
-              <span class="text-uppercase small fw-bold text-secondary d-block mb-1">Public Health & Pharmacy Dept.</span>
-              <h5 class="fw-bold font-serif mb-2 text-dark">Free Rural Health & Mobile Pathology Camps in Savar</h5>
-              <p class="text-secondary small mb-3">
-                Mobile clinics providing maternal diagnostics, non-communicable disease screenings, waterborne pathogen tracking, and free generic medical distribution to peri-urban communities adjacent to the Savar industrial zone.
-              </p>
-            </div>
-            <div class="d-flex justify-content-between align-items-center pt-3 border-top small">
-              <span class="badge bg-light text-dark border">14,500+ Patients Treated</span>
-              <a href="{{ route('goals.show', 3) }}" class="fw-semibold text-decoration-none" style="color: var(--ju-maroon);">
-                Read Dossier <i class="bi bi-arrow-right ms-1"></i>
-              </a>
-            </div>
-          </div>
-        </div>
+        @endforeach
       </div>
-
-      <!-- Card 3: Affirmative Scholarships -->
-      <div class="col-md-4">
-        <div class="card h-100 border shadow-sm rounded-3 overflow-hidden">
-          <div class="position-relative bg-dark" style="height: 200px; overflow: hidden;">
-            <img src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=700&q=80" class="card-img-top w-100 h-100" style="object-fit: cover; opacity: 0.9;" alt="Scholarships">
-            <div class="position-absolute top-0 start-0 m-3 d-flex gap-1">
-              <span class="badge text-white fw-bold" style="background-color: #C5192D;">SDG 04 & 10</span>
-              <span class="badge bg-dark bg-opacity-75 text-white">Scholarships</span>
-            </div>
-          </div>
-          <div class="card-body p-4 d-flex flex-column justify-content-between">
-            <div>
-              <span class="text-uppercase small fw-bold text-secondary d-block mb-1">Student Welfare Advisory Cell</span>
-              <h5 class="fw-bold font-serif mb-2 text-dark">Inclusive Higher Education Affirmative Scholarships</h5>
-              <p class="text-secondary small mb-3">
-                Dedicated endowment guaranteeing tuition, campus residential stipends, and research grants for first-generation university entrants, indigenous and minority students, and candidates from water-vulnerable coastal belts.
-              </p>
-            </div>
-            <div class="d-flex justify-content-between align-items-center pt-3 border-top small">
-              <span class="badge bg-light text-dark border">450+ Annual Grants</span>
-              <a href="{{ route('goals.show', 4) }}" class="fw-semibold text-decoration-none" style="color: var(--ju-maroon);">
-                Read Dossier <i class="bi bi-arrow-right ms-1"></i>
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
+    @endif
   </div>
 </section>
 
-<!-- Peer-Reviewed SDG Research / Evidence Section -->
-<section id="audit-section" class="py-5 bg-light border-bottom">
-  <div class="container px-lg-5">
-    <div class="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-2">
-      <div>
-        <span class="text-uppercase fw-bold text-secondary small d-block mb-1" style="letter-spacing: 0.05em;">
-          Evidence-Based Scholarship
-        </span>
-        <h2 class="display-6 fw-bold text-dark mb-1 font-serif">Peer-Reviewed SDG Research</h2>
-        <p class="text-secondary small mb-0">Groundbreaking studies conducted by Jahangirnagar University faculty published in high-impact international journals.</p>
-      </div>
-      <div>
-        <a href="{{ route('frontend.activities', ['type' => 'research activities']) }}" class="btn btn-outline-dark btn-sm rounded-pill px-3">
-          <i class="bi bi-search me-1"></i> Search Institutional Repository
-        </a>
-      </div>
-    </div>
+{{-- Research + themes --}}
+<section class="section">
+  <div class="container">
+    <div class="row g-5">
+      <div class="col-lg-8">
+        <span class="eyebrow">Research</span>
+        <h2 class="section-title">Recent research activities</h2>
+        <p class="section-lead mb-4">Studies, field work and conferences recorded by JU researchers.</p>
 
-    <div class="row g-4">
-      <div class="col-md-4">
-        <div class="card h-100 p-4 border bg-white shadow-sm rounded-3">
-          <div class="d-flex justify-content-between align-items-center mb-2">
-            <span class="badge text-white px-2 py-1" style="background-color: #3F7E44; font-size: 0.75rem;">
-              SDG 13: Climate Action
-            </span>
-            <span class="text-muted small">Jan 2026</span>
+        @forelse ($research as $activity)
+          <a href="{{ route('frontend.activities.show', $activity) }}" class="panel d-flex gap-3 text-decoration-none text-reset mb-3">
+            @php($cover = $activity->coverImage())
+            @if ($cover)
+              <img src="{{ $cover->targetUrl() }}" alt="" loading="lazy" class="rounded-3 flex-shrink-0 d-none d-sm-block" style="width: 140px; height: 90px; object-fit: cover;">
+            @endif
+            <div style="min-width: 0;">
+              <div class="d-flex flex-wrap gap-1 mb-1">
+                @foreach ($activity->sdgGoalsDetails() as $sdg)
+                  <span class="goal-dot" style="background: {{ $sdg['color'] }}; min-width: 22px; height: 22px; font-size: 0.65rem;">{{ $sdg['id'] }}</span>
+                @endforeach
+              </div>
+              <h3 class="h5 fw-bold mb-1">{{ $activity->title }}</h3>
+              <p class="small text-secondary mb-0">{{ $activity->summary(160) }}</p>
+            </div>
+          </a>
+        @empty
+          <div class="empty-panel">
+            <i class="bi bi-journal-text d-block mb-2"></i>
+            No research activities have been published yet.
           </div>
-          <h5 class="fw-bold font-serif mb-2">Heavy Metal Bioaccumulation in Seasonal Urban Wetlands of Greater Dhaka</h5>
-          <p class="text-secondary small mb-2">
-            <strong>Authors:</strong> Prof. Dr. A.H.M. Mahbubuzzaman, Dr. Fahmida Sultana, M. N. Islam et al.
-          </p>
-          <div class="fst-italic text-secondary small mb-3">Published in Journal of Environmental Management (Elsevier)</div>
-          <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center small text-secondary">
-            <span><i class="bi bi-eye me-1"></i>3,820 &bull; 44 Citations</span>
-            <a href="{{ route('frontend.activities', ['type' => 'research activities']) }}" class="fw-semibold text-primary text-decoration-none">
-              DOI: 10.1016/j.jenvman <i class="bi bi-box-arrow-up-right ms-1"></i>
-            </a>
-          </div>
+        @endforelse
+
+        @if ($research->isNotEmpty())
+          <a href="{{ route('frontend.activities', ['type' => 'research activities']) }}" class="fw-semibold text-decoration-none">All research activities <i class="bi bi-arrow-right"></i></a>
+        @endif
+      </div>
+
+      <div class="col-lg-4">
+        <div class="panel">
+          <div class="panel-title">Popular themes</div>
+          @if ($popularTags->isEmpty())
+            <p class="small text-secondary mb-0">Themes appear as activities are tagged.</p>
+          @else
+            <div class="d-flex flex-wrap gap-2">
+              @foreach ($popularTags as $tag)
+                <a href="{{ route('frontend.activities', ['tag' => $tag->name]) }}" class="pill-filter">
+                  #{{ $tag->name }} <span class="count">{{ $tag->activities_count }}</span>
+                </a>
+              @endforeach
+            </div>
+          @endif
         </div>
-      </div>
 
-      <div class="col-md-4">
-        <div class="card h-100 p-4 border bg-white shadow-sm rounded-3">
-          <div class="d-flex justify-content-between align-items-center mb-2">
-            <span class="badge text-white px-2 py-1" style="background-color: #4C9F38; font-size: 0.75rem;">
-              SDG 03: Good Health
-            </span>
-            <span class="text-muted small">Nov 2025</span>
-          </div>
-          <h5 class="fw-bold font-serif mb-2">Antimicrobial Resistance Surveillance in Peri-Urban Dairy Farms: A One Health Analysis</h5>
-          <p class="text-secondary small mb-2">
-            <strong>Authors:</strong> Dr. Shamim Kabir, Dept. of Pharmacy, JU in collaboration with icddr,b.
-          </p>
-          <div class="fst-italic text-secondary small mb-3">Published in The Lancet Planetary Health</div>
-          <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center small text-secondary">
-            <span><i class="bi bi-eye me-1"></i>2,710 &bull; 32 Citations</span>
-            <a href="{{ route('frontend.activities', ['type' => 'research activities']) }}" class="fw-semibold text-primary text-decoration-none">
-              DOI: 10.1016/S2542 <i class="bi bi-box-arrow-up-right ms-1"></i>
-            </a>
-          </div>
-        </div>
-      </div>
-
-      <div class="col-md-4">
-        <div class="card h-100 p-4 border bg-white shadow-sm rounded-3">
-          <div class="d-flex justify-content-between align-items-center mb-2">
-            <span class="badge text-white px-2 py-1" style="background-color: #C5192D; font-size: 0.75rem;">
-              SDG 04: Quality Education
-            </span>
-            <span class="text-muted small">Dec 2025</span>
-          </div>
-          <h5 class="fw-bold font-serif mb-2">Decentralized Climate Literacy & STEM Pedagogies in Secondary Rural Classrooms</h5>
-          <p class="text-secondary small mb-2">
-            <strong>Authors:</strong> Prof. Dr. Syed Nafisa Rahman, Institute of Information Technology & Env. Science.
-          </p>
-          <div class="fst-italic text-secondary small mb-3">Published in International Journal of Educational Development</div>
-          <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center small text-secondary">
-            <span><i class="bi bi-eye me-1"></i>1,910 &bull; 19 Citations</span>
-            <a href="{{ route('frontend.activities', ['type' => 'research activities']) }}" class="fw-semibold text-primary text-decoration-none">
-              DOI: 10.1016/j.ijedudev <i class="bi bi-box-arrow-up-right ms-1"></i>
-            </a>
-          </div>
+        <div class="panel mt-4">
+          <div class="panel-title">Browse by type</div>
+          <ul class="list-unstyled mb-0 d-flex flex-column gap-2">
+            @foreach ($activityTypes as $key => $label)
+              <li>
+                <a href="{{ route('frontend.activities', ['type' => $key]) }}" class="d-flex justify-content-between text-decoration-none text-reset">
+                  <span>{{ $label }}</span><i class="bi bi-chevron-right text-secondary"></i>
+                </a>
+              </li>
+            @endforeach
+          </ul>
         </div>
       </div>
     </div>
-
   </div>
 </section>
+@endsection
 
 @push('scripts')
 <script>
-  // Filter 17 SDG Matrix by Pillar
-  function filterSdgGrid(pillar, btnElement) {
-    // Toggle active pill button
-    document.querySelectorAll('#sdgPillFilters .pill-filter-btn').forEach(btn => {
-      btn.classList.remove('active');
+  document.querySelectorAll('#pillarFilters [data-pillar]').forEach(button => {
+    button.addEventListener('click', () => {
+      const pillar = button.dataset.pillar;
+      document.querySelectorAll('#pillarFilters [data-pillar]').forEach(b => {
+        b.classList.toggle('active', b === button);
+        b.setAttribute('aria-pressed', b === button ? 'true' : 'false');
+      });
+      document.querySelectorAll('#goalGrid .goal-tile').forEach(tile => {
+        tile.hidden = pillar !== 'all' && tile.dataset.pillar !== pillar;
+      });
     });
-    btnElement.classList.add('active');
-
-    // Filter cards
-    const items = document.querySelectorAll('#sdgMatrixGrid .sdg-grid-item');
-    items.forEach(item => {
-      if (pillar === 'all' || item.getAttribute('data-pillar') === pillar) {
-        item.style.display = '';
-      } else {
-        item.style.display = 'none';
-      }
-    });
-  }
+  });
 </script>
 @endpush
-@endsection

@@ -182,6 +182,22 @@ class Activity extends Model
     public const PUBLISHED_AT_SQL = 'COALESCE(activities.reviewed_at, activities.created_at)';
 
     /**
+     * Only activities that are publicly visible.
+     */
+    public function scopePublished(Builder $query): Builder
+    {
+        return $query->where('activities.status', self::STATUS_PUBLISH);
+    }
+
+    /**
+     * Publication date: approval time, falling back to creation.
+     */
+    public function publishedAt(): Carbon
+    {
+        return $this->reviewed_at ?? $this->created_at;
+    }
+
+    /**
      * Published activities whose publication date falls within the given month.
      */
     public function scopePublishedInMonth(Builder $query, Carbon $month): Builder
