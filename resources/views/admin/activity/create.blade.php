@@ -89,7 +89,7 @@
         <div class="row g-4">
 
           <!-- Left Column (Title, Intro / Summary, Description, Attachments) -->
-          <div class="col-lg-8">
+          <div class="col-lg-9 offset-lg-1">
 
             <div class="card shadow-sm border-0 mb-4">
               <div class="card-header bg-primary text-white py-3">
@@ -155,8 +155,117 @@
                   @enderror
                 </div>
 
+                <!-- 5. Activity Tags Card (Mapped to Tags Table) -->
+                <div class="card shadow-sm border-0 mb-4">
+                  <div class="card-header bg-white py-3">
+                    <h6 class="card-title mb-0 fw-bold d-flex align-items-center gap-2">
+                      <i class="bi bi-tags text-primary"></i>
+                      <span>Activity Tags</span>
+                    </h6>
+                  </div>
+                  <div class="card-body p-3">
+                    <p class="text-secondary small mb-2">
+                      Click pre-filled thematic tags or add custom keywords.
+                    </p>
+
+                    @php
+                      $selectedTags = (array) old('tags', []);
+                    @endphp
+
+                    <!-- Predefined Tags Pills -->
+                    <div class="d-flex flex-wrap gap-2 align-items-center mb-3" id="predefinedTagsContainer">
+                      @foreach ($predefinedTags as $pTag)
+                        @php
+                          $isSelected = in_array($pTag, $selectedTags);
+                        @endphp
+                        <label class="btn btn-sm rounded-pill tag-btn px-3 py-1 {{ $isSelected ? 'active btn-primary text-white border-primary' : 'btn-outline-secondary' }}" style="cursor: pointer; user-select: none;">
+                          <input
+                            type="checkbox"
+                            name="tags[]"
+                            value="{{ $pTag }}"
+                            class="d-none tag-checkbox"
+                            {{ $isSelected ? 'checked' : '' }}
+                            onchange="toggleTagPill(this)"
+                          />
+                          <i class="bi {{ $isSelected ? 'bi-check-lg' : 'bi-plus-lg' }} me-1 tag-icon"></i>
+                          <span>{{ $pTag }}</span>
+                        </label>
+                      @endforeach
+                    </div>
+
+                    <!-- Custom Tag Input -->
+                    <label class="form-label small fw-semibold text-secondary mb-1">Add Custom Tag</label>
+                    <div class="input-group input-group-sm mb-2">
+                      <input
+                        type="text"
+                        id="customTagInput"
+                        class="form-control"
+                        placeholder="Type tag & press Add..."
+                        onkeydown="if(event.key === 'Enter'){ event.preventDefault(); addCustomTag(); }"
+                      />
+                      <button type="button" class="btn btn-outline-primary" id="btnAddCustomTag" onclick="addCustomTag()">
+                        Add
+                      </button>
+                    </div>
+
+                    <div id="customTagsList" class="d-flex flex-wrap gap-2">
+                      @foreach ($selectedTags as $tagItem)
+                        @if (! in_array($tagItem, $predefinedTags))
+                          <span class="badge bg-secondary-subtle text-secondary-emphasis border px-3 py-2 rounded-pill d-inline-flex align-items-center gap-2 custom-tag-badge">
+                            <input type="hidden" name="tags[]" value="{{ $tagItem }}" />
+                            <span>{{ $tagItem }}</span>
+                            <button type="button" class="btn-close btn-close-xs" aria-label="Remove" onclick="this.closest('.custom-tag-badge').remove()"></button>
+                          </span>
+                        @endif
+                      @endforeach
+                    </div>
+                    @error('tags')
+                      <div class="text-danger small mt-1">{{ $message }}</div>
+                    @enderror
+                  </div>
+                </div>
+
+                <!-- 6. Activity Types Card -->
+                <div class="card shadow-sm border-0 mb-4">
+                  <div class="card-header bg-white py-3">
+                    <h6 class="card-title mb-0 fw-bold d-flex align-items-center gap-2">
+                      <i class="bi bi-grid text-primary"></i>
+                      <span>Activity Types <span class="text-danger">*</span></span>
+                    </h6>
+                  </div>
+                  <div class="card-body p-3">
+                    <p class="text-secondary small mb-2">Select all classifications that apply:</p>
+                    <div class="d-flex flex-column gap-2">
+                      @foreach ($activityTypes as $key => $label)
+                        <div class="form-check">
+                          <input
+                            class="form-check-input"
+                            type="checkbox"
+                            name="activity_types[]"
+                            value="{{ $key }}"
+                            id="type_{{ Str::slug($key) }}"
+                            {{ is_array(old('activity_types')) && in_array($key, old('activity_types')) ? 'checked' : '' }}
+                          />
+                          <label class="form-check-label small" for="type_{{ Str::slug($key) }}">
+                            {{ $label }}
+                          </label>
+                        </div>
+                      @endforeach
+                    </div>
+                    @error('activity_types')
+                      <div class="text-danger small mt-2">{{ $message }}</div>
+                    @enderror
+                  </div>
+                </div>
+
+                <!-- 7. SDG Goals Card -->
+                @include('admin.activity.partials.sdg-selector', [
+                  'allSdgs' => $allSdgs,
+                  'selectedSdgs' => old('sdg_goals', [])
+                ])
+
                 <!-- 4. Evidence & Attachments (Single Compiled Section with Detailed Attachments) -->
-                <div class="card border shadow-none bg-light-subtle">
+                <div class="card border shadow-none bg-light-subtle mb-4">
                   <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
                     <div>
                       <h6 class="fw-bold mb-0 text-dark d-flex align-items-center gap-2">
@@ -187,150 +296,36 @@
                   </div>
                 </div>
 
-              </div>
-            </div>
-
-          </div>
-
-          <!-- Right Column (Action, Activity Tags, Activity Types, SDG Goals) -->
-          <div class="col-lg-4">
-
-            <!-- Sticky Action / Submit Panel -->
-            <div class="card shadow-sm border-0 mb-4 sticky-top" style="top: 20px; z-index: 10;">
-              <div class="card-header bg-white py-3 fw-bold text-dark d-flex align-items-center gap-2">
-                <i class="bi bi-send-check text-success"></i>
-                <span>Publishing & Actions</span>
-              </div>
-              <div class="card-body p-3">
-                <p class="text-secondary small mb-3">
-                  Review all entered details, then submit your activity or program.
-                </p>
-                <div class="d-grid gap-2">
-                  <button type="submit" class="btn btn-primary py-2 fw-semibold">
-                    <i class="bi bi-check-lg me-1"></i> Create Activity / Program
-                  </button>
-                  <a href="{{ route('activities.index') }}" class="btn btn-outline-secondary btn-sm">
-                    <i class="bi bi-arrow-left me-1"></i> Back to All Activities
-                  </a>
-                </div>
-              </div>
-            </div>
-
-            <!-- 5. Activity Tags Card (Mapped to Tags Table) -->
-            <div class="card shadow-sm border-0 mb-4">
-              <div class="card-header bg-white py-3">
-                <h6 class="card-title mb-0 fw-bold d-flex align-items-center gap-2">
-                  <i class="bi bi-tags text-primary"></i>
-                  <span>Activity Tags</span>
-                </h6>
-              </div>
-              <div class="card-body p-3">
-                <p class="text-secondary small mb-2">
-                  Click pre-filled thematic tags or add custom keywords.
-                </p>
-
-                @php
-                  $selectedTags = (array) old('tags', []);
-                @endphp
-
-                <!-- Predefined Tags Pills -->
-                <div class="d-flex flex-wrap gap-2 align-items-center mb-3" id="predefinedTagsContainer">
-                  @foreach ($predefinedTags as $pTag)
-                    @php
-                      $isSelected = in_array($pTag, $selectedTags);
-                    @endphp
-                    <label class="btn btn-sm rounded-pill tag-btn px-3 py-1 {{ $isSelected ? 'active btn-primary text-white border-primary' : 'btn-outline-secondary' }}" style="cursor: pointer; user-select: none;">
-                      <input
-                        type="checkbox"
-                        name="tags[]"
-                        value="{{ $pTag }}"
-                        class="d-none tag-checkbox"
-                        {{ $isSelected ? 'checked' : '' }}
-                        onchange="toggleTagPill(this)"
-                      />
-                      <i class="bi {{ $isSelected ? 'bi-check-lg' : 'bi-plus-lg' }} me-1 tag-icon"></i>
-                      <span>{{ $pTag }}</span>
-                    </label>
-                  @endforeach
-                </div>
-
-                <!-- Custom Tag Input -->
-                <label class="form-label small fw-semibold text-secondary mb-1">Add Custom Tag</label>
-                <div class="input-group input-group-sm mb-2">
-                  <input
-                    type="text"
-                    id="customTagInput"
-                    class="form-control"
-                    placeholder="Type tag & press Add..."
-                    onkeydown="if(event.key === 'Enter'){ event.preventDefault(); addCustomTag(); }"
-                  />
-                  <button type="button" class="btn btn-outline-primary" id="btnAddCustomTag" onclick="addCustomTag()">
-                    Add
-                  </button>
-                </div>
-
-                <div id="customTagsList" class="d-flex flex-wrap gap-2">
-                  @foreach ($selectedTags as $tagItem)
-                    @if (! in_array($tagItem, $predefinedTags))
-                      <span class="badge bg-secondary-subtle text-secondary-emphasis border px-3 py-2 rounded-pill d-inline-flex align-items-center gap-2 custom-tag-badge">
-                        <input type="hidden" name="tags[]" value="{{ $tagItem }}" />
-                        <span>{{ $tagItem }}</span>
-                        <button type="button" class="btn-close btn-close-xs" aria-label="Remove" onclick="this.closest('.custom-tag-badge').remove()"></button>
-                      </span>
-                    @endif
-                  @endforeach
-                </div>
-                @error('tags')
-                  <div class="text-danger small mt-1">{{ $message }}</div>
-                @enderror
-              </div>
-            </div>
-
-            <!-- 6. Activity Types Card -->
-            <div class="card shadow-sm border-0 mb-4">
-              <div class="card-header bg-white py-3">
-                <h6 class="card-title mb-0 fw-bold d-flex align-items-center gap-2">
-                  <i class="bi bi-grid text-primary"></i>
-                  <span>Activity Types <span class="text-danger">*</span></span>
-                </h6>
-              </div>
-              <div class="card-body p-3">
-                <p class="text-secondary small mb-2">Select all classifications that apply:</p>
-                <div class="d-flex flex-column gap-2">
-                  @foreach ($activityTypes as $key => $label)
-                    <div class="form-check">
-                      <input
-                        class="form-check-input"
-                        type="checkbox"
-                        name="activity_types[]"
-                        value="{{ $key }}"
-                        id="type_{{ Str::slug($key) }}"
-                        {{ is_array(old('activity_types')) && in_array($key, old('activity_types')) ? 'checked' : '' }}
-                      />
-                      <label class="form-check-label small" for="type_{{ Str::slug($key) }}">
-                        {{ $label }}
-                      </label>
+                <!-- Sticky Action / Submit Panel -->
+                <div class="card shadow-sm border-0 mb-4" style="top: 20px; z-index: 10;">
+                  <div class="card-header bg-white py-3 fw-bold text-dark d-flex align-items-center gap-2">
+                    <i class="bi bi-send-check text-success"></i>
+                    <span>Publishing & Actions</span>
+                  </div>
+                  <div class="card-body p-3">
+                    <p class="text-secondary small mb-3">
+                      Review all entered details, then submit your activity or program.
+                    </p>
+                    <div class="d-grid gap-2">
+                      <button type="submit" class="btn btn-primary py-2 fw-semibold">
+                        <i class="bi bi-check-lg me-1"></i> Create Activity / Program
+                      </button>
                     </div>
-                  @endforeach
+                  </div>
                 </div>
-                @error('activity_types')
-                  <div class="text-danger small mt-2">{{ $message }}</div>
-                @enderror
               </div>
             </div>
 
-            <!-- 7. SDG Goals Card -->
-            @include('admin.activity.partials.sdg-selector', [
-              'allSdgs' => $allSdgs,
-              'selectedSdgs' => old('sdg_goals', [])
-            ])
+            
+
+            
 
           </div>
 
         </div>
 
       </form>
-
+      
     </div>
   </div>
   <!--end::App Content-->

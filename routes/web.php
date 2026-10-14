@@ -6,6 +6,7 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FrontendController;
+use App\Http\Controllers\NewsletterController;
 use App\Http\Controllers\SettingController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
@@ -39,6 +40,10 @@ Route::middleware('auth')->group(function () {
 
     // User Management (Admin CRUD)
     Route::resource('users', UserController::class);
+
+    // Monthly PDF Newsletters (Admin)
+    Route::get('newsletters/{newsletter}/pdf', [NewsletterController::class, 'pdf'])->name('newsletters.pdf');
+    Route::resource('newsletters', NewsletterController::class)->except('show');
 
     // Audit Trail
     Route::get('audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');

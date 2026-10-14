@@ -96,6 +96,15 @@
                 </li>
               @endif
 
+              @if (auth()->check() && auth()->user()->isAdmin())
+                <li class="nav-item">
+                  <a href="{{ route('newsletters.index') }}" class="nav-link {{ request()->routeIs('newsletters.*') ? 'active' : '' }}">
+                    <i class="nav-icon bi bi-newspaper"></i>
+                    <p>Newsletters</p>
+                  </a>
+                </li>
+              @endif
+
               @if (auth()->check() && (auth()->user()->isAdmin() || auth()->user()->canModerate() || auth()->user()->can('manage users')))
                 <li class="nav-item">
                   <a href="{{ route('audit-logs.index') }}" class="nav-link {{ request()->routeIs('audit-logs.*') ? 'active' : '' }}">

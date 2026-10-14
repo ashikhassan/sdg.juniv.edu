@@ -248,6 +248,25 @@ class Activity extends Model
     }
 
     /**
+     * First uploaded image attachment, used as cover visual.
+     */
+    public function coverImage(): ?ActivityAttachment
+    {
+        return $this->attachments
+            ->first(fn (ActivityAttachment $attachment): bool => $attachment->isImage() && filled($attachment->file_path));
+    }
+
+    /**
+     * Plain-text summary: intro when set, otherwise trimmed description.
+     */
+    public function summary(int $limit = 260): string
+    {
+        $text = filled($this->intro) ? $this->intro : strip_tags((string) $this->description);
+
+        return Str::limit(trim(preg_replace('/\s+/', ' ', html_entity_decode($text))), $limit);
+    }
+
+    /**
      * Associated moderation note and status history records.
      */
     public function moderationHistories(): HasMany
