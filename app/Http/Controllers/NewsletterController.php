@@ -167,7 +167,7 @@ class NewsletterController extends Controller
 
         $featured = $newsletter->featuredActivities()
             ->where('status', Activity::STATUS_PUBLISH)
-            ->with(['attachments', 'tags'])
+            ->with(['attachments', 'tags', 'user'])
             ->get();
 
         $pdf = Pdf::loadView('admin.newsletter.pdf', [
