@@ -361,4 +361,87 @@ class ActivityCrudTest extends TestCase
             'url' => 'https://juniv.edu/clean-water-dashboard',
         ]);
     }
+
+    public function test_description_html_is_sanitized_on_save(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->post(route('activities.store'), [
+            'title' => 'Sanitized Activity',
+            'description' => '<p onclick="steal()">Safe <strong>text</strong></p><script>alert(1)</script><a href="javascript:alert(1)">x</a><img src=x onerror=alert(1)>',
+            'activity_types' => ['seminars'],
+        ])->assertRedirect(route('activities.index'));
+
+        $description = Activity::where('title', 'Sanitized Activity')->value('description');
+
+        $this->assertSame('<p>Safe <strong>text</strong></p><a>x</a>', $description);
+    }
+
+    public function test_user_cannot_view_another_users_unpublished_activity(): void
+    {
+        $owner = User::factory()->create();
+        $otherUser = User::factory()->create();
+        $pending = Activity::factory()->pending()->create(['user_id' => $owner->id]);
+
+        $this->actingAs($otherUser)->get(route('activities.show', $pending))->assertForbidden();
+        $this->actingAs($owner)->get(route('activities.show', $pending))->assertOk();
+    }
+
+    public function test_invalid_status_is_rejected(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->post(route('activities.store'), [
+            'title' => 'Bad Status',
+            'description' => 'Description',
+            'activity_types' => ['seminars'],
+            'status' => 'hacked',
+        ])->assertSessionHasErrors('status');
+    }
+
+    public function test_mine_filter_lists_only_own_activities(): void
+    {
+        $user = User::factory()->create();
+        Activity::factory()->create(['user_id' => $user->id, 'title' => 'My Own Seminar']);
+        Activity::factory()->create(['title' => 'Someone Else Seminar']);
+
+        $this->actingAs($user)->get(route('activities.index', ['mine' => 1]))
+            ->assertOk()
+            ->assertSee('My Own Seminar')
+            ->assertDontSee('Someone Else Seminar');
+    }
+
+    public function test_create_page_renders_shared_form(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->get(route('activities.create'))
+            ->assertOk()
+            ->assertSee('Add Activity / Program')
+            ->assertSee('Sustainable Development Goals')
+            ->assertSee('Submit for review')
+            ->assertDontSee('name="status"', false);
+    }
+
+    public function test_edit_page_shows_existing_values_attachments_and_feedback(): void
+    {
+        $user = User::factory()->create();
+        $activity = Activity::factory()->needConnection()->create([
+            'user_id' => $user->id,
+            'title' => 'Wetland Survey 2026',
+            'activity_types' => ['research activities'],
+            'sdg_goals' => [14, 15],
+        ]);
+        $activity->attachments()->create(['type' => 'link', 'title' => 'Survey dataset', 'url' => 'https://example.com/data']);
+        $activity->syncTags(['Biodiversity', 'Wetlands']);
+
+        $this->actingAs($user)->get(route('activities.edit', $activity))
+            ->assertOk()
+            ->assertSee('value="Wetland Survey 2026"', false)
+            ->assertSee('Survey dataset')
+            ->assertSee('Please provide official verification link')
+            ->assertSee('Save &amp; resubmit', false)
+            ->assertSee('#Wetlands')
+            ->assertSee('id="sdg_input_14"', false);
+    }
 }

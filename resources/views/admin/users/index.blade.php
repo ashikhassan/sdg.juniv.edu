@@ -1,5 +1,7 @@
 @extends('admin.master')
 
+@section('title', 'Users')
+
 @section('main')
 <main class="app-main">
   <!--begin::App Content Header-->
@@ -169,7 +171,7 @@
         <div class="card-body p-0">
           <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">
-              <thead class="table-light">
+              <thead>
                 <tr>
                   <th>User Details</th>
                   <th>Assigned Role</th>
@@ -204,13 +206,13 @@
                       @if ($userItem->status === 'active')
                         <span class="badge text-bg-success"><i class="bi bi-check-circle-fill me-1"></i> Active</span>
                       @elseif ($userItem->status === 'pending')
-                        <span class="badge text-bg-warning text-dark"><i class="bi bi-hourglass-split me-1"></i> Pending Approval</span>
+                        <span class="badge text-bg-warning text-body-emphasis"><i class="bi bi-hourglass-split me-1"></i> Pending Approval</span>
                       @else
                         <span class="badge text-bg-secondary"><i class="bi bi-slash-circle me-1"></i> Suspended</span>
                       @endif
                     </td>
                     <td>
-                      <span class="badge bg-light text-dark border">
+                      <span class="badge bg-body-tertiary text-body-emphasis border">
                         <i class="bi bi-calendar-check me-1 text-primary"></i> {{ $userItem->activities_count }} activities
                       </span>
                     </td>

@@ -1,34 +1,13 @@
 <!-- AI Generator Card & Modal Partial -->
-<div class="card border-0 shadow-sm mb-4 bg-gradient" style="background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%); border-left: 5px solid #4f46e5 !important;">
-  <div class="card-body p-3 p-md-4">
-    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
-      <div class="d-flex align-items-center gap-3">
-        <div class="rounded-circle bg-white shadow-sm p-3 d-flex align-items-center justify-content-center" style="width: 52px; height: 52px; flex-shrink: 0;">
-          <i class="bi bi-stars fs-3 text-primary"></i>
-        </div>
-        <div>
-          <h5 class="mb-1 fw-bold text-dark d-flex align-items-center gap-2 flex-wrap">
-            <span>AI Activity & SDG Generator</span>
-            <span class="badge bg-primary-subtle text-primary border border-primary-subtle small fw-semibold">Smart Extraction</span>
-          </h5>
-          <p class="text-secondary mb-0 small">
-            Generate the <strong>Title</strong>, <strong>Description</strong>, <strong>SDG Goals</strong>, and <strong>Activity Types</strong> automatically from any uploaded document (PDF, DOC), image, web link, or text.
-          </p>
-        </div>
-      </div>
-      <div>
-        <button
-          type="button"
-          class="btn btn-primary shadow-sm d-flex align-items-center gap-2 px-3 py-2 fw-semibold"
-          data-bs-toggle="modal"
-          data-bs-target="#aiGenerateModal"
-        >
-          <i class="bi bi-magic text-warning"></i>
-          <span>Auto-Fill with AI</span>
-        </button>
-      </div>
-    </div>
+<div class="ai-banner d-flex flex-wrap align-items-center gap-3 mb-4">
+  <span class="ai-icon"><i class="bi bi-stars"></i></span>
+  <div class="flex-grow-1" style="min-width: 220px;">
+    <div class="fw-bold text-body-emphasis">Fill this form with AI</div>
+    <div class="small text-secondary">Upload a report, photo or link and get a draft title, summary, description, types, tags and SDGs to review.</div>
   </div>
+  <button type="button" class="btn btn-primary rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#aiGenerateModal">
+    <i class="bi bi-magic me-1"></i> Auto-fill with AI
+  </button>
 </div>
 
 <!-- Modal -->
@@ -67,7 +46,7 @@
           </li>
         </ul>
 
-        <div class="tab-content border rounded p-3 bg-light mb-3" id="aiSourceTabContent">
+        <div class="tab-content border rounded p-3 bg-body-tertiary mb-3" id="aiSourceTabContent">
           <!-- File / Image Upload Tab -->
           <div class="tab-pane fade show active" id="tab-file" role="tabpanel">
             <div class="mb-3">
@@ -155,7 +134,7 @@
         </div>
       </div>
 
-      <div class="modal-footer bg-light py-2">
+      <div class="modal-footer bg-body-tertiary py-2">
         <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
         <button type="button" class="btn btn-primary btn-sm px-4 fw-semibold" id="btnRunAiGenerate" onclick="executeAiActivityGeneration()">
           <i class="bi bi-stars me-1"></i> Generate & Apply
@@ -255,11 +234,9 @@
       // 3. Populate Description (Quill Editor & Hidden Textarea)
       if (data.description) {
         if (window.activityQuill) {
-          window.activityQuill.root.innerHTML = data.description;
-        }
-        const descInput = document.getElementById('description');
-        if (descInput) {
-          descInput.value = data.description;
+          // Quill's clipboard keeps only supported formats, so untrusted AI HTML cannot inject scripts.
+          window.activityQuill.setContents([]);
+          window.activityQuill.clipboard.dangerouslyPasteHTML(0, data.description);
         }
       }
 
@@ -282,10 +259,9 @@
         });
       }
 
-      // 5. Populate Evidence URL if present
-      const evidenceUrlInput = document.getElementById('evidence_url');
-      if (evidenceUrlInput && data.evidence_url) {
-        evidenceUrlInput.value = data.evidence_url;
+      // 5. Add the source link as evidence when one was used
+      if (data.evidence_url && typeof addDynamicAttachmentRow === 'function') {
+        addDynamicAttachmentRow({ type: 'link', title: 'Source', url: data.evidence_url });
       }
 
       // 4. Populate Activity Types
@@ -323,25 +299,17 @@
           sdgNotice.style.display = 'block';
           sdgNotice.className = 'alert alert-success alert-dismissible fade show mb-3';
           const sdgBadges = data.sdg_ids.map(id => `<span class="badge bg-primary me-1">SDG ${id}</span>`).join(' ');
-          sdgNoticeText.innerHTML = `<strong>AI Generated SDG Alignments:</strong> ${sdgBadges} (${data.provider})`;
+          sdgNoticeText.innerHTML = `<strong>AI suggested goals:</strong> ${sdgBadges}`;
         }
       }
 
-      // 6. Transfer uploaded file to form attachments if requested
+      // 6. Keep the uploaded source file as evidence if requested
       const attachCheck = document.getElementById('aiAttachFileCheck');
-      const mainFileInput = document.getElementById('attachment_files');
-      if (activeTab === 'tab-file-btn' && attachCheck && attachCheck.checked && fileInput && fileInput.files.length > 0 && mainFileInput) {
+      if (activeTab === 'tab-file-btn' && attachCheck?.checked && fileInput?.files.length && typeof attachFileToNewRow === 'function') {
         try {
-          const dt = new DataTransfer();
-          for (let i = 0; i < mainFileInput.files.length; i++) {
-            dt.items.add(mainFileInput.files[i]);
-          }
-          for (let i = 0; i < fileInput.files.length; i++) {
-            dt.items.add(fileInput.files[i]);
-          }
-          mainFileInput.files = dt.files;
+          [...fileInput.files].forEach(file => attachFileToNewRow(file));
         } catch (e) {
-          console.warn('Could not transfer file to main file input:', e);
+          console.warn('Could not attach the source file:', e);
         }
       }
 
@@ -360,7 +328,7 @@
       alertBox.style.display = 'none';
 
       // Scroll smoothly to form top
-      window.scrollTo({ top: 120, behavior: 'smooth' });
+      document.getElementById('activityForm')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
       // Trigger temporary toast/alert on page
       renderFormSuccessNotification(data);
@@ -402,18 +370,18 @@
       <div class="d-flex align-items-center gap-2">
         <i class="bi bi-check-circle-fill fs-4 text-success"></i>
         <div class="flex-grow-1">
-          <strong>Activity details auto-filled by AI (${data.provider})!</strong>
+          <strong>Draft filled by AI (${escapeHtml(data.provider || "AI")})</strong>
           <div class="small text-muted mt-1">
-            Generated Title, Description, SDG Goals (${(data.sdg_ids || []).join(', ')}), and Activity Types. Please review the details before saving.
+            Review the title, description, types, tags and SDGs before saving.
           </div>
         </div>
         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
       </div>
     `;
 
-    const formCard = document.querySelector('.card.shadow-sm');
-    if (formCard && formCard.parentNode) {
-      formCard.parentNode.insertBefore(banner, formCard);
+    const form = document.getElementById('activityForm');
+    if (form) {
+      form.parentNode.insertBefore(banner, form);
     }
   }
 </script>

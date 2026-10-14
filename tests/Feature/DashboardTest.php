@@ -57,4 +57,35 @@ class DashboardTest extends TestCase
         $response->assertSee('Quality Education');
         $response->assertSee('No Poverty');
     }
+
+    public function test_regular_user_dashboard_hides_admin_widgets_and_others_drafts(): void
+    {
+        $user = User::factory()->create(['status' => User::STATUS_ACTIVE]);
+        $user->assignRole('user');
+        Activity::factory()->pending()->create(['title' => 'Someone Else Draft']);
+        Activity::factory()->create(['title' => 'Public Story', 'status' => Activity::STATUS_PUBLISH]);
+
+        $response = $this->actingAs($user)->get(route('dashboard'));
+
+        $response->assertOk();
+        $response->assertViewHas('totalActivities', 1);
+        $response->assertViewHas('userStats', null);
+        $response->assertViewHas('recentActivities', fn ($logs) => $logs->isEmpty());
+        $response->assertDontSee('Someone Else Draft');
+        $response->assertDontSee('Recent Audit Events');
+        $response->assertSee('My Submissions');
+    }
+
+    public function test_admin_dashboard_shows_user_stats_and_review_queue(): void
+    {
+        $admin = User::where('email', 'admin@juniv.edu')->firstOrFail();
+        Activity::factory()->pending()->create(['title' => 'Waiting For Review']);
+
+        $response = $this->actingAs($admin)->get(route('dashboard'));
+
+        $response->assertOk();
+        $response->assertViewHas('userStats', fn ($stats) => $stats['total'] >= 1);
+        $response->assertSee('Review Queue');
+        $response->assertSee('Waiting For Review');
+    }
 }

@@ -90,4 +90,16 @@ class User extends Authenticatable
     {
         return $this->hasAnyRole(['admin', 'moderator']);
     }
+
+    /**
+     * Up to two initials for avatar placeholders.
+     */
+    public function initials(): string
+    {
+        return collect(preg_split('/\s+/', trim((string) $this->name)))
+            ->filter()
+            ->take(2)
+            ->map(fn (string $part): string => mb_strtoupper(mb_substr($part, 0, 1)))
+            ->implode('') ?: '?';
+    }
 }

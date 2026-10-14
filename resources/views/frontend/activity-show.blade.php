@@ -48,7 +48,7 @@
 
         <!-- Description (Render Rich Text HTML) -->
         <div class="article-content text-dark mb-5" style="line-height: 1.8; font-size: 1.02rem;">
-          {!! $activity->description !!}
+          {!! \App\Support\HtmlSanitizer::clean($activity->description) !!}
         </div>
 
         <!-- Evidence & Attachments Verification Box -->

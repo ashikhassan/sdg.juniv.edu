@@ -1,5 +1,7 @@
 @extends('admin.master')
 
+@section('title', 'Add User')
+
 @section('main')
 <main class="app-main">
   <div class="app-content-header">
@@ -39,7 +41,7 @@
             </div>
           @endif
 
-          <div class="card shadow-sm border-0 mb-4">
+          <div class="card card-soft mb-4">
             <div class="card-header bg-primary text-white py-3">
               <h4 class="card-title mb-0 fw-bold">
                 <i class="bi bi-person-plus-fill me-2"></i>Create User Account
@@ -135,7 +137,7 @@
                 </div>
 
               </div>
-              <div class="card-footer bg-light py-3 d-flex justify-content-between align-items-center">
+              <div class="card-footer bg-body-tertiary py-3 d-flex justify-content-between align-items-center">
                 <a href="{{ route('users.index') }}" class="btn btn-outline-secondary">
                   <i class="bi bi-arrow-left me-1"></i> Back to Users
                 </a>

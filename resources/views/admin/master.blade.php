@@ -3,7 +3,7 @@
   <!--begin::Head-->
   <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-    <title>{{ config('app.name') }} | Dashboard</title>
+    <title>@yield('title', 'Admin') | {{ config('app.name') }}</title>
 
     <!--begin::Theme Init (prevents flash of incorrect theme on load, #6043)-->
     <script>
@@ -54,12 +54,9 @@
     <!--end::Accessibility Meta Tags-->
 
     <!--begin::Primary Meta Tags-->
-    <meta name="title" content="AdminLTE v4 | Dashboard" />
-    <meta name="author" content="ColorlibHQ" />
-    <meta name="description" content="AdminLTE is a free Bootstrap 5 admin dashboard template with almost 50 example pages, built with vanilla JS and designed with accessibility in mind."
-    />
-    <meta name="keywords" content="bootstrap 5, bootstrap, bootstrap 5 admin dashboard, bootstrap 5 dashboard, bootstrap 5 charts, bootstrap 5 calendar, bootstrap 5 datepicker, bootstrap 5 tables, bootstrap 5 datatable, vanilla js datatable, colorlibhq, colorlibhq dashboard, colorlibhq admin dashboard, accessible admin panel"
-    />
+    <meta name="title" content="{{ config('app.name') }} Admin" />
+    <meta name="description" content="Jahangirnagar University SDG Portal administration: activities, evidence, moderation and newsletters." />
+    <meta name="csrf-token" content="{{ csrf_token() }}" />
     <!--end::Primary Meta Tags-->
 
     <!--begin::Accessibility Features-->
@@ -97,6 +94,7 @@
 
     <!--begin::Required Plugin(AdminLTE)-->
     <link rel="stylesheet" href="{{ asset('admin/css/adminlte.css') }}" />
+    <link rel="stylesheet" href="{{ asset('admin/css/sdg-admin.css') }}" />
     <!--end::Required Plugin(AdminLTE)-->
 
     @stack('styles')
@@ -125,17 +123,11 @@
             </li>
 
             <li class="nav-item d-none d-md-block">
-              <a href="{{ config('app.url') }}" target="_blank" class="nav-link">
-                <i class="bi bi-grid-1x2 me-1" aria-hidden="true"></i>
-                Live preview
+              <a href="{{ route('home') }}" target="_blank" rel="noopener" class="nav-link">
+                <i class="bi bi-box-arrow-up-right me-1" aria-hidden="true"></i>
+                Public portal
               </a>
             </li>
-            {{-- <li class="nav-item d-none d-md-block">
-              <a href="./docs/introduction.html" class="nav-link">
-                <i class="bi bi-book me-1" aria-hidden="true"></i>
-                Documentation
-              </a>
-            </li> --}}
           </ul>
           <!--end::Start Navbar Links-->
 
@@ -173,164 +165,6 @@
               </a>
             </li>
             <!--end::Search-->
-            {{-- <!--begin::Messages Dropdown Menu-->
-            <li class="nav-item dropdown">
-              <a
-                class="nav-link"
-                data-bs-toggle="dropdown"
-                href="#"
-                aria-label="Messages: 3 unread"
-              >
-                <i class="bi bi-chat-text"></i>
-                <span class="navbar-badge badge text-bg-danger">3</span>
-              </a>
-              <div class="dropdown-menu dropdown-menu-lg dropdown-menu-end">
-                <a href="#" class="dropdown-item">
-                  <!--begin::Message-->
-                  <div class="d-flex">
-                    <div class="flex-shrink-0">
-                      <img
-                        src="{{ asset('admin/assets/img/user1-128x128.jpg') }}"
-                        alt=""
-                        class="img-size-50 rounded-circle me-3"
-                      />
-                    </div>
-                    <div class="flex-grow-1">
-                      <p class="dropdown-item-title">
-                        Brad Diesel
-                        <span class="float-end fs-7 text-danger"
-                          ><i class="bi bi-star-fill"></i
-                        ></span>
-                      </p>
-                      <p class="fs-7">Call me whenever you can...</p>
-                      <p class="fs-7 text-secondary">
-                        <i class="bi bi-clock-fill me-1"></i> 4 Hours Ago
-                      </p>
-                    </div>
-                  </div>
-                  <!--end::Message-->
-                </a>
-                <div class="dropdown-divider"></div>
-                <a href="#" class="dropdown-item">
-                  <!--begin::Message-->
-                  <div class="d-flex">
-                    <div class="flex-shrink-0">
-                      <img
-                        src="{{ asset("admin/assets/img/user8-128x128.jpg") }}"
-                        alt=""
-                        class="img-size-50 rounded-circle me-3"
-                      />
-                    </div>
-                    <div class="flex-grow-1">
-                      <p class="dropdown-item-title">
-                        John Pierce
-                        <span class="float-end fs-7 text-secondary">
-                          <i class="bi bi-star-fill"></i>
-                        </span>
-                      </p>
-                      <p class="fs-7">I got your message bro</p>
-                      <p class="fs-7 text-secondary">
-                        <i class="bi bi-clock-fill me-1"></i> 4 Hours Ago
-                      </p>
-                    </div>
-                  </div>
-                  <!--end::Message-->
-                </a>
-                <div class="dropdown-divider"></div>
-                <a href="#" class="dropdown-item">
-                  <!--begin::Message-->
-                  <div class="d-flex">
-                    <div class="flex-shrink-0">
-                      <img
-                        src="{{ asset('admin/assets/img/user3-128x128.jpg') }}"
-                        alt=""
-                        class="img-size-50 rounded-circle me-3"
-                      />
-                    </div>
-                    <div class="flex-grow-1">
-                      <p class="dropdown-item-title">
-                        Nora Silvester
-                        <span class="float-end fs-7 text-warning">
-                          <i class="bi bi-star-fill"></i>
-                        </span>
-                      </p>
-                      <p class="fs-7">The subject goes here</p>
-                      <p class="fs-7 text-secondary">
-                        <i class="bi bi-clock-fill me-1"></i> 4 Hours Ago
-                      </p>
-                    </div>
-                  </div>
-                  <!--end::Message-->
-                </a>
-                <div class="dropdown-divider"></div>
-                <a href="#" class="dropdown-item dropdown-footer">See All Messages</a>
-              </div>
-            </li>
-            <!--end::Messages Dropdown Menu-->
-
-             <!--begin::Notifications Dropdown Menu-->
-            <li class="nav-item dropdown">
-              <a
-                class="nav-link"
-                data-bs-toggle="dropdown"
-                href="#"
-                aria-label="Notifications: 15 unread"
-              >
-                <i class="bi bi-bell-fill"></i>
-                <span class="navbar-badge badge text-bg-warning">15</span>
-              </a>
-              <div class="dropdown-menu dropdown-menu-lg dropdown-menu-end">
-                <span class="dropdown-item dropdown-header">15 Notifications</span>
-                <div class="dropdown-divider"></div>
-                <a href="#" class="dropdown-item">
-                  <i class="bi bi-envelope me-2"></i> 4 new messages
-                  <span class="float-end text-secondary fs-7">3 mins</span>
-                </a>
-                <div class="dropdown-divider"></div>
-                <a href="#" class="dropdown-item">
-                  <i class="bi bi-people-fill me-2"></i> 8 friend requests
-                  <span class="float-end text-secondary fs-7">12 hours</span>
-                </a>
-                <div class="dropdown-divider"></div>
-                <a href="#" class="dropdown-item">
-                  <i class="bi bi-file-earmark-fill me-2"></i> 3 new reports
-                  <span class="float-end text-secondary fs-7">2 days</span>
-                </a>
-                <div class="dropdown-divider"></div>
-                <a href="#" class="dropdown-item dropdown-footer"> See All Notifications </a>
-              </div>
-            </li>
-            <!--end::Notifications Dropdown Menu-->
-
-            <!--begin::Language Menu-->
-            <!-- Markup only: swapping the locale is the application's job. The docs
-           Recipes page shows how to wire this to a real locale switch. -->
-            <li class="nav-item dropdown">
-              <a
-                class="nav-link"
-                href="#"
-                id="language-menu"
-                data-bs-toggle="dropdown"
-                aria-expanded="false"
-                aria-label="Change language, current language English"
-              >
-                <i class="bi bi-translate" aria-hidden="true"></i>
-              </a>
-              <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="language-menu">
-                <li>
-                  <a class="dropdown-item active" href="#" hreflang="en" aria-current="true">
-                    English
-                    <i class="bi bi-check-lg ms-2" aria-hidden="true"></i>
-                  </a>
-                </li>
-                <li><a class="dropdown-item" href="#" hreflang="es">Español</a></li>
-                <li><a class="dropdown-item" href="#" hreflang="fr">Français</a></li>
-                <li><a class="dropdown-item" href="#" hreflang="de">Deutsch</a></li>
-                <li><a class="dropdown-item" href="#" hreflang="ar">العربية</a></li>
-              </ul>
-            </li>
-            <!--end::Language Menu--> --}}
-
             <!--begin::Fullscreen Toggle-->
             <li class="nav-item">
               <a
@@ -405,59 +239,38 @@
             <!--end::Color Mode Toggle-->
 
             <!--begin::User Menu Dropdown-->
-            <li class="nav-item dropdown user-menu">
-              <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
-                <img
-                  src="{{ asset('admin/assets/img/user2-160x160.jpg') }}"
-                  class="user-image rounded-circle shadow"
-                  alt="{{ Auth::user()->name ?? 'User' }}"
-                />
-                <span class="d-none d-xl-inline">{{ Auth::user()->name ?? 'User' }}</span>
-              </a>
-              <ul class="dropdown-menu dropdown-menu-lg dropdown-menu-end">
-                <!--begin::User Image-->
-                <li class="user-header text-bg-primary">
-                  <img
-                    src="{{ asset('admin/assets/img/user2-160x160.jpg') }}"
-                    class="rounded-circle shadow"
-                    alt="{{ Auth::user()->name ?? 'User' }}"
-                  />
-                  <p>
-                    {{ Auth::user()->name ?? 'User' }}
-                    @if (Auth::user()?->email)
-                      <small>{{ Auth::user()->email }}</small>
-                    @endif
-                  </p>
-                </li>
-                <!--end::User Image-->
-                {{-- <!--begin::Menu Body-->
-                <li class="user-body">
-                  <!--begin::Row-->
-                  <div class="row">
-                    <div class="col-4 text-center">
-                      <a href="#">Followers</a>
+            @auth
+              <li class="nav-item dropdown user-menu">
+                <a href="#" class="nav-link dropdown-toggle d-flex align-items-center gap-2" data-bs-toggle="dropdown" aria-label="Account menu">
+                  <span class="avatar-initials">{{ auth()->user()->initials() }}</span>
+                  <span class="d-none d-xl-inline">{{ auth()->user()->name }}</span>
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-2" style="min-width: 240px;">
+                  <li class="px-2 py-2 d-flex align-items-center gap-2">
+                    <span class="avatar-initials avatar-lg">{{ auth()->user()->initials() }}</span>
+                    <div class="lh-sm overflow-hidden">
+                      <div class="fw-semibold text-truncate">{{ auth()->user()->name }}</div>
+                      <small class="text-secondary text-truncate d-block">{{ auth()->user()->email }}</small>
+                      <span class="badge text-bg-light border text-capitalize mt-1">{{ auth()->user()->getRoleNames()->first() ?? 'user' }}</span>
                     </div>
-                    <div class="col-4 text-center">
-                      <a href="#">Sales</a>
-                    </div>
-                    <div class="col-4 text-center">
-                      <a href="#">Friends</a>
-                    </div>
-                  </div>
-                  <!--end::Row-->
-                </li>
-                <!--end::Menu Body--> --}}
-                <!--begin::Menu Footer-->
-                <li class="user-footer">
-                  <a href="#" class="btn btn-outline-secondary">Profile</a>
-                  <form method="POST" action="{{ route('logout') }}" class="d-inline float-end">
-                    @csrf
-                    <button type="submit" class="btn btn-outline-danger">Sign out</button>
-                  </form>
-                </li>
-                <!--end::Menu Footer-->
-              </ul>
-            </li>
+                  </li>
+                  <li><hr class="dropdown-divider" /></li>
+                  <li>
+                    <a class="dropdown-item rounded" href="{{ route('activities.index', ['mine' => 1]) }}">
+                      <i class="bi bi-journal-text me-2"></i>My activities
+                    </a>
+                  </li>
+                  <li>
+                    <form method="POST" action="{{ route('logout') }}">
+                      @csrf
+                      <button type="submit" class="dropdown-item rounded text-danger">
+                        <i class="bi bi-box-arrow-right me-2"></i>Sign out
+                      </button>
+                    </form>
+                  </li>
+                </ul>
+              </li>
+            @endauth
             <!--end::User Menu Dropdown-->
           </ul>
           <!--end::End Navbar Links-->
@@ -468,17 +281,9 @@
       @include('admin.aside')
       @yield("main")
       <!--begin::Footer-->
-      <footer class="app-footer">
-        <!--begin::To the end-->
-        <div class="float-end d-none d-sm-inline">Anything you want</div>
-        <!--end::To the end-->
-        <!--begin::Copyright-->
-        <strong>
-          Copyright &copy; 2014-2026&nbsp;
-          <a href="https://adminlte.io" class="text-decoration-none">AdminLTE.io</a>.
-        </strong>
-        All rights reserved.
-        <!--end::Copyright-->
+      <footer class="app-footer small text-secondary">
+        <div class="float-end d-none d-sm-inline">Sustainable Development Goals Portal</div>
+        &copy; {{ now()->year }} <a href="https://juniv.edu" target="_blank" rel="noopener" class="text-decoration-none">Jahangirnagar University</a>. All rights reserved.
       </footer>
       <!--end::Footer-->
     </div>

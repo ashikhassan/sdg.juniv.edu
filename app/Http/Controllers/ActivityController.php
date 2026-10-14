@@ -31,25 +31,27 @@ class ActivityController extends Controller
         $selectedType = $request->string('type')->trim()->value();
         $selectedStatus = $request->string('status')->trim()->value();
         $selectedSdg = $request->integer('sdg');
+        $onlyMine = $request->boolean('mine');
 
-        $query = Activity::query()->with(['user', 'reviewer', 'attachments', 'moderationHistories.user'])->latest('id');
+        // Regular users only see published activities and their own submissions.
+        $visible = fn () => Activity::query()
+            ->when(! $user->canModerate(), fn ($query) => $query->where(function ($q) use ($user): void {
+                $q->where('status', Activity::STATUS_PUBLISH)->orWhere('user_id', $user->id);
+            }))
+            ->when($onlyMine, fn ($query) => $query->where('user_id', $user->id));
 
-        // If regular user, only view published activities or their own created activities
-        if (! $user->canModerate()) {
-            $query->where(function ($q) use ($user): void {
-                $q->where('status', Activity::STATUS_PUBLISH)
-                    ->orWhere('user_id', $user->id);
-            });
-        }
+        $query = $visible()
+            ->with(['user', 'reviewer', 'attachments', 'tags', 'moderationHistories.user'])
+            ->latest();
 
         if ($search !== '') {
             $query->where(function ($q) use ($search): void {
                 $q->where('title', 'like', "%{$search}%")
+                    ->orWhere('intro', 'like', "%{$search}%")
                     ->orWhere('description', 'like', "%{$search}%")
                     ->orWhere('id', 'like', "%{$search}%")
-                    ->orWhereHas('user', function ($uq) use ($search): void {
-                        $uq->where('name', 'like', "%{$search}%");
-                    });
+                    ->orWhereHas('user', fn ($uq) => $uq->where('name', 'like', "%{$search}%"))
+                    ->orWhereHas('tags', fn ($tq) => $tq->where('name', 'like', "%{$search}%"));
             });
         }
 
@@ -65,18 +67,17 @@ class ActivityController extends Controller
             $query->whereJsonContains('sdg_goals', $selectedSdg);
         }
 
-        $activities = $query->paginate(10)->withQueryString();
+        $activities = $query->paginate(12)->withQueryString();
 
-        $summary = [
-            'total' => Activity::count(),
-            'published' => Activity::where('status', Activity::STATUS_PUBLISH)->count(),
-            'pending' => Activity::whereIn('status', [Activity::STATUS_PENDING, Activity::STATUS_UNDER_REVIEW])->count(),
-            'needs_action' => Activity::whereIn('status', [Activity::STATUS_NEED_CONNECTION, Activity::STATUS_REJECT])->count(),
-        ];
+        $statusCounts = $visible()
+            ->selectRaw('status, COUNT(*) as aggregate')
+            ->groupBy('status')
+            ->pluck('aggregate', 'status');
 
         return view('admin.activity.index', [
             'activities' => $activities,
-            'summary' => $summary,
+            'statusCounts' => $statusCounts,
+            'totalCount' => $statusCounts->sum(),
             'activityTypes' => Activity::ACTIVITY_TYPES,
             'statuses' => Activity::STATUSES,
             'allSdgs' => SdgGoals::all(),
@@ -84,6 +85,7 @@ class ActivityController extends Controller
             'selectedType' => $selectedType,
             'selectedStatus' => $selectedStatus,
             'selectedSdg' => $selectedSdg > 0 ? $selectedSdg : null,
+            'onlyMine' => $onlyMine,
         ]);
     }
 
@@ -95,6 +97,7 @@ class ActivityController extends Controller
         Tag::ensurePredefined();
 
         return view('admin.activity.create', [
+            'activity' => new Activity,
             'activityTypes' => Activity::ACTIVITY_TYPES,
             'predefinedTags' => Tag::PREDEFINED_TAGS,
             'allTags' => Tag::pluck('name')->all(),
@@ -222,8 +225,10 @@ class ActivityController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Activity $activity): View
+    public function show(Request $request, Activity $activity): View
     {
+        abort_unless($activity->isVisibleTo($request->user()), 403, 'This activity is not published yet.');
+
         $activity->load(['user', 'reviewer', 'attachments', 'tags', 'moderationHistories.user']);
 
         return view('admin.activity.show', [
@@ -240,10 +245,7 @@ class ActivityController extends Controller
     {
         $user = $request->user();
 
-        // Ensure owner or moderator can edit
-        if (! $user->canModerate() && $activity->user_id !== $user->id) {
-            abort(403, 'Unauthorized access to edit this activity.');
-        }
+        abort_unless($activity->isEditableBy($user), 403, 'Unauthorized access to edit this activity.');
 
         Tag::ensurePredefined();
         $activity->load(['attachments', 'tags']);
@@ -265,9 +267,7 @@ class ActivityController extends Controller
     {
         $user = $request->user();
 
-        if (! $user->canModerate() && $activity->user_id !== $user->id) {
-            abort(403, 'Unauthorized access to edit this activity.');
-        }
+        abort_unless($activity->isEditableBy($user), 403, 'Unauthorized access to edit this activity.');
 
         $validated = $request->validated();
         $originalStatus = $activity->status;
@@ -455,9 +455,7 @@ class ActivityController extends Controller
     {
         $user = $request->user();
 
-        if (! $user->canModerate() && $activity->user_id !== $user->id) {
-            abort(403, 'Unauthorized access to delete this activity.');
-        }
+        abort_unless($activity->isDeletableBy($user), 403, 'Unauthorized access to delete this activity.');
 
         AuditLog::record(
             action: 'activity_deleted',

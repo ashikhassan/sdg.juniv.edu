@@ -20,6 +20,8 @@ class UpdateActivityRequest extends FormRequest
     {
         return [
             'title' => ['required', 'string', 'max:255'],
+            'status' => ['nullable', 'string', Rule::in(array_keys(Activity::STATUSES))],
+            'moderation_comment' => ['nullable', 'string', 'max:2000'],
             'intro' => ['nullable', 'string', 'max:1000'],
             'description' => ['required', 'string'],
             'activity_types' => ['required', 'array', 'min:1'],

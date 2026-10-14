@@ -1,93 +1,49 @@
-<div class="card border-primary-subtle shadow-sm mb-4">
-  <div class="card-header bg-light d-flex flex-wrap justify-content-between align-items-center gap-2 py-3">
-    <div>
-      <h5 class="card-title mb-0 fw-bold text-primary">
-        <i class="bi bi-bullseye me-2"></i>Sustainable Development Goals (SDG)
-      </h5>
-      <small class="text-muted">Select one or multiple UN SDG goals addressed by this activity.</small>
+@php
+  $selectedSdgs = array_map('intval', (array) $selectedSdgs);
+@endphp
+
+<section class="form-section" id="section-sdgs">
+  <div class="form-section-header">
+    <span class="step-badge">{{ $step ?? 3 }}</span>
+    <div class="flex-grow-1">
+      <h2 class="section-title">Sustainable Development Goals</h2>
+      <p class="section-help">Pick every UN goal this activity contributes to. <span id="sdgSelectedCount" class="fw-semibold text-body">{{ count($selectedSdgs) }}</span> selected.</p>
     </div>
-    <div class="d-flex align-items-center gap-2">
-      <button
-        type="button"
-        id="btnAiSuggestSdgs"
-        class="btn btn-outline-primary btn-sm d-flex align-items-center gap-1 shadow-sm"
-        onclick="requestAiSdgSuggestions()"
-      >
-        <i class="bi bi-stars text-warning"></i>
-        <span>AI Suggest SDGs</span>
+    <div class="d-flex flex-wrap gap-2">
+      <button type="button" id="btnAiSuggestSdgs" class="btn btn-sm btn-outline-primary rounded-pill" onclick="requestAiSdgSuggestions()">
+        <i class="bi bi-stars me-1"></i>Suggest with AI
       </button>
-      <button
-        type="button"
-        class="btn btn-outline-secondary btn-sm"
-        onclick="clearAllSdgs()"
-      >
-        Clear All
-      </button>
+      <button type="button" class="btn btn-sm btn-light rounded-pill" onclick="clearAllSdgs()">Clear</button>
     </div>
   </div>
 
-  <div class="card-body">
-    <!-- AI Suggestion status box -->
-    <div id="aiSuggestionNotice" class="alert alert-info alert-dismissible fade show mb-3" style="display: none;" role="alert">
-      <div class="d-flex align-items-center gap-2">
-        <span class="spinner-border spinner-border-sm" id="aiSpinner" role="status" style="display: none;"></span>
-        <i class="bi bi-robot fs-5" id="aiIcon"></i>
-        <div id="aiNoticeText" class="small"></div>
+  <div class="form-section-body">
+    <div id="aiSuggestionNotice" class="alert alert-info border-0 small mb-3" style="display: none;" role="status">
+      <div class="d-flex align-items-start gap-2">
+        <span class="spinner-border spinner-border-sm mt-1" id="aiSpinner" role="status" style="display: none;"></span>
+        <i class="bi bi-robot" id="aiIcon"></i>
+        <div id="aiNoticeText" class="flex-grow-1"></div>
       </div>
     </div>
 
-    <!-- 17 SDG Grid -->
-    <div class="row g-2 overflow-auto" id="sdgGridContainer" style="max-height: 480px; padding-right: 4px;">
+    <div class="sdg-picker" id="sdgGridContainer">
       @foreach ($allSdgs as $sdg)
-        @php
-          $isSelected = is_array($selectedSdgs) && in_array($sdg['id'], $selectedSdgs);
-        @endphp
-        <div class="col-12 col-sm-6 col-lg-12 col-xl-6">
-          <div
-            class="card h-100 sdg-card border p-2 position-relative {{ $isSelected ? 'border-2 shadow-sm' : '' }}"
-            id="sdg_card_{{ $sdg['id'] }}"
-            style="border-color: {{ $isSelected ? $sdg['color'] : '#dee2e6' }} !important; background-color: {{ $isSelected ? $sdg['color'].'10' : '#ffffff' }}; cursor: pointer; transition: all 0.2s ease-in-out;"
-            onclick="toggleSdgCheckbox({{ $sdg['id'] }}, event)"
-          >
-            <div class="d-flex align-items-start gap-2">
-              <div class="form-check pt-1 m-0">
-                <input
-                  class="form-check-input sdg-checkbox"
-                  type="checkbox"
-                  name="sdg_goals[]"
-                  value="{{ $sdg['id'] }}"
-                  id="sdg_input_{{ $sdg['id'] }}"
-                  data-color="{{ $sdg['color'] }}"
-                  {{ $isSelected ? 'checked' : '' }}
-                  onclick="event.stopPropagation(); syncSdgCardState({{ $sdg['id'] }});"
-                />
-              </div>
-
-              <div class="flex-grow-1">
-                <div class="d-flex align-items-center justify-content-between mb-1">
-                  <span
-                    class="badge rounded-pill text-white fw-bold px-2 py-1"
-                    style="background-color: {{ $sdg['color'] }}; font-size: 0.72rem;"
-                  >
-                    SDG {{ $sdg['id'] }}
-                  </span>
-                  <a
-                    href="{{ $sdg['url'] }}"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="text-secondary small text-decoration-none"
-                    title="View official SDG {{ $sdg['id'] }} overview"
-                    onclick="event.stopPropagation();"
-                  >
-                    <i class="bi bi-box-arrow-up-right"></i>
-                  </a>
-                </div>
-                <div class="fw-semibold text-dark small line-clamp-2" style="line-height: 1.25;">
-                  {{ $sdg['name'] }}
-                </div>
-              </div>
-            </div>
-          </div>
+        <div>
+          <input
+            class="choice-chip-input sdg-checkbox"
+            type="checkbox"
+            name="sdg_goals[]"
+            value="{{ $sdg['id'] }}"
+            id="sdg_input_{{ $sdg['id'] }}"
+            data-color="{{ $sdg['color'] }}"
+            @checked(in_array($sdg['id'], $selectedSdgs, true))
+            onchange="updateSdgCount()"
+          />
+          <label class="sdg-option" for="sdg_input_{{ $sdg['id'] }}" style="--sdg-color: {{ $sdg['color'] }};" title="{{ $sdg['statement'] }}">
+            <span class="sdg-num">{{ $sdg['id'] }}</span>
+            <span class="sdg-label">{{ $sdg['title'] }}</span>
+            <i class="bi bi-check-circle-fill sdg-tick" aria-hidden="true"></i>
+          </label>
         </div>
       @endforeach
     </div>
@@ -99,69 +55,55 @@
       <div class="text-danger small mt-2">{{ $message }}</div>
     @enderror
   </div>
-</div>
+</section>
 
 <script>
-  function syncSdgCardState(id) {
-    const checkbox = document.getElementById('sdg_input_' + id);
-    const card = document.getElementById('sdg_card_' + id);
-    if (!checkbox || !card) return;
-
-    const color = checkbox.getAttribute('data-color') || '#0d6efd';
-    if (checkbox.checked) {
-      card.style.borderColor = color;
-      card.style.backgroundColor = color + '15';
-      card.classList.add('shadow-sm', 'border-2');
-    } else {
-      card.style.borderColor = '#dee2e6';
-      card.style.backgroundColor = '#ffffff';
-      card.classList.remove('shadow-sm', 'border-2');
+  function updateSdgCount() {
+    const counter = document.getElementById('sdgSelectedCount');
+    if (counter) {
+      counter.textContent = document.querySelectorAll('.sdg-checkbox:checked').length;
     }
   }
 
-  function toggleSdgCheckbox(id, event) {
-    // If user clicked the link or the checkbox directly, skip toggle
-    if (event.target.tagName === 'A' || event.target.tagName === 'INPUT') {
-      return;
-    }
-    const checkbox = document.getElementById('sdg_input_' + id);
-    if (checkbox) {
-      checkbox.checked = !checkbox.checked;
-      syncSdgCardState(id);
-    }
+  // Kept for callers (AI generator) that toggle checkboxes programmatically; styling is pure CSS.
+  function syncSdgCardState() {
+    updateSdgCount();
   }
 
   function clearAllSdgs() {
-    document.querySelectorAll('.sdg-checkbox').forEach(cb => {
-      cb.checked = false;
-      const id = cb.value;
-      syncSdgCardState(id);
-    });
+    document.querySelectorAll('.sdg-checkbox').forEach(cb => { cb.checked = false; });
+    updateSdgCount();
+  }
+
+  function showSdgNotice(tone, html, busy = false) {
+    const notice = document.getElementById('aiSuggestionNotice');
+    notice.style.display = 'block';
+    notice.className = `alert alert-${tone} border-0 small mb-3`;
+    document.getElementById('aiSpinner').style.display = busy ? 'inline-block' : 'none';
+    document.getElementById('aiIcon').style.display = busy ? 'none' : 'inline-block';
+    document.getElementById('aiNoticeText').innerHTML = html;
+  }
+
+  function escapeSdgText(text) {
+    const div = document.createElement('div');
+    div.textContent = text ?? '';
+    return div.innerHTML;
   }
 
   async function requestAiSdgSuggestions() {
-    const titleInput = document.getElementById('title');
-    const descInput = document.getElementById('description');
-    const notice = document.getElementById('aiSuggestionNotice');
-    const noticeText = document.getElementById('aiNoticeText');
-    const spinner = document.getElementById('aiSpinner');
+    const title = document.getElementById('title')?.value.trim() ?? '';
+    const description = window.activityQuill
+      ? window.activityQuill.getText().trim()
+      : (document.getElementById('description')?.value.trim() ?? '');
     const btn = document.getElementById('btnAiSuggestSdgs');
 
-    const title = titleInput ? titleInput.value.trim() : '';
-    const description = descInput ? descInput.value.trim() : '';
-
     if (!title && !description) {
-      notice.style.display = 'block';
-      notice.className = 'alert alert-warning alert-dismissible fade show mb-3';
-      noticeText.innerHTML = '<strong>Please provide a title or description first</strong> so the AI model can analyze your activity contents and suggest appropriate SDG goals.';
+      showSdgNotice('warning', '<strong>Add a title or description first</strong> so the AI can analyse the activity.');
       return;
     }
 
     btn.disabled = true;
-    spinner.style.display = 'inline-block';
-    notice.style.display = 'block';
-    notice.className = 'alert alert-info alert-dismissible fade show mb-3';
-    noticeText.innerHTML = 'Analyzing activity with AI Model...';
+    showSdgNotice('info', 'Analysing activity with AI…', true);
 
     try {
       const response = await fetch("{{ route('activities.suggest-sdgs') }}", {
@@ -169,49 +111,36 @@
         headers: {
           'Content-Type': 'application/json',
           'X-CSRF-TOKEN': '{{ csrf_token() }}',
-          'Accept': 'application/json'
+          'Accept': 'application/json',
         },
-        body: JSON.stringify({
-          title: title,
-          description: description
-        })
+        body: JSON.stringify({ title, description }),
       });
-
       const data = await response.json();
 
       if (data.success && Array.isArray(data.sdg_ids) && data.sdg_ids.length > 0) {
-        // Uncheck all first or keep existing? Let's check the suggested ones
         data.sdg_ids.forEach(id => {
           const cb = document.getElementById('sdg_input_' + id);
           if (cb) {
             cb.checked = true;
-            syncSdgCardState(id);
           }
         });
+        updateSdgCount();
 
-        notice.className = 'alert alert-success alert-dismissible fade show mb-3';
-        const providerName = (data.provider || 'AI').toUpperCase().replace('_', ' ');
-        const modelName = data.model ? ` (${data.model})` : '';
-        const sdgBadges = data.sdg_ids.map(id => `<span class="badge bg-primary me-1">SDG ${id}</span>`).join(' ');
+        const badges = data.sdg_ids.map(id => {
+          const color = document.getElementById('sdg_input_' + id)?.dataset.color ?? '#0d6efd';
+          return `<span class="sdg-dot me-1" style="background:${color}">${Number(id)}</span>`;
+        }).join('');
+        const provider = escapeSdgText((data.provider || 'AI').toUpperCase().replace('_', ' '));
+        const model = data.model ? ` · ${escapeSdgText(data.model)}` : '';
+        const rationale = data.rationale ? `<div class="mt-1">${escapeSdgText(data.rationale)}</div>` : '';
 
-        noticeText.innerHTML = `
-          <div>
-            <strong>AI Recommended SDGs:</strong> ${sdgBadges}
-            <div class="mt-1 small">
-              Provider: <em>${providerName}${modelName}</em>.
-              ${data.rationale ? `<br><span>${data.rationale}</span>` : ''}
-            </div>
-          </div>
-        `;
+        showSdgNotice('success', `<div class="d-flex flex-wrap align-items-center gap-1"><strong class="me-1">Suggested:</strong>${badges}<span class="text-secondary ms-1">${provider}${model}</span></div>${rationale}`);
       } else {
-        notice.className = 'alert alert-warning alert-dismissible fade show mb-3';
-        noticeText.innerHTML = `<strong>Note:</strong> ${data.message || 'No specific SDG goals were identified. You may select goals manually.'}`;
+        showSdgNotice('warning', escapeSdgText(data.message || 'No specific goals identified. Select goals manually.'));
       }
     } catch (err) {
-      notice.className = 'alert alert-danger alert-dismissible fade show mb-3';
-      noticeText.innerHTML = `<strong>AI Suggestion Error:</strong> ${err.message}`;
+      showSdgNotice('danger', `<strong>AI suggestion failed:</strong> ${escapeSdgText(err.message)}`);
     } finally {
-      spinner.style.display = 'none';
       btn.disabled = false;
     }
   }

@@ -1,498 +1,447 @@
 @extends('admin.master')
 
-@section('title', 'SDG Analytics Dashboard')
+@section('title', 'Dashboard')
+
+@php
+  $publicationRate = $totalActivities > 0 ? round(($publishedActivities / $totalActivities) * 100) : 0;
+  $hour = now()->hour;
+  $greeting = $hour < 12 ? 'Good morning' : ($hour < 17 ? 'Good afternoon' : 'Good evening');
+@endphp
 
 @section('main')
 <main class="app-main">
-  <!--begin::App Content Header-->
   <div class="app-content-header">
     <div class="container-fluid">
-      <div class="row align-items-center">
-        <div class="col-sm-6">
-          <h1 class="mb-0 fs-3 fw-bold">
-            <i class="bi bi-speedometer2 text-primary me-2"></i>SDG Sustainability Dashboard
-          </h1>
-          <p class="text-secondary small mb-0">Overview of university activities, SDG alignments, moderation queue, and user metrics.</p>
+      <div class="row align-items-center g-2">
+        <div class="col-sm-7">
+          <h1 class="mb-0 fs-3">SDG Sustainability Dashboard</h1>
+          <p class="page-subtitle">Activities, SDG alignment and moderation at a glance.</p>
         </div>
-        <div class="col-sm-6">
-          <div class="d-flex justify-content-sm-end align-items-center gap-2 mt-2 mt-sm-0">
-            <a href="{{ route('activities.create') }}" class="btn btn-primary btn-sm shadow-sm">
-              <i class="bi bi-plus-lg me-1"></i> Add Activity
+        <div class="col-sm-5">
+          <nav aria-label="breadcrumb">
+            <ol class="breadcrumb float-sm-end mb-0">
+              <li class="breadcrumb-item active" aria-current="page">Dashboard</li>
+            </ol>
+          </nav>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-content">
+    <div class="container-fluid">
+
+      {{-- Welcome banner --}}
+      <div class="welcome-banner mb-4">
+        <div class="welcome-wheel" aria-hidden="true"></div>
+        <div class="row align-items-center g-3 position-relative">
+          <div class="col-lg-8">
+            <h2>{{ $greeting }}, {{ Str::before(auth()->user()->name, ' ') }}</h2>
+            <p>
+              @if ($canModerate && $pendingActivities > 0)
+                {{ $pendingActivities }} {{ Str::plural('submission', $pendingActivities) }} waiting for review.
+                {{ $publishedThisMonth }} published this month.
+              @else
+                {{ $publishedThisMonth }} {{ Str::plural('activity', $publishedThisMonth) }} published this month across {{ $sdgCovered }} of 17 goals.
+              @endif
+            </p>
+          </div>
+          <div class="col-lg-4 d-flex flex-wrap gap-2 justify-content-lg-end">
+            <a href="{{ route('activities.create') }}" class="btn btn-light btn-sm shadow-sm">
+              <i class="bi bi-plus-lg me-1"></i> New Activity
             </a>
-            @if (auth()->check() && auth()->user()->isAdmin())
-              <a href="{{ route('settings.index') }}" class="btn btn-outline-secondary btn-sm shadow-sm" title="AI Settings">
-                <i class="bi bi-gear-fill me-1"></i> AI Settings
+            @if ($canModerate && $pendingActivities > 0)
+              <a href="{{ route('activities.index', ['status' => 'pending']) }}" class="btn btn-outline-light btn-sm">
+                <i class="bi bi-inbox me-1"></i> Review queue
+              </a>
+            @endif
+            @if ($isAdmin)
+              <a href="{{ route('newsletters.create') }}" class="btn btn-outline-light btn-sm">
+                <i class="bi bi-newspaper me-1"></i> Newsletter
               </a>
             @endif
           </div>
         </div>
       </div>
-    </div>
-  </div>
-  <!--end::App Content Header-->
 
-  <!--begin::App Content-->
-  <div class="app-content">
-    <div class="container-fluid">
-
-      <!-- 1. Key Metric Summary Cards -->
+      {{-- KPI widgets --}}
       <div class="row g-3 mb-4">
-        <!-- Total Activities -->
-        <div class="col-lg-3 col-sm-6">
-          <div class="small-box text-bg-primary shadow-sm rounded-3">
-            <div class="inner">
-              <h3 class="fw-bold">{{ $totalActivities }}</h3>
-              <p class="mb-0 fw-medium">Total Activities Recorded</p>
-              <small class="opacity-75">{{ $publishedActivities }} Published &bull; {{ $totalActivities - $publishedActivities }} In Queue</small>
-            </div>
-            <div class="small-box-icon">
-              <i class="bi bi-calendar-event"></i>
-            </div>
-            <a href="{{ route('activities.index') }}" class="small-box-footer link-light link-underline-opacity-0">
-              View All Activities <i class="bi bi-arrow-right-circle ms-1"></i>
-            </a>
-          </div>
-        </div>
-
-        <!-- Pending Moderation -->
-        <div class="col-lg-3 col-sm-6">
-          <div class="small-box text-bg-warning shadow-sm rounded-3">
-            <div class="inner">
-              <h3 class="fw-bold text-dark">{{ $pendingActivities }}</h3>
-              <p class="mb-0 fw-medium text-dark">Pending & Under Review</p>
-              <small class="text-dark opacity-75">
-                {{ $actionNeededActivities }} Needs Revision or Rejected
-              </small>
-            </div>
-            <div class="small-box-icon">
-              <i class="bi bi-hourglass-split"></i>
-            </div>
-            <a href="{{ route('activities.index', ['status' => 'pending']) }}" class="small-box-footer link-dark link-underline-opacity-0">
-              Review Queue <i class="bi bi-arrow-right-circle ms-1"></i>
-            </a>
-          </div>
-        </div>
-
-        <!-- Users Metric -->
-        <div class="col-lg-3 col-sm-6">
-          <div class="small-box text-bg-success shadow-sm rounded-3">
-            <div class="inner">
-              <h3 class="fw-bold">{{ $totalUsers }}</h3>
-              <p class="mb-0 fw-medium">Registered Users</p>
-              <small class="opacity-75">{{ $activeUsers }} Active &bull; {{ $pendingUsers }} Pending Approval</small>
-            </div>
-            <div class="small-box-icon">
-              <i class="bi bi-people-fill"></i>
-            </div>
-            <a href="{{ route('users.index') }}" class="small-box-footer link-light link-underline-opacity-0">
-              Manage Users <i class="bi bi-arrow-right-circle ms-1"></i>
-            </a>
-          </div>
-        </div>
-
-        <!-- Evidence & Attachments -->
-        <div class="col-lg-3 col-sm-6">
-          <div class="small-box text-bg-info shadow-sm rounded-3">
-            <div class="inner text-white">
-              <h3 class="fw-bold">{{ $totalAttachments }}</h3>
-              <p class="mb-0 fw-medium">Evidence & Attachments</p>
-              <small class="opacity-75">Verified Documents, Images & Links</small>
-            </div>
-            <div class="small-box-icon text-white">
-              <i class="bi bi-file-earmark-check"></i>
-            </div>
-            <a href="{{ route('activities.index') }}" class="small-box-footer link-light link-underline-opacity-0">
-              Explore Evidence <i class="bi bi-arrow-right-circle ms-1"></i>
-            </a>
-          </div>
-        </div>
-      </div>
-
-      <!-- 2. Charts Row: SDG Distribution & Moderation Status -->
-      <div class="row g-4 mb-4">
-        <!-- SDG 1-17 Distribution Chart -->
-        <div class="col-lg-8">
-          <div class="card shadow-sm border-0 h-100">
-            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <div class="col-xl-3 col-sm-6">
+          <a href="{{ route('activities.index') }}" class="stat-card">
+            <div class="d-flex justify-content-between align-items-start">
               <div>
-                <h5 class="card-title mb-0 fw-bold">
-                  <i class="bi bi-bar-chart-fill text-primary me-2"></i>SDG Goals Alignment Frequency
-                </h5>
-                <small class="text-secondary">Number of activities aligned across each of the 17 UN Sustainable Development Goals.</small>
+                <div class="stat-label">{{ $canModerate ? 'Total Activities' : 'Visible Activities' }}</div>
+                <div class="stat-value">{{ number_format($totalActivities) }}</div>
               </div>
-              <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
-                17 Goals Tracked
-              </span>
+              <span class="stat-icon bg-primary-subtle text-primary"><i class="bi bi-collection"></i></span>
             </div>
-            <div class="card-body">
-              <div class="position-relative" style="height: 320px;">
-                <canvas id="sdgDistributionChart"></canvas>
-              </div>
-            </div>
-            <div class="card-footer bg-light small text-secondary py-2 d-flex justify-content-between">
-              <span><i class="bi bi-info-circle me-1"></i>Click any bar or item below to filter activities by that goal.</span>
-              <span>Updated in real time</span>
-            </div>
-          </div>
+            <div class="stat-meta"><i class="bi bi-paperclip me-1"></i>{{ number_format($totalAttachments) }} evidence files &amp; links</div>
+          </a>
         </div>
 
-        <!-- Moderation Health & AI Status -->
-        <div class="col-lg-4">
-          <div class="card shadow-sm border-0 h-100">
-            <div class="card-header bg-white py-3">
-              <h5 class="card-title mb-0 fw-bold">
-                <i class="bi bi-pie-chart-fill text-success me-2"></i>Activity Moderation Status
-              </h5>
-              <small class="text-secondary">Workflow progress of all submitted activities.</small>
-            </div>
-            <div class="card-body d-flex flex-column justify-content-between">
-              <div class="position-relative mb-3" style="height: 220px;">
-                <canvas id="moderationPieChart"></canvas>
+        <div class="col-xl-3 col-sm-6">
+          <a href="{{ route('activities.index', ['status' => 'publish']) }}" class="stat-card">
+            <div class="d-flex justify-content-between align-items-start">
+              <div>
+                <div class="stat-label">Published</div>
+                <div class="stat-value">{{ number_format($publishedActivities) }}</div>
               </div>
-
-              <!-- Quick Workflow Progress Summary -->
-              <div class="border rounded p-3 bg-light">
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                  <span class="small fw-semibold">Publication Rate</span>
-                  <span class="small fw-bold text-success">
-                    {{ $totalActivities > 0 ? round(($publishedActivities / $totalActivities) * 100, 1) : 0 }}%
-                  </span>
-                </div>
-                <div class="progress" style="height: 8px;">
-                  <div
-                    class="progress-bar bg-success"
-                    role="progressbar"
-                    style="width: {{ $totalActivities > 0 ? ($publishedActivities / $totalActivities) * 100 : 0 }}%"
-                  ></div>
-                </div>
-
-                <hr class="my-2">
-
-                <div class="d-flex justify-content-between align-items-center small text-secondary">
-                  <span>AI Model Integration:</span>
-                  <span class="badge bg-secondary-subtle text-secondary border">
-                    <i class="bi bi-stars text-warning me-1"></i>Active
-                  </span>
-                </div>
+              <span class="stat-icon bg-success-subtle text-success"><i class="bi bi-patch-check"></i></span>
+            </div>
+            <div>
+              <div class="d-flex justify-content-between stat-meta mb-1">
+                <span>Publication rate</span><span class="fw-semibold text-success">{{ $publicationRate }}%</span>
               </div>
+              <div class="progress"><div class="progress-bar bg-success" style="width: {{ $publicationRate }}%"></div></div>
             </div>
-          </div>
+          </a>
         </div>
-      </div>
 
-      <!-- 3. SDG Goal-Wise Breakdown Matrix & Visual List -->
-      <div class="card shadow-sm border-0 mb-4">
-        <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
-          <div>
-            <h5 class="card-title mb-0 fw-bold">
-              <i class="bi bi-grid-3x3-gap-fill text-primary me-2"></i>UN Sustainable Development Goals (SDG 1 – 17) Breakdown
-            </h5>
-            <small class="text-secondary">Detailed alignment metrics with official resource links and quick activity filtering.</small>
-          </div>
-          <span class="badge text-bg-light border text-secondary">
-            Total Activity Tags: {{ array_sum(array_column($sdgBreakdown, 'total_activities')) }}
-          </span>
-        </div>
-        <div class="card-body p-0">
-          <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-              <thead class="table-light">
-                <tr>
-                  <th style="width: 90px;" class="text-center">Goal</th>
-                  <th>Title & Description</th>
-                  <th style="width: 140px;" class="text-center">Total Activities</th>
-                  <th style="width: 140px;" class="text-center">Published</th>
-                  <th style="width: 200px;">Progress Share</th>
-                  <th style="width: 120px;" class="text-end">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                @foreach ($sdgBreakdown as $id => $sdg)
-                  @php
-                    $percentage = $totalActivities > 0 ? round(($sdg['total_activities'] / $totalActivities) * 100, 1) : 0;
-                  @endphp
-                  <tr>
-                    <td class="text-center">
-                      <span
-                        class="badge text-white fw-bold px-2 py-1 shadow-sm"
-                        style="background-color: {{ $sdg['color'] }}; font-size: 0.8rem;"
-                      >
-                        SDG {{ $id }}
-                      </span>
-                    </td>
-                    <td>
-                      <div class="d-flex align-items-center gap-2">
-                        <div>
-                          <a
-                            href="{{ $sdg['url'] }}"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="fw-semibold text-decoration-none text-dark d-inline-flex align-items-center gap-1"
-                          >
-                            <span>{{ $sdg['title'] }}: {{ $sdg['name'] }}</span>
-                            <i class="bi bi-box-arrow-up-right text-muted small" style="font-size: 0.72rem;"></i>
-                          </a>
-                        </div>
-                      </div>
-                    </td>
-                    <td class="text-center">
-                      <span class="badge {{ ($sdg['total_activities'] ?? $sdg['total_events'] ?? 0) > 0 ? 'bg-primary' : 'bg-light text-muted border' }} fs-6">
-                        {{ $sdg['total_activities'] ?? $sdg['total_events'] ?? 0 }}
-                      </span>
-                    </td>
-                    <td class="text-center">
-                      <span class="badge {{ ($sdg['published_activities'] ?? $sdg['published_events'] ?? 0) > 0 ? 'bg-success' : 'bg-light text-muted border' }} fs-6">
-                        {{ $sdg['published_activities'] ?? $sdg['published_events'] ?? 0 }}
-                      </span>
-                    </td>
-                    <td>
-                      <div class="d-flex align-items-center gap-2">
-                        <div class="progress flex-grow-1" style="height: 6px;">
-                          <div
-                            class="progress-bar"
-                            role="progressbar"
-                            style="width: {{ $percentage }}%; background-color: {{ $sdg['color'] }};"
-                            aria-valuenow="{{ $percentage }}"
-                            aria-valuemin="0"
-                            aria-valuemax="100"
-                          ></div>
-                        </div>
-                        <small class="text-muted text-nowrap" style="width: 45px;">{{ $percentage }}%</small>
-                      </div>
-                    </td>
-                    <td class="text-end">
-                      <a
-                        href="{{ route('activities.index', ['sdg' => $id]) }}"
-                        class="btn btn-outline-primary btn-sm py-0 px-2"
-                        title="Filter activities tagged with SDG {{ $id }}"
-                      >
-                        <i class="bi bi-filter"></i> View Activities
-                      </a>
-                    </td>
-                  </tr>
-                @endforeach
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <!-- 4. Bottom Row: Recent Activities & Activity Log -->
-      <div class="row g-4">
-        <!-- Recent Activities -->
-        <div class="col-lg-7">
-          <div class="card shadow-sm border-0 h-100">
-            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-              <h5 class="card-title mb-0 fw-bold">
-                <i class="bi bi-clock-history text-primary me-2"></i>Recent University Activities
-              </h5>
-              <a href="{{ route('activities.index') }}" class="btn btn-outline-secondary btn-sm">
-                View All Activities
-              </a>
-            </div>
-            <div class="card-body p-0">
-              <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
-                  <thead class="table-light">
-                    <tr>
-                      <th>Title</th>
-                      <th>SDGs</th>
-                      <th>Status</th>
-                      <th>Date</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    @forelse ($recentUniversityActivities as $activityItem)
-                      <tr>
-                        <td>
-                          <a href="{{ route('activities.show', $activityItem) }}" class="fw-semibold text-decoration-none text-dark">
-                            {{ Str::limit($activityItem->title, 35) }}
-                          </a>
-                          <div class="text-muted small">
-                            by {{ $activityItem->user?->name ?? 'Unknown' }}
-                          </div>
-                        </td>
-                        <td>
-                          <div class="d-flex flex-wrap gap-1" style="max-width: 160px;">
-                            @forelse ($activityItem->sdgGoalsDetails() as $sdg)
-                              <span
-                                class="badge text-white px-1 py-0"
-                                style="background-color: {{ $sdg['color'] }}; font-size: 0.68rem;"
-                                title="{{ $sdg['name'] }}"
-                              >
-                                {{ $sdg['id'] }}
-                              </span>
-                            @empty
-                              <span class="text-muted small">-</span>
-                            @endforelse
-                          </div>
-                        </td>
-                        <td>
-                          <span class="badge {{ $activityItem->statusBadgeClass() }} text-uppercase fw-semibold" style="font-size: 0.72rem;">
-                            {{ $statuses[$activityItem->status] ?? $activityItem->status }}
-                          </span>
-                        </td>
-                        <td class="small text-muted text-nowrap">
-                          {{ $activityItem->created_at->format('M d, Y') }}
-                        </td>
-                      </tr>
-                    @empty
-                      <tr>
-                        <td colspan="4" class="text-center py-4 text-muted">
-                          No activities recorded yet.
-                        </td>
-                      </tr>
-                    @endforelse
-                  </tbody>
-                </table>
+        <div class="col-xl-3 col-sm-6">
+          <a href="{{ route('activities.index', ['status' => 'pending']) }}" class="stat-card">
+            <div class="d-flex justify-content-between align-items-start">
+              <div>
+                <div class="stat-label">Awaiting Review</div>
+                <div class="stat-value">{{ number_format($pendingActivities) }}</div>
               </div>
+              <span class="stat-icon bg-warning-subtle text-warning-emphasis"><i class="bi bi-hourglass-split"></i></span>
             </div>
-          </div>
-        </div>
-
-        <!-- Audit Trail / Recent Activity -->
-        <div class="col-lg-5">
-          <div class="card shadow-sm border-0 h-100">
-            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-              <h5 class="card-title mb-0 fw-bold">
-                <i class="bi bi-shield-check text-info me-2"></i>Audit Trail & User Activity
-              </h5>
-              @if (auth()->check() && (auth()->user()->isAdmin() || auth()->user()->canModerate()))
-                <a href="{{ route('audit-logs.index') }}" class="btn btn-outline-secondary btn-sm">
-                  Full Audit Log
-                </a>
+            <div class="stat-meta">
+              @if ($actionNeededActivities > 0)
+                <span class="text-danger-emphasis"><i class="bi bi-exclamation-circle me-1"></i>{{ $actionNeededActivities }} need revision or rejected</span>
+              @else
+                <i class="bi bi-check2-circle me-1"></i>No items need revision
               @endif
             </div>
-            <div class="card-body p-0">
-              <ul class="list-group list-group-flush">
-                @forelse ($recentActivities as $log)
-                  <li class="list-group-item py-3">
-                    <div class="d-flex align-items-start justify-content-between">
-                      <div class="me-2">
-                        <span class="badge {{ $log->actionBadgeClass() }} me-1" style="font-size: 0.7rem;">
-                          {{ strtoupper($log->action) }}
-                        </span>
-                        <strong class="small text-dark">{{ $log->user?->name ?? 'System' }}</strong>
-                        <div class="small text-secondary mt-1">
-                          {{ Str::limit($log->description, 60) }}
-                        </div>
-                      </div>
-                      <small class="text-muted text-nowrap" style="font-size: 0.72rem;">
-                        {{ $log->created_at->diffForHumans() }}
-                      </small>
-                    </div>
+          </a>
+        </div>
+
+        <div class="col-xl-3 col-sm-6">
+          @if ($userStats)
+            <a href="{{ route('users.index') }}" class="stat-card">
+              <div class="d-flex justify-content-between align-items-start">
+                <div>
+                  <div class="stat-label">Contributors</div>
+                  <div class="stat-value">{{ number_format($userStats['total']) }}</div>
+                </div>
+                <span class="stat-icon bg-info-subtle text-info-emphasis"><i class="bi bi-people"></i></span>
+              </div>
+              <div class="stat-meta">
+                {{ $userStats['active'] }} active
+                @if ($userStats['pending'] > 0)
+                  · <span class="text-warning-emphasis fw-semibold">{{ $userStats['pending'] }} awaiting approval</span>
+                @endif
+              </div>
+            </a>
+          @else
+            <div class="stat-card">
+              <div class="d-flex justify-content-between align-items-start">
+                <div>
+                  <div class="stat-label">SDG Coverage</div>
+                  <div class="stat-value">{{ $sdgCovered }}<span class="fs-6 text-secondary fw-semibold"> / 17</span></div>
+                </div>
+                <span class="stat-icon bg-info-subtle text-info-emphasis"><i class="bi bi-bullseye"></i></span>
+              </div>
+              <div class="progress"><div class="progress-bar bg-info" style="width: {{ round($sdgCovered / 17 * 100) }}%"></div></div>
+            </div>
+          @endif
+        </div>
+      </div>
+
+      {{-- Trend + status --}}
+      <div class="row g-4 mb-4">
+        <div class="col-lg-8">
+          <div class="card card-soft h-100">
+            <div class="card-header d-flex justify-content-between align-items-start">
+              <div>
+                <h5 class="card-title">Activity Trend</h5>
+                <div class="card-subtitle">Submitted vs published over the last 12 months</div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="position-relative" style="height: 280px;">
+                <canvas id="trendChart" aria-label="Monthly submitted and published activities" role="img"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-4">
+          <div class="card card-soft h-100">
+            <div class="card-header">
+              <h5 class="card-title">Moderation Status</h5>
+              <div class="card-subtitle">Where every submission stands</div>
+            </div>
+            <div class="card-body d-flex flex-column">
+              <div class="position-relative mx-auto" style="height: 190px; width: 190px;">
+                <canvas id="statusChart" aria-label="Activities by moderation status" role="img"></canvas>
+                <div class="position-absolute top-50 start-50 translate-middle text-center">
+                  <div class="fs-3 fw-bold lh-1">{{ $publicationRate }}%</div>
+                  <div class="small text-secondary">published</div>
+                </div>
+              </div>
+              <ul class="list-unstyled small mt-3 mb-0">
+                @foreach ([
+                  ['Published', $publishedActivities, 'success', 'publish'],
+                  ['Pending / Under review', $pendingActivities, 'warning', 'pending'],
+                  ['Needs revision / Rejected', $actionNeededActivities, 'danger', 'need connection'],
+                ] as [$label, $count, $color, $filter])
+                  <li class="d-flex justify-content-between align-items-center py-1">
+                    <a href="{{ route('activities.index', ['status' => $filter]) }}" class="text-decoration-none text-body">
+                      <i class="bi bi-circle-fill text-{{ $color }} me-2" style="font-size: 0.55rem;"></i>{{ $label }}
+                    </a>
+                    <span class="fw-semibold">{{ $count }}</span>
                   </li>
-                @empty
-                  <li class="list-group-item text-center py-4 text-muted small">
-                    No recent activity logs recorded yet.
-                  </li>
-                @endforelse
+                @endforeach
               </ul>
             </div>
           </div>
         </div>
       </div>
 
+      {{-- SDG goal tiles --}}
+      <div class="card card-soft mb-4">
+        <div class="card-header d-flex flex-wrap justify-content-between align-items-start gap-2">
+          <div>
+            <h5 class="card-title">Goals Coverage</h5>
+            <div class="card-subtitle">Activities aligned to each UN Sustainable Development Goal. Click a goal to filter.</div>
+          </div>
+          <span class="badge rounded-pill bg-success-subtle text-success-emphasis px-3 py-2">
+            {{ $sdgCovered }} of 17 goals active
+          </span>
+        </div>
+        <div class="card-body">
+          <div class="sdg-tile-grid">
+            @foreach ($sdgBreakdown as $id => $sdg)
+              <a
+                href="{{ route('activities.index', ['sdg' => $id]) }}"
+                class="sdg-tile {{ $sdg['total_activities'] === 0 ? 'is-empty' : '' }}"
+                style="--tile-color: {{ $sdg['color'] }};"
+                title="{{ $sdg['full_title'] }} — {{ $sdg['published_activities'] }} published"
+              >
+                <span class="sdg-count">{{ $sdg['total_activities'] }}</span>
+                <span class="sdg-number">{{ $id }}</span>
+                <span class="sdg-name">{{ $sdg['title'] }}</span>
+                <i class="bi {{ $sdg['icon'] }}" aria-hidden="true"></i>
+              </a>
+            @endforeach
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-4">
+        {{-- Recent activities --}}
+        <div class="col-lg-7">
+          <div class="card card-soft h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+              <div>
+                <h5 class="card-title">Recent Activities</h5>
+                <div class="card-subtitle">Latest submissions and updates</div>
+              </div>
+              <a href="{{ route('activities.index') }}" class="btn btn-sm btn-outline-secondary rounded-pill px-3">View all</a>
+            </div>
+            <div class="card-body p-0 pt-2">
+              <ul class="media-list">
+                @forelse ($recentUniversityActivities as $activityItem)
+                  @php($cover = $activityItem->coverImage())
+                  <li>
+                    @if ($cover)
+                      <img src="{{ $cover->targetUrl() }}" class="media-thumb" alt="" loading="lazy">
+                    @else
+                      <span class="media-thumb placeholder-thumb"><i class="bi bi-image"></i></span>
+                    @endif
+                    <div class="flex-grow-1 min-w-0" style="min-width: 0;">
+                      <a href="{{ route('activities.show', $activityItem) }}" class="media-title">{{ $activityItem->title }}</a>
+                      <div class="media-meta d-flex flex-wrap align-items-center gap-2 mt-1">
+                        <span>{{ $activityItem->user?->name ?? 'Unknown' }} · {{ $activityItem->created_at->diffForHumans() }}</span>
+                        <span class="d-inline-flex gap-1">
+                          @foreach (array_slice($activityItem->sdgGoalsDetails(), 0, 4) as $sdg)
+                            <span class="sdg-dot" style="background: {{ $sdg['color'] }}; width: 18px; height: 18px; font-size: 0.6rem;" title="{{ $sdg['full_title'] }}">{{ $sdg['id'] }}</span>
+                          @endforeach
+                        </span>
+                      </div>
+                    </div>
+                    <span class="status-pill {{ $activityItem->statusPillClass() }}">{{ $statuses[$activityItem->status] ?? $activityItem->status }}</span>
+                  </li>
+                @empty
+                  <li class="empty-state d-block">
+                    <i class="bi bi-calendar-plus d-block mb-2"></i>
+                    No activities yet. <a href="{{ route('activities.create') }}">Add the first one</a>.
+                  </li>
+                @endforelse
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-5 d-flex flex-column gap-4">
+          {{-- Moderation queue (moderators) / my submissions (contributors) --}}
+          <div class="card card-soft">
+            @if ($canModerate)
+              <div class="card-header d-flex justify-content-between align-items-center">
+                <div>
+                  <h5 class="card-title">Review Queue</h5>
+                  <div class="card-subtitle">Oldest waiting submissions first</div>
+                </div>
+                <span class="badge rounded-pill bg-warning-subtle text-warning-emphasis px-3 py-2">{{ $pendingActivities }} waiting</span>
+              </div>
+              <div class="card-body p-0 pt-2">
+                <ul class="media-list">
+                  @forelse ($moderationQueue as $queued)
+                    <li>
+                      <span class="avatar-initials avatar-lg">{{ $queued->user?->initials() ?? '?' }}</span>
+                      <div class="flex-grow-1" style="min-width: 0;">
+                        <a href="{{ route('activities.show', $queued) }}" class="media-title">{{ $queued->title }}</a>
+                        <div class="media-meta">{{ $queued->user?->name ?? 'Unknown' }} · waiting {{ $queued->created_at->diffForHumans(null, true) }}</div>
+                      </div>
+                      <a href="{{ route('activities.show', $queued) }}" class="btn btn-sm btn-outline-warning rounded-pill px-3">Review</a>
+                    </li>
+                  @empty
+                    <li class="empty-state d-block py-4">
+                      <i class="bi bi-check2-all d-block mb-2 text-success"></i>
+                      All caught up — nothing to review.
+                    </li>
+                  @endforelse
+                </ul>
+              </div>
+            @else
+              <div class="card-header d-flex justify-content-between align-items-center">
+                <div>
+                  <h5 class="card-title">My Submissions</h5>
+                  <div class="card-subtitle">Track the status of your activities</div>
+                </div>
+                <a href="{{ route('activities.index', ['mine' => 1]) }}" class="btn btn-sm btn-outline-secondary rounded-pill px-3">All mine</a>
+              </div>
+              <div class="card-body p-0 pt-2">
+                <ul class="media-list">
+                  @forelse ($myActivities as $mine)
+                    <li>
+                      <div class="flex-grow-1" style="min-width: 0;">
+                        <a href="{{ route('activities.show', $mine) }}" class="media-title">{{ $mine->title }}</a>
+                        <div class="media-meta">Updated {{ $mine->updated_at->diffForHumans() }}</div>
+                      </div>
+                      <span class="status-pill {{ $mine->statusPillClass() }}">{{ $statuses[$mine->status] ?? $mine->status }}</span>
+                    </li>
+                  @empty
+                    <li class="empty-state d-block py-4">
+                      <i class="bi bi-journal-plus d-block mb-2"></i>
+                      You haven't submitted anything yet.
+                    </li>
+                  @endforelse
+                </ul>
+              </div>
+            @endif
+          </div>
+
+          {{-- Top tags --}}
+          @if ($topTags->isNotEmpty())
+            <div class="card card-soft">
+              <div class="card-header">
+                <h5 class="card-title">Popular Themes</h5>
+                <div class="card-subtitle">Most used tags on published activities</div>
+              </div>
+              <div class="card-body d-flex flex-wrap gap-2">
+                @foreach ($topTags as $tag)
+                  <a href="{{ route('activities.index', ['search' => $tag->name]) }}" class="filter-chip">
+                    <i class="bi bi-hash"></i>{{ $tag->name }}<span class="count">{{ $tag->activities_count }}</span>
+                  </a>
+                @endforeach
+              </div>
+            </div>
+          @endif
+
+          {{-- Audit trail (moderators) --}}
+          @if ($canModerate)
+            <div class="card card-soft">
+              <div class="card-header d-flex justify-content-between align-items-center">
+                <div>
+                  <h5 class="card-title">Recent Audit Events</h5>
+                  <div class="card-subtitle">Who did what, most recent first</div>
+                </div>
+                <a href="{{ route('audit-logs.index') }}" class="btn btn-sm btn-outline-secondary rounded-pill px-3">Full log</a>
+              </div>
+              <ul class="mini-timeline mt-2">
+                @forelse ($recentActivities as $log)
+                  <li style="--dot-color: var(--bs-{{ Str::contains($log->action, 'deleted') ? 'danger' : (Str::contains($log->action, ['moderated', 'status']) ? 'warning' : 'primary') }});">
+                    <div class="small"><strong>{{ $log->user?->name ?? 'System' }}</strong> <span class="text-secondary">{{ Str::limit($log->description, 70) }}</span></div>
+                    <div class="media-meta">{{ $log->created_at->diffForHumans() }}</div>
+                  </li>
+                @empty
+                  <li class="text-secondary small">No audit events yet.</li>
+                @endforelse
+              </ul>
+            </div>
+          @endif
+
+          @if ($latestNewsletter)
+            <a href="{{ route('newsletters.pdf', $latestNewsletter) }}" target="_blank" class="stat-card flex-row align-items-center">
+              <span class="stat-icon bg-danger-subtle text-danger"><i class="bi bi-file-earmark-pdf"></i></span>
+              <div>
+                <div class="stat-label">Latest Newsletter</div>
+                <div class="fw-semibold">{{ $latestNewsletter->month->format('F Y') }}</div>
+              </div>
+              <i class="bi bi-arrow-up-right ms-auto text-secondary"></i>
+            </a>
+          @endif
+        </div>
+      </div>
+
     </div>
   </div>
-  <!--end::App Content-->
 </main>
 @endsection
 
 @push('scripts')
 <script>
   document.addEventListener('DOMContentLoaded', function () {
-    // 1. SDG Distribution Bar Chart
-    const sdgCanvas = document.getElementById('sdgDistributionChart');
-    if (sdgCanvas && window.Chart) {
-      const labels = @json($chartLabels);
-      const data = @json($chartData);
-      const colors = @json($chartColors);
+    if (!window.Chart) {
+      return;
+    }
+    const theme = window.lteChartTheme;
+    const trend = @json($trend);
 
-      new Chart(sdgCanvas, {
-        type: 'bar',
-        data: {
-          labels: labels,
-          datasets: [{
-            label: 'Activities Count',
-            data: data,
-            backgroundColor: colors,
-            borderRadius: 4,
-            borderWidth: 0
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: {
-              display: false
-            },
-            tooltip: {
-              callbacks: {
-                label: function(context) {
-                  return ` ${context.raw} Activity(ies) tagged`;
-                }
-              }
-            }
+    new Chart(document.getElementById('trendChart'), {
+      type: 'line',
+      data: {
+        labels: trend.labels,
+        datasets: [
+          {
+            label: 'Submitted',
+            data: trend.submitted,
+            borderColor: '#0d6efd',
+            backgroundColor: theme ? theme.areaFill('#0d6efd', 0.25) : 'rgba(13,110,253,0.1)',
+            fill: true,
+            cubicInterpolationMode: 'monotone',
           },
-          scales: {
-            y: {
-              beginAtZero: true,
-              ticks: {
-                stepSize: 1,
-                precision: 0
-              },
-              grid: {
-                color: 'rgba(0, 0, 0, 0.05)'
-              }
-            },
-            x: {
-              grid: {
-                display: false
-              }
-            }
-          }
-        }
-      });
-    }
+          {
+            label: 'Published',
+            data: trend.published,
+            borderColor: '#198754',
+            backgroundColor: theme ? theme.areaFill('#198754', 0.2) : 'rgba(25,135,84,0.1)',
+            fill: true,
+            cubicInterpolationMode: 'monotone',
+          },
+        ],
+      },
+      options: {
+        scales: { y: { beginAtZero: true, ticks: { precision: 0 } } },
+      },
+    });
 
-    // 2. Moderation Status Pie / Doughnut Chart
-    const pieCanvas = document.getElementById('moderationPieChart');
-    if (pieCanvas && window.Chart) {
-      new Chart(pieCanvas, {
-        type: 'doughnut',
-        data: {
-          labels: ['Published', 'Pending / Under Review', 'Action Needed / Rejected'],
-          datasets: [{
-            data: [
-              {{ $publishedActivities }},
-              {{ $pendingActivities }},
-              {{ $actionNeededActivities }}
-            ],
-            backgroundColor: ['#198754', '#ffc107', '#dc3545'],
-            borderWidth: 2,
-            borderColor: '#ffffff'
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          cutout: '65%',
-          plugins: {
-            legend: {
-              position: 'bottom',
-              labels: {
-                boxWidth: 10,
-                font: {
-                  size: 11
-                }
-              }
-            }
-          }
-        }
-      });
-    }
+    new Chart(document.getElementById('statusChart'), {
+      type: 'doughnut',
+      data: {
+        labels: ['Published', 'Pending / Under review', 'Needs revision / Rejected'],
+        datasets: [{
+          data: [{{ $publishedActivities }}, {{ $pendingActivities }}, {{ $actionNeededActivities }}],
+          backgroundColor: ['#20c997', '#ffc107', '#f06548'],
+        }],
+      },
+      options: {
+        cutout: '72%',
+        plugins: { legend: { display: false } },
+      },
+    });
   });
 </script>
 @endpush

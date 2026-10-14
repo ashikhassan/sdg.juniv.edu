@@ -1,5 +1,7 @@
 @extends('admin.master')
 
+@section('title', 'Audit Trail')
+
 @section('main')
 <main class="app-main">
   <!--begin::App Content Header-->
@@ -97,7 +99,7 @@
             <div class="col-md-5">
               <label for="search" class="form-label small fw-semibold">Search Keywords</label>
               <div class="input-group">
-                <span class="input-group-text bg-light"><i class="bi bi-search"></i></span>
+                <span class="input-group-text bg-body-tertiary"><i class="bi bi-search"></i></span>
                 <input
                   type="text"
                   class="form-control"
@@ -155,14 +157,14 @@
           <h5 class="card-title mb-0 fw-semibold text-secondary">
             <i class="bi bi-shield-check me-2 text-primary"></i>Activity Audit Trail Records
           </h5>
-          <span class="badge text-bg-light border text-muted">
+          <span class="badge bg-body-tertiary text-body-secondary border text-muted">
             Showing {{ $logs->firstItem() ?? 0 }} - {{ $logs->lastItem() ?? 0 }} of {{ $logs->total() }} entries
           </span>
         </div>
 
         <div class="table-responsive">
           <table class="table table-hover align-middle mb-0">
-            <thead class="table-light">
+            <thead>
               <tr>
                 <th scope="col" style="width: 170px;">Date & Time</th>
                 <th scope="col" style="width: 220px;">Actor (User)</th>
@@ -176,7 +178,7 @@
               @forelse ($logs as $log)
                 <tr>
                   <td>
-                    <div class="fw-semibold text-dark">{{ $log->created_at->format('M d, Y') }}</div>
+                    <div class="fw-semibold text-body-emphasis">{{ $log->created_at->format('M d, Y') }}</div>
                     <div class="text-muted small">
                       <i class="bi bi-clock me-1"></i>{{ $log->created_at->format('h:i:s A') }}
                       <span class="text-secondary opacity-75">({{ $log->created_at->diffForHumans() }})</span>
@@ -189,7 +191,7 @@
                           <i class="bi bi-person fw-bold"></i>
                         </div>
                         <div>
-                          <div class="fw-semibold text-dark">{{ $log->user->name }}</div>
+                          <div class="fw-semibold text-body-emphasis">{{ $log->user->name }}</div>
                           <div class="text-muted small">{{ $log->user->email }}</div>
                         </div>
                       </div>
@@ -203,15 +205,15 @@
                     </span>
                   </td>
                   <td>
-                    <div class="text-dark">{{ $log->description }}</div>
+                    <div class="text-body-emphasis">{{ $log->description }}</div>
                     @if ($log->subject_type)
                       <div class="text-secondary small">
-                        Target: <span class="badge text-bg-light border text-muted">{{ class_basename($log->subject_type) }} #{{ $log->subject_id }}</span>
+                        Target: <span class="badge bg-body-tertiary text-body-secondary border text-muted">{{ class_basename($log->subject_type) }} #{{ $log->subject_id }}</span>
                       </div>
                     @endif
                   </td>
                   <td>
-                    <div class="text-dark small font-monospace">
+                    <div class="text-body-emphasis small font-monospace">
                       <i class="bi bi-hdd-network me-1 text-secondary"></i>{{ $log->ip_address ?? 'N/A' }}
                     </div>
                   </td>
@@ -231,7 +233,7 @@
                       <div class="modal fade" id="logModal{{ $log->id }}" tabindex="-1" aria-hidden="true">
                         <div class="modal-dialog modal-dialog-centered text-start">
                           <div class="modal-content">
-                            <div class="modal-header bg-light">
+                            <div class="modal-header bg-body-tertiary">
                               <h5 class="modal-title fs-6">
                                 <i class="bi bi-journal-code me-2 text-primary"></i>Audit Log Record #{{ $log->id }}
                               </h5>

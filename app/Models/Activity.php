@@ -2,9 +2,11 @@
 
 namespace App\Models;
 
+use App\Support\HtmlSanitizer;
 use App\Support\SdgGoals;
 use Database\Factories\ActivityFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Concerns\HasUniqueStringIds;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -173,6 +175,40 @@ class Activity extends Model
     }
 
     /**
+     * Strip unsafe markup from rich-text descriptions before they are stored.
+     */
+    protected function description(): Attribute
+    {
+        return Attribute::make(
+            set: fn (?string $value): string => HtmlSanitizer::clean($value),
+        );
+    }
+
+    /**
+     * Published activities are visible to everyone; others only to their author and moderators.
+     */
+    public function isVisibleTo(User $user): bool
+    {
+        return $this->isPublished() || $user->canModerate() || $this->user_id === $user->id;
+    }
+
+    /**
+     * Authors may edit their own activities; moderators and admins may edit any.
+     */
+    public function isEditableBy(User $user): bool
+    {
+        return $user->canModerate() || $this->user_id === $user->id;
+    }
+
+    /**
+     * Authors may delete their own activities; moderators and admins may delete any.
+     */
+    public function isDeletableBy(User $user): bool
+    {
+        return $user->canModerate() || $this->user_id === $user->id;
+    }
+
+    /**
      * Tags mapped through activity_tag pivot table.
      */
     public function tags(): BelongsToMany
@@ -326,6 +362,14 @@ class Activity extends Model
             self::STATUS_NEED_CONNECTION => 'text-bg-warning',
             default => 'text-bg-secondary',
         };
+    }
+
+    /**
+     * CSS modifier for the soft status pill (status-publish, status-under-review, ...).
+     */
+    public function statusPillClass(): string
+    {
+        return 'status-'.Str::slug($this->status);
     }
 
     /**

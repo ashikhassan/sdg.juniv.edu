@@ -19,7 +19,7 @@
 <div class="row g-4">
   <div class="col-lg-9 offset-lg-1">
 
-    <div class="card shadow-sm border-0 mb-4">
+    <div class="card card-soft mb-4">
       <div class="card-header bg-primary text-white py-3">
         <h5 class="card-title mb-0 fw-bold"><i class="bi bi-newspaper me-2"></i>Issue Details</h5>
       </div>
@@ -72,8 +72,8 @@
       </div>
     </div>
 
-    <div class="card shadow-sm border-0 mb-4">
-      <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <div class="card card-soft mb-4">
+      <div class="card-header bg-body py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
         <div>
           <h6 class="card-title mb-0 fw-bold d-flex align-items-center gap-2">
             <i class="bi bi-star text-warning"></i>
@@ -90,7 +90,7 @@
         @enderror
         <div class="table-responsive" style="max-height: 520px;">
           <table class="table table-hover align-middle mb-0">
-            <thead class="table-light sticky-top">
+            <thead class="sticky-top">
               <tr>
                 <th class="ps-3" style="width: 60px;"></th>
                 <th>Activity / Program</th>
@@ -117,7 +117,7 @@
                         <span class="badge text-bg-success">This month</span>
                       @endif
                       @foreach ($candidate->tags as $tag)
-                        <span class="badge text-bg-light border">{{ $tag->name }}</span>
+                        <span class="badge bg-body-tertiary text-body-secondary border">{{ $tag->name }}</span>
                       @endforeach
                     </div>
                   </td>
@@ -134,7 +134,7 @@
       </div>
     </div>
 
-    <div class="card shadow-sm border-0 mb-4">
+    <div class="card card-soft mb-4">
       <div class="card-body p-3 d-grid gap-2">
         <button type="submit" class="btn btn-primary py-2 fw-semibold">
           <i class="bi bi-check-lg me-1"></i> {{ $submitLabel }}

@@ -1,5 +1,7 @@
 @extends('admin.master')
 
+@section('title', 'Create Newsletter')
+
 @section('main')
 <main class="app-main">
   <!--begin::App Content Header-->

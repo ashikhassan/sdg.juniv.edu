@@ -226,7 +226,7 @@
               </div>
             <!-- Cloudflare Turnstile Settings -->
             <div class="card border mt-4 shadow-sm">
-              <div class="card-header bg-light d-flex justify-content-between align-items-center">
+              <div class="card-header bg-body-tertiary d-flex justify-content-between align-items-center">
                 <h6 class="mb-0 fw-bold">
                   <i class="bi bi-shield-check text-warning me-2"></i>Cloudflare Turnstile (Bot Protection)
                 </h6>

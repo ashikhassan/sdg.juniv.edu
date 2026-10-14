@@ -1,5 +1,7 @@
 @extends('admin.master')
 
+@section('title', Str::limit($activity->title, 60))
+
 @section('main')
 <main class="app-main">
   <!--begin::App Content Header-->
@@ -61,7 +63,7 @@
             </div>
           @endif
 
-          <div class="card shadow-sm border-0 mb-4">
+          <div class="card card-soft mb-4">
             <div class="card-header bg-body py-3 d-flex justify-content-between align-items-center">
               <div>
                 <span class="badge text-bg-secondary me-2 font-monospace">{{ $activity->id }}</span>
@@ -94,7 +96,7 @@
               <!-- Intro / Executive Summary -->
               @if (!empty($activity->intro))
                 <div class="mb-4">
-                  <p class="lead fs-5 text-secondary border-start border-4 border-primary ps-3 py-2 bg-light rounded-end mb-0">
+                  <p class="lead fs-5 text-secondary border-start border-4 border-primary ps-3 py-2 bg-body-tertiary rounded-end mb-0">
                     {{ $activity->intro }}
                   </p>
                 </div>
@@ -156,8 +158,8 @@
               <!-- Description -->
               <div class="mb-4">
                 <h6 class="text-secondary text-uppercase fw-semibold small mb-2">Description</h6>
-                <div class="p-3 p-md-4 bg-light rounded border text-body" style="line-height: 1.7;">
-                  {!! $activity->description !!}
+                <div class="p-3 p-md-4 bg-body-tertiary rounded border text-body" style="line-height: 1.7;">
+                  {!! \App\Support\HtmlSanitizer::clean($activity->description) !!}
                 </div>
               </div>
 
@@ -183,7 +185,7 @@
                             </div>
                             <div class="flex-grow-1 overflow-hidden">
                               <div class="d-flex align-items-center justify-content-between mb-1">
-                                <span class="badge text-bg-light border text-uppercase small" style="font-size: 0.7rem;">
+                                <span class="badge bg-body-tertiary text-body-secondary border text-uppercase small" style="font-size: 0.7rem;">
                                    {{ $attachment->type }}
                                 </span>
                                 @if ($attachment->formattedSize())
@@ -292,7 +294,7 @@
                             <span class="badge {{ $history->statusBadgeClass() }} px-2 py-1 text-uppercase" style="font-size: 0.72rem;">
                               {{ $history->statusLabel() }}
                             </span>
-                            <span class="badge text-bg-light border text-capitalize small">
+                            <span class="badge bg-body-tertiary text-body-secondary border text-capitalize small">
                               {{ $history->action ?? 'review' }}
                             </span>
                           </div>
@@ -302,7 +304,7 @@
                           </span>
                         </div>
 
-                        <p class="mb-2 text-dark small fw-medium" style="white-space: pre-line;">{{ $history->comment ?: 'Status updated with no additional comment.' }}</p>
+                        <p class="mb-2 text-body-emphasis small fw-medium" style="white-space: pre-line;">{{ $history->comment ?: 'Status updated with no additional comment.' }}</p>
 
                         <div class="text-secondary small" style="font-size: 0.75rem;">
                           <i class="bi bi-person-circle me-1"></i> Actor: <strong>{{ $history->user?->name ?? 'System' }}</strong>
@@ -371,7 +373,7 @@
               </div>
             @endif
 
-            <div class="card-footer bg-light py-3 d-flex justify-content-between align-items-center">
+            <div class="card-footer bg-body-tertiary py-3 d-flex justify-content-between align-items-center">
               <a href="{{ route('activities.index') }}" class="btn btn-outline-secondary">
                 <i class="bi bi-arrow-left me-1"></i> Back to Directory
               </a>

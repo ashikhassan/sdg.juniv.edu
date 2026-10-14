@@ -1,5 +1,7 @@
 @extends('admin.master')
 
+@section('title', 'Newsletters')
+
 @section('main')
 <main class="app-main">
   <!--begin::App Content Header-->
@@ -33,8 +35,8 @@
         </div>
       @endif
 
-      <div class="card shadow-sm border-0">
-        <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <div class="card card-soft">
+        <div class="card-header bg-body py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
           <div>
             <h5 class="card-title mb-0 fw-bold"><i class="bi bi-newspaper text-primary me-2"></i>Newsletter Issues</h5>
             <small class="text-secondary">Each issue features up to {{ \App\Models\Newsletter::MAX_FEATURED }} activities; other activities published that month are listed as links.</small>
@@ -46,7 +48,7 @@
         <div class="card-body p-0">
           <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">
-              <thead class="table-light">
+              <thead>
                 <tr>
                   <th class="ps-3">Month</th>
                   <th>Title</th>
@@ -62,7 +64,7 @@
                     <td class="ps-3 fw-semibold text-nowrap">{{ $newsletter->month->format('F Y') }}</td>
                     <td>{{ $newsletter->title }}</td>
                     <td class="text-center"><span class="badge text-bg-primary">{{ $newsletter->featured_activities_count }}</span></td>
-                    <td class="text-center"><span class="badge text-bg-light border">{{ $newsletter->otherActivities()->count() }}</span></td>
+                    <td class="text-center"><span class="badge bg-body-tertiary text-body-secondary border">{{ $newsletter->otherActivities()->count() }}</span></td>
                     <td class="small text-secondary">{{ $newsletter->creator?->name ?? '—' }}</td>
                     <td class="text-end pe-3 text-nowrap">
                       <a href="{{ route('newsletters.pdf', $newsletter) }}" target="_blank" class="btn btn-sm btn-outline-secondary" title="Preview PDF">
@@ -96,7 +98,7 @@
           </div>
         </div>
         @if ($newsletters->hasPages())
-          <div class="card-footer bg-white">
+          <div class="card-footer bg-body">
             {{ $newsletters->links() }}
           </div>
         @endif
