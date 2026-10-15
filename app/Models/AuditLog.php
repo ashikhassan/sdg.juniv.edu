@@ -32,7 +32,7 @@ class AuditLog extends Model
         'auth' => ['label' => 'Sign-in', 'patterns' => ['login', 'logout', 'user_registered', 'password_reset']],
         'activity' => ['label' => 'Activities', 'patterns' => ['activity_%', 'event_%']],
         'user' => ['label' => 'Users', 'patterns' => ['user_created', 'user_updated', 'user_deleted', 'user_status_changed']],
-        'system' => ['label' => 'System', 'patterns' => ['settings_%', 'newsletter_%', 'audit_%']],
+        'system' => ['label' => 'System', 'patterns' => ['settings_%', 'newsletter_%', 'subscriber_%', 'audit_%']],
     ];
 
     /**
@@ -121,6 +121,12 @@ class AuditLog extends Model
             'newsletter_created' => 'Newsletter Created',
             'newsletter_updated' => 'Newsletter Updated',
             'newsletter_deleted' => 'Newsletter Deleted',
+            'subscriber_added' => 'Subscriber Added',
+            'subscriber_unsubscribed' => 'Subscriber Removed',
+            'subscriber_restored' => 'Subscriber Restored',
+            'subscriber_confirmation_resent' => 'Confirmation Resent',
+            'subscriber_deleted' => 'Subscriber Deleted',
+            'subscriber_exported' => 'Subscribers Exported',
             default => str_replace('_', ' ', ucfirst($this->action)),
         };
     }

@@ -97,6 +97,8 @@
   </main>
 
   @unless (trim($__env->yieldContent('hide_cta')))
+    @include('frontend.partials.newsletter-signup')
+
     <section class="cta-band">
       <div class="container">
         <div class="row align-items-center g-4">
@@ -158,6 +160,8 @@
           <ul class="list-unstyled d-flex flex-column gap-2 mb-0">
             <li><a href="https://juniv.edu" target="_blank" rel="noopener">juniv.edu <i class="bi bi-box-arrow-up-right small"></i></a></li>
             <li><a href="https://sdgs.un.org/goals" target="_blank" rel="noopener">UN Sustainable Development Goals <i class="bi bi-box-arrow-up-right small"></i></a></li>
+            <li><a href="{{ route('home') }}#newsletter">Newsletter</a></li>
+            <li><a href="{{ route('subscribe.policy') }}">Newsletter privacy policy</a></li>
           </ul>
         </div>
       </div>

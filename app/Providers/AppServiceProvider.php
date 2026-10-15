@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\Activity;
+use App\Models\NewsletterSubscriber;
 use App\Models\User;
 use App\Services\TurnstileService;
 use Illuminate\Support\Facades\Cache;
@@ -53,7 +54,8 @@ class AppServiceProvider extends ServiceProvider
                     ->whereIn('status', [Activity::STATUS_NEED_CONNECTION, Activity::STATUS_REJECT])
                     ->count(),
                 'pendingUsers' => $user->isAdmin() ? User::where('status', User::STATUS_PENDING)->count() : 0,
-            ] : ['review' => 0, 'needsRevision' => 0, 'pendingUsers' => 0]);
+                'subscribers' => $user->canModerate() ? NewsletterSubscriber::subscribed()->count() : 0,
+            ] : ['review' => 0, 'needsRevision' => 0, 'pendingUsers' => 0, 'subscribers' => 0]);
         });
     }
 }

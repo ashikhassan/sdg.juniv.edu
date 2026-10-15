@@ -68,12 +68,25 @@
           </a>
         </li>
 
-        @if ($authUser?->isAdmin())
+        @if ($authUser?->canModerate())
           <li class="nav-header">PUBLISHING</li>
+          @if ($authUser->isAdmin())
+            <li class="nav-item">
+              <a href="{{ route('newsletters.index') }}" class="nav-link {{ request()->routeIs('newsletters.*') ? 'active' : '' }}">
+                <i class="nav-icon bi bi-newspaper"></i>
+                <p>Newsletters</p>
+              </a>
+            </li>
+          @endif
           <li class="nav-item">
-            <a href="{{ route('newsletters.index') }}" class="nav-link {{ request()->routeIs('newsletters.*') ? 'active' : '' }}">
-              <i class="nav-icon bi bi-newspaper"></i>
-              <p>Newsletters</p>
+            <a href="{{ route('subscribers.index') }}" class="nav-link {{ request()->routeIs('subscribers.*') ? 'active' : '' }}">
+              <i class="nav-icon bi bi-envelope-heart"></i>
+              <p>
+                Subscribers
+                @if ($sidebarCounts['subscribers'] > 0)
+                  <span class="nav-badge badge text-bg-success" title="Active subscribers">{{ $sidebarCounts['subscribers'] }}</span>
+                @endif
+              </p>
             </a>
           </li>
         @endif

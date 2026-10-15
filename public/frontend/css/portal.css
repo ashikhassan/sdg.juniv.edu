@@ -592,3 +592,10 @@ a:hover { color: var(--ju-maroon-dark); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+/* ---------- Newsletter signup ---------- */
+.newsletter-band {
+  background: #fff;
+  border-top: 1px solid var(--ju-border);
+  padding: 3rem 0;
+}

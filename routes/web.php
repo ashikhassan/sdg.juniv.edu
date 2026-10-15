@@ -9,7 +9,9 @@ use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FrontendController;
 use App\Http\Controllers\NewsletterController;
+use App\Http\Controllers\NewsletterSubscriptionController;
 use App\Http\Controllers\SettingController;
+use App\Http\Controllers\SubscriberController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -19,6 +21,14 @@ Route::get('/goals/{id}', [FrontendController::class, 'goal'])->name('goals.show
 Route::get('/sdg/{id}', [FrontendController::class, 'goal'])->name('sdg.show');
 Route::get('/initiatives', [FrontendController::class, 'activities'])->name('frontend.activities');
 Route::get('/initiatives/{activity}', [FrontendController::class, 'activityShow'])->name('frontend.activities.show');
+
+// Newsletter subscription (double opt-in)
+Route::post('/newsletter/subscribe', [NewsletterSubscriptionController::class, 'store'])->middleware('throttle:5,10')->name('subscribe.store');
+Route::get('/newsletter/confirm/{token}', [NewsletterSubscriptionController::class, 'confirm'])->name('subscribe.confirm');
+Route::get('/newsletter/unsubscribe/{token}', [NewsletterSubscriptionController::class, 'showUnsubscribe'])->name('subscribe.unsubscribe');
+Route::post('/newsletter/unsubscribe/{token}', [NewsletterSubscriptionController::class, 'unsubscribe'])->middleware('throttle:20,10')->name('subscribe.unsubscribe.store');
+Route::post('/newsletter/resubscribe/{token}', [NewsletterSubscriptionController::class, 'resubscribe'])->middleware('throttle:10,10')->name('subscribe.resubscribe');
+Route::get('/newsletter/privacy', [NewsletterSubscriptionController::class, 'policy'])->name('subscribe.policy');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
@@ -52,6 +62,12 @@ Route::middleware('auth')->group(function () {
     // Monthly PDF Newsletters (Admin)
     Route::get('newsletters/{newsletter}/pdf', [NewsletterController::class, 'pdf'])->name('newsletters.pdf');
     Route::resource('newsletters', NewsletterController::class)->except('show');
+
+    // Newsletter subscribers (admins and moderators)
+    Route::get('subscribers/export', [SubscriberController::class, 'export'])->name('subscribers.export');
+    Route::patch('subscribers/{subscriber}/status', [SubscriberController::class, 'updateStatus'])->name('subscribers.status');
+    Route::post('subscribers/{subscriber}/resend', [SubscriberController::class, 'resend'])->name('subscribers.resend');
+    Route::resource('subscribers', SubscriberController::class)->only(['index', 'store', 'destroy']);
 
     // Audit Trail
     Route::get('audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
