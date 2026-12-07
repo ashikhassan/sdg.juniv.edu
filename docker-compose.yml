@@ -6,7 +6,7 @@ x-laravel-app: &laravel-app
   image: sdg-juniv-app:latest
   restart: unless-stopped
   env_file:
-    - ${ENV_FILE:-.env}
+    - .env
   networks:
     - sdg_network
 
@@ -40,9 +40,9 @@ services:
       APP_ENV: ${APP_ENV:-production}
       APP_DEBUG: ${APP_DEBUG:-false}
       DB_CONNECTION: ${DB_CONNECTION:-mysql}
-      DB_HOST: ${DB_HOST:-mysql}
+      DB_HOST: ${DOCKER_DB_HOST:-mysql}
       DB_PORT: ${DB_PORT:-3306}
-      REDIS_HOST: ${REDIS_HOST:-redis}
+      REDIS_HOST: ${DOCKER_REDIS_HOST:-redis}
       REDIS_PORT: ${REDIS_PORT:-6379}
       RUN_MIGRATIONS: ${AUTO_MIGRATE:-true}
       RUN_OPTIMIZE: "true"
@@ -68,9 +68,9 @@ services:
       APP_ENV: ${APP_ENV:-production}
       APP_DEBUG: ${APP_DEBUG:-false}
       DB_CONNECTION: ${DB_CONNECTION:-mysql}
-      DB_HOST: ${DB_HOST:-mysql}
+      DB_HOST: ${DOCKER_DB_HOST:-mysql}
       DB_PORT: ${DB_PORT:-3306}
-      REDIS_HOST: ${REDIS_HOST:-redis}
+      REDIS_HOST: ${DOCKER_REDIS_HOST:-redis}
       REDIS_PORT: ${REDIS_PORT:-6379}
       RUN_MIGRATIONS: "false"
       RUN_OPTIMIZE: "true"
@@ -93,9 +93,9 @@ services:
       APP_ENV: ${APP_ENV:-production}
       APP_DEBUG: ${APP_DEBUG:-false}
       DB_CONNECTION: ${DB_CONNECTION:-mysql}
-      DB_HOST: ${DB_HOST:-mysql}
+      DB_HOST: ${DOCKER_DB_HOST:-mysql}
       DB_PORT: ${DB_PORT:-3306}
-      REDIS_HOST: ${REDIS_HOST:-redis}
+      REDIS_HOST: ${DOCKER_REDIS_HOST:-redis}
       REDIS_PORT: ${REDIS_PORT:-6379}
       RUN_MIGRATIONS: "false"
       RUN_OPTIMIZE: "true"
@@ -121,11 +121,12 @@ services:
       MYSQL_DATABASE: ${DB_DATABASE:-sdg_juniv}
       MYSQL_USER: ${DB_USERNAME:-sdg_user}
       MYSQL_PASSWORD: ${DB_PASSWORD:-}
-      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-${DB_PASSWORD:-}}
     volumes:
       - mysql_data:/var/lib/mysql
+      - ./sdgju-2026-12-07-14.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$${MYSQL_ROOT_PASSWORD}\" --silent"]
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$${MYSQL_ROOT_PASSWORD}\" mysqladmin ping -h 127.0.0.1 -uroot --silent"]
       interval: 10s
       timeout: 5s
       retries: 10
